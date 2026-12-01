@@ -172,14 +172,12 @@
 
   "trust": [
     { "icon": "certificate", "title": "GIA / IGI certified", "text": "Certification available for all diamonds." },
-    { "icon": "shield", "title": "Lifetime warranty", "text": "Craftsmanship warranty with written order coverage." },
-    { "icon": "ring", "title": "Complimentary resizing", "text": "First ring resize included where the design permits." },
+    { "icon": "ring", "title": "Complimentary ring resizing", "text": "Resize your ring any time; your first ring resize is free." },
     { "icon": "document", "title": "Appraisal certificate", "text": "Documentation prepared for your completed piece." }
   ],
 
   "productPromises": [
     { "icon": "document", "text": "Confirmed in writing before payment", "$comment": "Each promise can be limited with \"categories\" (only these) or \"excludeCategories\" (not these), using keys from vocabulary.categories." },
-    { "icon": "shield", "text": "Lifetime craftsmanship warranty", "excludeCategories": ["watches", "handbags"] },
     { "icon": "certificate", "text": "GIA / IGI certification available", "excludeCategories": ["watches", "handbags"] }
   ],
 
@@ -190,19 +188,18 @@
     "text": "Every ring is made to order by our Toronto atelier, and every detail — stone, metal, size and timing — is confirmed with you in writing before payment.",
     "includedTitle": "Included with every purchase:",
     "items": [
-      { "icon": "shield", "text": "Lifetime limited warranty" },
       { "icon": "document", "text": "Professional appraisal" },
       { "icon": "certificate", "text": "Diamond certificate" },
       { "icon": "ring", "text": "Complimentary resizing*" }
     ],
-    "note": "* The first resizing of your ring is complimentary within one year from the date of purchase. A change of more than 1.5 finger sizes, or a design that cannot be resized (such as a full eternity or fully engraved band), may incur additional fees."
+    "note": "* Resize your ring any time; your first ring resize is free."
   },
 
   "returnsPolicy": {
     "$comment": "Shown under the promise, in every product's 'Ordering, shipping & returns' section, in the bag, and on the Shipping & Returns page.",
     "title": "Refund policy",
-    "text": "All sales are final — we do not accept returns or offer refunds. Exchanges may be considered depending on the circumstances; contact us and we'll review your request personally.",
-    "short": "All sales are final. Exchanges may be considered depending on the circumstances."
+    "text": "All sales are final: we do not offer refunds or exchanges. Rings can be resized any time, and your first ring resize is free. Changing a bracelet's or necklace's length after it is made is a paid service.",
+    "short": "All sales are final: no refunds or exchanges."
   },
 
   "newsletter": {

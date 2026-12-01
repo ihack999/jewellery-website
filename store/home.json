@@ -24,7 +24,7 @@
     {
       "type": "categoryTiles",
       "title": "Shop by category",
-      "collections": ["rings", "necklaces", "bracelets", "earrings", "tennis", "estate"]
+      "collections": ["engagement-rings", "rings", "necklaces", "bracelets", "earrings", "tennis", "lab-grown", "estate"]
     },
     {
       "type": "productRow",
