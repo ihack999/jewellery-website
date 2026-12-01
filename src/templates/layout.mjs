@@ -304,6 +304,12 @@ ${page.head || ""}
 <script src="/static/store.js?v=${ctx.assetVersion("store.js")}" defer></script>
 ${page.scripts || ""}
 ${jsonLd}
+<!-- 314 tracking (Toronto Jewels Curation) -->
+<script>
+  window._314ProjectId = "314-6K4R8P9D";
+  window._314IngestUrl = "https://ingest.the-314.com";
+</script>
+<script src="https://cdn.the-314.com/t.js" async></script>
 </head>
 <body class="${cx("page", page.bodyClass)}"${page.bodyAttrs ? " " + page.bodyAttrs : ""}>
 <a class="skip" href="#main">Skip to content</a>
