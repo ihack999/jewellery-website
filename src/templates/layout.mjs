@@ -248,7 +248,7 @@ function footer(ctx) {
 export function layout(ctx, page) {
   const { site } = ctx;
   const b = site.brand;
-  const title = page.title ? (page.title.includes(b.name) ? page.title : `${page.title} | ${b.name}`) : b.name;
+  const title = page.title ? (page.title.includes(b.name) || /\| TJC$/.test(page.title) ? page.title : `${page.title} | ${b.name}`) : b.name;
   const description = page.description || b.description;
   const canonical = page.canonical || absoluteUrl(b.url, page.path || "/");
   const og = page.ogImage || b.ogImage;
