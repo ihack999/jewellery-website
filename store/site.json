@@ -180,7 +180,7 @@
 
   "productPromises": [
     { "icon": "document", "text": "Confirmed in writing before payment", "$comment": "Each promise can be limited with \"categories\" (only these) or \"excludeCategories\" (not these), using keys from vocabulary.categories." },
-    { "icon": "certificate", "text": "GIA / IGI certification available", "excludeCategories": ["watches", "handbags"] }
+    { "icon": "certificate", "text": "GIA / IGI certification available", "excludeCategories": ["watches", "handbags", "bracelets", "necklaces"], "$comment": "Bracelets and necklaces come with an appraisal, not a GIA/IGI report (Farrah, 1 Dec)." }
   ],
 
   "promise": {
