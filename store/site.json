@@ -80,6 +80,8 @@
             { "label": "New Arrivals", "href": "/collections/new-arrivals/" },
             { "label": "Signatures", "href": "/collections/signatures/" },
             { "label": "Tennis", "href": "/collections/tennis/" },
+            { "label": "Tennis Bracelets", "href": "/collections/tennis-bracelets/" },
+            { "label": "Tennis Necklaces", "href": "/collections/tennis-necklaces/" },
             { "label": "Lab-Grown Diamonds", "href": "/collections/lab-grown/" },
             { "label": "Coloured Stones", "href": "/collections/coloured-stones/" },
             { "label": "Personalized", "href": "/collections/personalized/" }
@@ -127,7 +129,7 @@
         "columns": [
           { "title": "Estate", "links": [
             { "label": "All Estate & Rare", "href": "/collections/estate/" },
-            { "label": "Estate Jewellery", "href": "/collections/estate-jewellery/" },
+            { "label": "Estate Jewellery", "href": "/collections/estate/" },
             { "label": "Luxury Watches", "href": "/collections/watches/" },
             { "label": "Recently Sold", "href": "/collections/sold/" }
           ]},
@@ -138,7 +140,7 @@
         ],
         "features": [
           { "title": "Rare Watches", "href": "/collections/watches/", "image": "/assets/images/studio/royal-oak-detail.webp" },
-          { "title": "Estate Jewellery", "href": "/collections/estate-jewellery/", "image": "/assets/images/studio/estate-cushion-halo.webp" }
+          { "title": "Estate Jewellery", "href": "/collections/estate/", "image": "/assets/images/studio/estate-cushion-halo.webp" }
         ]
       }
     },
@@ -171,7 +173,7 @@
   ],
 
   "trust": [
-    { "icon": "certificate", "title": "GIA / IGI certified", "text": "Certification available for all diamonds." },
+    { "icon": "certificate", "title": "GIA / IGI certified", "text": "GIA or IGI certified diamonds · appraisal with every tennis piece." },
     { "icon": "ring", "title": "Complimentary ring resizing", "text": "Resize your ring any time; your first ring resize is free." },
     { "icon": "document", "title": "Appraisal certificate", "text": "Documentation prepared for your completed piece." }
   ],
@@ -224,7 +226,7 @@
     "$comment": "Set editorEnabled to true to restore the retained 3D editor and product try-on. The request form remains available either way.",
     "path": "/design-studio/",
     "title": "Start Your Custom Jewellery Request",
-    "seoTitle": "Book a Custom Jewellery Consultation in Toronto",
+    "seoTitle": "Book a Custom Jewellery Consultation in Toronto | TJC",
     "seoDescription": "Start your custom jewellery request in Toronto. Share your idea, budget, and timeline, then book a private virtual or atelier consultation.",
     "intro": "Start your custom jewellery request in Toronto. Share your idea, budget, and timeline, then book a private virtual or atelier consultation."
   },
@@ -303,7 +305,11 @@
 
   "redirects": [
     { "from": "/shop.html", "to": "/shop/" },
-    { "from": "/customs.html", "to": "/customs" },
+    { "from": "/customs.html", "to": "/design-studio/" },
+    { "from": "/customs", "to": "/design-studio/" },
+    { "from": "/customs/", "to": "/design-studio/" },
+    { "from": "/collections/estate-jewellery/", "to": "/collections/estate/" },
+
     { "from": "/dream-design.html", "to": "/design-studio/" },
     { "from": "/jewellery-editor/*", "to": "/design-studio/" },
     { "from": "/curated-luxuries.html", "to": "/collections/estate/" },
