@@ -19,6 +19,7 @@
   "videos": [
     { "src": "/assets/videos/customer-story-rare-white-birkin.mp4", "label": "Original video" }
   ],
+  "seo": { "title": "Rare White Birkin, Private Estate Edit | TJC" },
   "summary": "A rare white Birkin from the private estate edit — now sold. Ask us to source something similar.",
   "description": "A rare white Birkin from the private estate edit, now sold.\n\nWe privately source rare handbags, watches and jewellery on request — tell us what you are looking for.",
   "details": { "Category": "Estate luxury handbag", "Colour": "White", "Availability": "Sold" },
