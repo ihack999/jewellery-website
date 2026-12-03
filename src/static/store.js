@@ -484,7 +484,9 @@
       });
       if (p.availability !== "sold") {
         if (addBtn) addBtn.hidden = inquire;
-        if (enqBtn) { enqBtn.hidden = !inquire; enqBtn.classList.toggle("btn--solid", inquire); enqBtn.classList.toggle("btn--ghost", !inquire); }
+        // The enquiry stays on offer beside Add to bag (as a quieter ghost
+        // button), so a priced piece can be asked about in one step.
+        if (enqBtn) { enqBtn.hidden = false; enqBtn.classList.toggle("btn--solid", inquire); enqBtn.classList.toggle("btn--ghost", !inquire); }
         if (enqLink) enqLink.hidden = !inquire;
         if (note) note.hidden = !(inquire && p.purchasable);
       }
@@ -607,6 +609,9 @@
 
     const form = $("[data-product-form]", pdp);
     if (form) bindProductForm(form, p, { onImage: goToImage });
+    // Quiet "Enquire about this piece" link under the price: opens the same
+    // enquiry window, with whatever options are already chosen.
+    $("[data-enquire-quick]", pdp)?.addEventListener("click", (e) => openEnquiry(p, form ? selectedOptions(form) : {}, e.currentTarget));
 
     // Lightbox
     const lb = $("[data-lightbox]");
@@ -630,16 +635,21 @@
       lb.addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 50) show(at + (e.clientX < sx ? 1 : -1)); sx = null; });
     }
 
-    // Sticky add-to-bag once the main button scrolls away.
+    // Sticky add-to-bag whenever the main buttons are out of view.
     const sticky = $("[data-sticky-atc]");
     const actions = $(".pdp__actions", pdp);
     if (sticky && actions) {
       sticky.hidden = false;
-      // Visible only once the main buttons have scrolled up out of view. A
-      // scroll check (not only IntersectionObserver) also catches jumps past
-      // the buttons, which never "cross" the viewport edge.
+      // Visible once the main buttons have scrolled up out of view and, on
+      // phones (where they sit under the photos and options), also while they
+      // are still below the fold. A scroll check (not only IntersectionObserver)
+      // also catches jumps past the buttons, which never "cross" the viewport edge.
       let queued = false;
-      const update = () => { queued = false; sticky.classList.toggle("is-visible", actions.getBoundingClientRect().bottom < 0); };
+      const update = () => {
+        queued = false;
+        const r = actions.getBoundingClientRect();
+        sticky.classList.toggle("is-visible", r.bottom < 0 || (mobileGallery.matches && r.top > innerHeight));
+      };
       addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
       addEventListener("resize", update, { passive: true });
       update();

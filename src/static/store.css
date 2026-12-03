@@ -656,6 +656,8 @@ button.swatch { cursor: pointer; }
 .pdp__title { font-family: var(--font-display); font-size: clamp(32px, 3.2vw, 46px); line-height: 1.06; letter-spacing: -.01em; }
 .pdp__subtitle { color: var(--color-muted); margin-top: -10px; }
 .pdp__price { font-size: 20px; color: var(--color-ink); letter-spacing: .01em; }
+.pdp__ask { justify-self: start; margin-top: -8px; padding: 6px 0; font-size: 13px; color: var(--color-muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-line); cursor: pointer; }
+.pdp__ask:hover { color: var(--color-ink); text-decoration-color: var(--color-ink); }
 .pdp__summary { color: var(--color-text); }
 .pdp__form { display: grid; gap: 22px; padding-top: 18px; border-top: 1px solid var(--color-line); }
 .option { display: grid; gap: 10px; }
