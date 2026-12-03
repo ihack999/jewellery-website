@@ -132,8 +132,8 @@ function cartDrawer(ctx) {
       <ul class="cart-lines" data-cart-lines></ul>
       ${request ? `<form class="cart-request" data-cart-request name="${h(co.requestFormName || "order-request")}" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
         <input type="hidden" name="form-name" value="${h(co.requestFormName || "order-request")}">
-        <input type="hidden" name="order" data-cart-order-field>
-        <input type="hidden" name="order-total" data-cart-total-field>
+        <input type="hidden" name="order" data-cart-order-field data-314-field="order">
+        <input type="hidden" name="order-total" data-cart-total-field data-314-field="order-total">
         <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
         <p class="cart-request__intro">Tell us where to reach you — we'll confirm availability, sizing, timing and the final price in writing before any payment.</p>
         <div class="field"><label for="cr-name">Full name</label><input id="cr-name" name="name" autocomplete="name" required></div>

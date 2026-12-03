@@ -184,7 +184,7 @@ export function renderProduct(p, ctx) {
   const primaryAction = sold
     ? `<a class="btn btn--solid btn--block" href="${sourcingHref}">Find me something similar</a>`
     : `<button type="submit" class="btn btn--solid btn--block" data-add-to-bag${inquireOnly ? " hidden" : ""}>Add to bag</button>
-       <button type="button" class="btn btn--${inquireOnly ? "solid" : "ghost"} btn--block" data-enquire${inquireOnly ? "" : " hidden"}>${p.availability === "one-of-a-kind" ? "Request a private viewing" : "Enquire about this piece"}</button>`;
+       <button type="button" class="btn btn--${inquireOnly ? "solid" : "ghost"} btn--block" data-enquire>${p.availability === "one-of-a-kind" ? "Request a private viewing" : "Enquire about this piece"}</button>`;
 
   const body = `<div class="wrap">${breadcrumbs(crumbs)}</div>
 <article class="wrap pdp" data-pdp data-slug="${h(p.slug)}">
@@ -196,6 +196,7 @@ export function renderProduct(p, ctx) {
       <h1 class="pdp__title">${h(p.name)}</h1>
       ${p.subtitle ? `<p class="pdp__subtitle">${h(p.subtitle)}</p>` : ""}
       ${priceHtml(p, ctx, { className: "pdp__price" })}
+      ${sold ? "" : `<button type="button" class="pdp__ask" data-enquire-quick>Enquire about this piece</button>`}
       ${p.summary ? `<p class="pdp__summary">${h(p.summary)}</p>` : ""}
       <form class="pdp__form" data-product-form novalidate>
         ${optionFields(p, ctx)}
@@ -277,9 +278,9 @@ ${p.collections.length ? `<section class="section section--tight">
       <div class="enquire__product">${ctx.images.tag(p.images[0].src, { alt: `${p.name} — enquiry`, sizes: "96px", widths: [360] })}<div><p class="eyebrow">Enquiry</p><h2 id="enq-title">${h(p.name)}</h2></div></div>
       <form name="product-inquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="Thank you — we'll be in touch personally, usually within one business day.">
         <input type="hidden" name="form-name" value="product-inquiry">
-        <input type="hidden" name="product" value="${h(p.name)}">
-        <input type="hidden" name="product-url" value="${h(absoluteUrl(ctx.site.brand.url, p.url))}">
-        <input type="hidden" name="selected-options" data-enquire-options>
+        <input type="hidden" name="product" value="${h(p.name)}" data-314-field="product">
+        <input type="hidden" name="product-url" value="${h(absoluteUrl(ctx.site.brand.url, p.url))}" data-314-field="product-url">
+        <input type="hidden" name="selected-options" data-enquire-options data-314-field="selected-options">
         <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
         <div class="field"><label for="enq-name">Full name</label><input id="enq-name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="enq-email">Email</label><input id="enq-email" name="email" type="email" autocomplete="email" required></div>
