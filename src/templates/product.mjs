@@ -311,6 +311,11 @@ ${p.collections.length ? `<section class="section section--tight">
     priceValidUntil: "2027-12-31",
     availability: sold ? "https://schema.org/SoldOut" : p.availability === "ready" ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
     itemCondition: p.tags.includes("estate") ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition",
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "CA",
+      returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted"
+    },
     seller: {
       "@type": "Organization",
       name: b.name
