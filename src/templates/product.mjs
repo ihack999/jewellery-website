@@ -276,7 +276,7 @@ ${p.collections.length ? `<section class="section section--tight">
     <button type="button" class="icon-btn modal__close" data-modal-close aria-label="Close">${icon("close")}</button>
     <div class="modal__body enquire">
       <div class="enquire__product">${ctx.images.tag(p.images[0].src, { alt: `${p.name} — enquiry`, sizes: "96px", widths: [360] })}<div><p class="eyebrow">Enquiry</p><h2 id="enq-title">${h(p.name)}</h2></div></div>
-      <form name="product-inquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="Thank you — we'll be in touch personally, usually within one business day.">
+      <form name="product-inquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="Thank you — we’ll be in touch personally, usually within one business day.">
         <input type="hidden" name="form-name" value="product-inquiry">
         <input type="hidden" name="product" value="${h(p.name)}" data-314-field="product">
         <input type="hidden" name="product-url" value="${h(absoluteUrl(ctx.site.brand.url, p.url))}" data-314-field="product-url">
