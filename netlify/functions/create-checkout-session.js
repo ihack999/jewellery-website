@@ -39,6 +39,79 @@ function priceLine(item) {
   return { product, quantity, unit, described };
 }
 
+// ---- Sales tax (by shipping address) and the PRIVATE10 private-list code ----
+// Tax follows the shipping address the buyer enters on Stripe's page:
+// Ontario 13% HST, other HST provinces their rate, the rest 5% GST.
+// US orders are exports: no Canadian tax rate matches, so none is added.
+// The Tax Rate objects and the PRIVATE10 code are created once in Stripe
+// with the secret key, then reused.
+const TAX_RATES = [
+  { state: "ON", pct: 13, name: "HST", type: "hst" },
+  { state: "NS", pct: 14, name: "HST", type: "hst" },
+  { state: "NB", pct: 15, name: "HST", type: "hst" },
+  { state: "NL", pct: 15, name: "HST", type: "hst" },
+  { state: "PE", pct: 15, name: "HST", type: "hst" },
+  ...["AB", "BC", "MB", "QC", "SK", "NT", "NU", "YT"].map((state) => ({ state, pct: 5, name: "GST", type: "gst" }))
+];
+const PROVINCE_NAMES = { ON: "Ontario", NS: "Nova Scotia", NB: "New Brunswick", NL: "Newfoundland and Labrador", PE: "Prince Edward Island", AB: "Alberta", BC: "British Columbia", MB: "Manitoba", QC: "Quebec", SK: "Saskatchewan", NT: "Northwest Territories", NU: "Nunavut", YT: "Yukon" };
+const STRIPE_VERSION = "2024-06-20";
+let cachedTaxRateIds = null;
+let promoReady = false;
+
+async function stripe(secretKey, method, path, params) {
+  const response = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${secretKey}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": STRIPE_VERSION },
+    body: params ? new URLSearchParams(params) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data };
+}
+
+async function taxRateIds(secretKey) {
+  if (cachedTaxRateIds) return cachedTaxRateIds;
+  const existing = {};
+  const list = await stripe(secretKey, "GET", "tax_rates?active=true&limit=100");
+  if (!list.ok) throw new Error(`tax_rates list: ${list.data?.error?.message || list.status}`);
+  for (const rate of list.data.data || []) if (rate.metadata?.tjc_key) existing[rate.metadata.tjc_key] = rate.id;
+  const ids = [];
+  for (const r of TAX_RATES) {
+    const key = `CA-${r.state}-${r.pct}`;
+    if (existing[key]) { ids.push(existing[key]); continue; }
+    const created = await stripe(secretKey, "POST", "tax_rates", {
+      display_name: r.name,
+      percentage: String(r.pct),
+      inclusive: "false",
+      country: "CA",
+      state: r.state,
+      jurisdiction: PROVINCE_NAMES[r.state],
+      tax_type: r.type,
+      description: `${r.name} ${r.pct}% ${PROVINCE_NAMES[r.state]}`,
+      "metadata[tjc_key]": key
+    });
+    if (!created.ok) throw new Error(`tax_rate ${key}: ${created.data?.error?.message || created.status}`);
+    ids.push(created.data.id);
+  }
+  cachedTaxRateIds = ids;
+  return ids;
+}
+
+async function ensurePrivateCode(secretKey) {
+  if (promoReady) return;
+  const coupon = await stripe(secretKey, "GET", "coupons/PRIVATE10");
+  if (!coupon.ok) {
+    const made = await stripe(secretKey, "POST", "coupons", { id: "PRIVATE10", percent_off: "10", duration: "once", name: "Private list 10%" });
+    if (!made.ok) throw new Error(`coupon: ${made.data?.error?.message || made.status}`);
+  }
+  const promo = await stripe(secretKey, "GET", "promotion_codes?code=PRIVATE10&active=true&limit=1");
+  if (!promo.ok) throw new Error(`promotion_codes list: ${promo.data?.error?.message || promo.status}`);
+  if (!(promo.data.data || []).length) {
+    const made = await stripe(secretKey, "POST", "promotion_codes", { coupon: "PRIVATE10", code: "PRIVATE10", "restrictions[first_time_transaction]": "true" });
+    if (!made.ok) throw new Error(`promotion_code: ${made.data?.error?.message || made.status}`);
+  }
+  promoReady = true;
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { message: "Method not allowed." });
 
@@ -66,6 +139,15 @@ exports.handler = async (event) => {
   if (currencies.size > 1) return json(400, { message: "Your bag mixes currencies — please send an order request so we can confirm it with you." });
   const currency = [...currencies][0].toLowerCase();
 
+  let rateIds;
+  try {
+    rateIds = await taxRateIds(secretKey);
+    await ensurePrivateCode(secretKey);
+  } catch (error) {
+    console.error("Stripe setup failed:", error.message);
+    return json(502, { message: "Stripe could not start checkout. Please try again or send an order request.", detail: String(error.message).slice(0, 200) });
+  }
+
   const origin = process.env.URL || `https://${event.headers.host}`;
   const form = new URLSearchParams();
   form.set("mode", "payment");
@@ -73,7 +155,10 @@ exports.handler = async (event) => {
   form.set("cancel_url", `${origin}/shop/`);
   form.set("billing_address_collection", "required");
   (catalog.shippingCountries || ["CA", "US"]).forEach((c, i) => form.set(`shipping_address_collection[allowed_countries][${i}]`, c));
+  form.set("allow_promotion_codes", "true");
+  form.set("customer_creation", "always");
   lines.forEach((l, i) => {
+    rateIds.forEach((id, j) => form.set(`line_items[${i}][dynamic_tax_rates][${j}]`, id));
     form.set(`line_items[${i}][quantity]`, String(l.quantity));
     form.set(`line_items[${i}][price_data][currency]`, currency);
     form.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.unit * 100)));
@@ -89,6 +174,7 @@ exports.handler = async (event) => {
     body: form
   });
   const session = await response.json().catch(() => ({}));
-  if (!response.ok || !session.url) return json(502, { message: "Stripe could not start checkout. Please try again or send an order request." });
+  if (!response.ok || !session.url) console.error("Stripe session failed:", session?.error?.message || response.status);
+  if (!response.ok || !session.url) return json(502, { message: "Stripe could not start checkout. Please try again or send an order request.", detail: String(session?.error?.message || response.status).slice(0, 200) });
   return json(200, { url: session.url, id: session.id });
 };
