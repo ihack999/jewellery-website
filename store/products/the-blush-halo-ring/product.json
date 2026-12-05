@@ -44,7 +44,20 @@
     { "src": "blush-halo-studio-top.jpeg", "alt": "Top view of the Blush Halo ring showing the pink sapphires and beaded diamond shoulders", "fit": "contain" },
     { "src": "blush-halo-studio-profile.jpeg", "alt": "Side profile of the Blush Halo ring showing the raised diamond setting and white gold band", "fit": "contain" },
     { "src": "blush-halo-on-hand.jpeg", "alt": "The Blush Halo pink sapphire and diamond ring worn on the hand", "fit": "contain" },
+    { "src": "blush-halo-coffee-on-hand.jpeg", "alt": "The Blush Halo ring worn on the hand beside a morning coffee", "fit": "contain" },
     { "src": "blush-halo-worn-portrait.jpeg", "alt": "The Blush Halo ring worn in a close portrait", "fit": "contain" }
+  ],
+  "videos": [
+    {
+      "src": "/assets/videos/blush-halo-ring-motion-01.mp4",
+      "poster": "/store/products/the-blush-halo-ring/blush-halo-motion-01-poster.jpeg",
+      "label": "The Blush Halo ring in motion, worn in daylight"
+    },
+    {
+      "src": "/assets/videos/blush-halo-ring-motion-02.mp4",
+      "poster": "/store/products/the-blush-halo-ring/blush-halo-motion-02-poster.jpeg",
+      "label": "The Blush Halo ring catching the light on the hand"
+    }
   ],
   "hoverImage": 3,
   "care": "Store separately in a soft pouch. Clean gently with a soft jewellery cloth and avoid harsh chemicals.",
