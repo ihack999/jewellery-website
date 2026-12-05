@@ -428,11 +428,12 @@
       const res = await fetch("/.netlify/functions/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shipTo: $("[data-cart-shipto]")?.value || "ON", items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
+        body: JSON.stringify({ shipTo: $("[data-cart-shipto]")?.value || "ON", code: ($("[data-cart-code]")?.value || "").trim(), items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) { location.href = data.url; return; }
       toast(data.message || "Checkout is unavailable right now — please send an order request instead.");
+      if (data.code === "BAD_CODE") return;
       showCartStep("request");
     } catch {
       toast("Checkout could not be reached. Please try again.");
