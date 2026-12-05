@@ -57,7 +57,7 @@ const TAX_RATES = [
 const PROVINCE_NAMES = { ON: "Ontario", NS: "Nova Scotia", NB: "New Brunswick", NL: "Newfoundland and Labrador", PE: "Prince Edward Island", AB: "Alberta", BC: "British Columbia", MB: "Manitoba", QC: "Quebec", SK: "Saskatchewan", NT: "Northwest Territories", NU: "Nunavut", YT: "Yukon" };
 const STRIPE_VERSION = "2024-06-20";
 let cachedTaxRateIds = null;
-let promoReady = false;
+let promoId = null;
 
 async function stripe(secretKey, method, path, params) {
   const response = await fetch(`https://api.stripe.com/v1/${path}`, {
@@ -98,7 +98,7 @@ async function taxRateIds(secretKey) {
 }
 
 async function ensurePrivateCode(secretKey) {
-  if (promoReady) return;
+  if (promoId) return promoId;
   const coupon = await stripe(secretKey, "GET", "coupons/PRIVATE10");
   if (!coupon.ok) {
     const made = await stripe(secretKey, "POST", "coupons", { id: "PRIVATE10", percent_off: "10", duration: "once", name: "Private list 10%" });
@@ -115,8 +115,10 @@ async function ensurePrivateCode(secretKey) {
   if (!usable.length) {
     const made = await stripe(secretKey, "POST", "promotion_codes", { coupon: "PRIVATE10", code: "PRIVATE10" });
     if (!made.ok) throw new Error(`promotion_code: ${made.data?.error?.message || made.status}`);
+    usable = [made.data];
   }
-  promoReady = true;
+  promoId = usable[0].id;
+  return promoId;
 }
 
 exports.handler = async (event) => {
@@ -152,7 +154,7 @@ exports.handler = async (event) => {
   let rateIds;
   try {
     rateIds = await taxRateIds(secretKey);
-    await ensurePrivateCode(secretKey);
+    var privateCodeId = await ensurePrivateCode(secretKey);
   } catch (error) {
     console.error("Stripe setup failed:", error.message);
     return json(502, { message: "Stripe could not start checkout. Please try again or send an order request.", detail: String(error.message).slice(0, 200) });
@@ -166,7 +168,10 @@ exports.handler = async (event) => {
   form.set("billing_address_collection", "required");
   form.set("shipping_address_collection[allowed_countries][0]", shipTo === "US" ? "US" : "CA");
   form.set("metadata[ship_to]", shipTo === "US" ? "United States" : PROVINCE_NAMES[shipTo]);
-  form.set("allow_promotion_codes", "true");
+  const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+  if (code && code !== "PRIVATE10") return json(400, { message: "That code isn't valid." });
+  if (code) form.set("discounts[0][promotion_code]", privateCodeId);
+  else form.set("allow_promotion_codes", "true");
   form.set("customer_creation", "always");
   lines.forEach((l, i) => {
     if (shipTo !== "US") form.set(`line_items[${i}][tax_rates][0]`, rateIds[shipTo]);
