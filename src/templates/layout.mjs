@@ -203,7 +203,7 @@ function footer(ctx) {
         <h2 class="footer-news__title">${h(n.title)}</h2>
         <p class="footer-news__text">${h(n.text)}</p>
       </div>
-      <form class="footer-news__form" name="${h(n.formName || "newsletter")}" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="Welcome to the list — your welcome offer is on its way.">
+      <form class="footer-news__form" name="${h(n.formName || "newsletter")}" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="${h(n.success || "Welcome to the list — your welcome offer is on its way.")}">
         <input type="hidden" name="form-name" value="${h(n.formName || "newsletter")}">
         <input type="hidden" name="offer" value="${h(n.title)}">
         <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
