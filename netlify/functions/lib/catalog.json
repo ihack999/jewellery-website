@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T21:47:46.364Z",
+  "generatedAt": "2026-12-05T21:55:05.526Z",
   "currency": "CAD",
   "checkoutMode": "request",
   "shippingCountries": [
@@ -7,13 +7,13 @@
     "US"
   ],
   "products": {
-    "oval-lab-diamond-hidden-halo-engagement-ring": {
-      "name": "The Hidden Halo | Oval Lab Diamond Engagement Ring",
+    "the-icon-oval-lab-diamond-engagement-ring": {
+      "name": "The Icon Oval | Oval Lab Diamond Engagement Ring",
       "price": 2500,
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/store/products/oval-lab-diamond-hidden-halo-engagement-ring/oval-hidden-halo-on-hand.jpeg",
+      "image": "https://torontojewelscuration.com/store/products/the-icon-oval-lab-diamond-engagement-ring/oval-hidden-halo-on-hand.jpeg",
       "options": [
         {
           "name": "Centre diamond and gold",
