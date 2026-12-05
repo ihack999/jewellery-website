@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T02:29:22.783Z",
+  "generatedAt": "2026-12-05T21:47:46.364Z",
   "currency": "CAD",
   "checkoutMode": "request",
   "shippingCountries": [
@@ -7,13 +7,159 @@
     "US"
   ],
   "products": {
+    "oval-lab-diamond-hidden-halo-engagement-ring": {
+      "name": "The Hidden Halo | Oval Lab Diamond Engagement Ring",
+      "price": 2500,
+      "currency": "CAD",
+      "purchasable": true,
+      "maxQuantity": 1,
+      "image": "https://torontojewelscuration.com/store/products/oval-lab-diamond-hidden-halo-engagement-ring/oval-hidden-halo-on-hand.jpeg",
+      "options": [
+        {
+          "name": "Centre diamond and gold",
+          "type": "button",
+          "required": true,
+          "values": [
+            {
+              "value": "1 ct · 14K gold",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "2 ct · 14K gold",
+              "add": 1000,
+              "inquire": false
+            },
+            {
+              "value": "3 ct · 14K gold",
+              "add": 2000,
+              "inquire": false
+            },
+            {
+              "value": "3 ct · 18K gold",
+              "add": 2700,
+              "inquire": false
+            }
+          ]
+        },
+        {
+          "name": "Gold colour",
+          "type": "swatch",
+          "required": true,
+          "values": [
+            {
+              "value": "Yellow Gold",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "White Gold",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "Rose Gold",
+              "add": 0,
+              "inquire": false
+            }
+          ]
+        },
+        {
+          "name": "Ring size",
+          "type": "size",
+          "required": true,
+          "values": [
+            {
+              "value": "3",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "3.5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "4",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "4.5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "5.5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "6",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "6.5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "7",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "7.5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "8",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "8.5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "9",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "9.5",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "10",
+              "add": 0,
+              "inquire": false
+            },
+            {
+              "value": "Not sure — help me size",
+              "add": 0,
+              "inquire": false
+            }
+          ]
+        }
+      ]
+    },
     "fancy-shape-diamond-tennis-bracelet": {
       "name": "Fancy Shape Diamond Tennis Bracelet",
       "price": 3200,
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/white-gold-studio-40885278-720.webp",
+      "image": "https://torontojewelscuration.com/store/products/fancy-shape-diamond-tennis-bracelet/white-gold-studio.jpeg",
       "options": [
         {
           "name": "Metal",
@@ -45,7 +191,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/stacked-studio-f2b86623-720.webp",
+      "image": "https://torontojewelscuration.com/store/products/the-linked-trio/stacked-studio.jpeg",
       "options": [
         {
           "name": "Ring size",
@@ -137,7 +283,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/solitaire-hand-chain-yellow-gold-studio-e9bb4ea3-720.webp",
+      "image": "https://torontojewelscuration.com/store/products/the-solitaire-hand-chain/solitaire-hand-chain-yellow-gold-studio.jpeg",
       "options": [
         {
           "name": "Metal",
@@ -191,7 +337,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/her-y-necklace-yellow-gold-9e2f8ccd-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/her-y-necklace-yellow-gold.webp",
       "options": [
         {
           "name": "Metal",
@@ -218,7 +364,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/blush-halo-studio-front-6f6d4135-720.webp",
+      "image": "https://torontojewelscuration.com/store/products/the-blush-halo-ring/blush-halo-studio-front.jpeg",
       "options": [
         {
           "name": "Centre diamond",
@@ -337,7 +483,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/classic-round-natural-diamond-split-shank-ring-42ac18f3-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/classic-round-natural-diamond-split-shank-ring.webp",
       "options": [
         {
           "name": "Centre diamond",
@@ -451,7 +597,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/barbie-duet-pear-diamond-pink-sapphire-ring-51311bc2-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/barbie-duet-pear-diamond-pink-sapphire-ring.webp",
       "options": [
         {
           "name": "Stone selection",
@@ -565,7 +711,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/vintage-tulip-diamond-ring-1dfc9c6c-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/vintage-tulip-diamond-ring.webp",
       "options": [
         {
           "name": "Gold purity",
@@ -696,7 +842,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/moval-diamond-pink-sapphire-ring-6dcf11cd-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/moval-diamond-pink-sapphire-ring.webp",
       "options": [
         {
           "name": "Ring size",
@@ -793,7 +939,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/vintage-moval-diamond-ring-d9eef750-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/vintage-moval-diamond-ring.webp",
       "options": [
         {
           "name": "Centre diamond",
@@ -912,7 +1058,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/oval-split-shank-diamond-ring-c25e3349-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/oval-split-shank-diamond-ring.webp",
       "options": [
         {
           "name": "Centre diamond",
@@ -1026,7 +1172,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/petals-diamond-ring-497c2e5b-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/petals-diamond-ring.webp",
       "options": [
         {
           "name": "Metal",
@@ -1145,7 +1291,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/pear-shaped-diamond-station-necklace-12e7c5d1-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/pear-shaped-diamond-station-necklace.webp",
       "options": []
     },
     "pear-shaped-diamond-stud-earrings": {
@@ -1154,7 +1300,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/pear-shaped-diamond-stud-earrings-cc320e5d-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/pear-shaped-diamond-stud-earrings.webp",
       "options": [
         {
           "name": "Total diamond weight per pair",
@@ -1208,7 +1354,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/pear-shaped-hidden-halo-diamond-ring-858d3347-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/pear-shaped-hidden-halo-diamond-ring.webp",
       "options": [
         {
           "name": "Centre diamond",
@@ -1339,7 +1485,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/oval-diamond-emerald-three-stone-ring-d7185df9-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/oval-diamond-emerald-three-stone-ring.webp",
       "options": [
         {
           "name": "Centre diamond",
@@ -1459,7 +1605,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/01-studio-a578d3af-720.webp",
+      "image": "https://torontojewelscuration.com/store/products/the-solara-serpentine-ring/01-studio.jpg",
       "options": [
         {
           "name": "Centre stone",
@@ -1633,7 +1779,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/rise-ring-polished-f726683b-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/rise-ring-polished.webp",
       "options": [
         {
           "name": "Finish",
@@ -1747,7 +1893,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/signature-monogram-ring-19d5312a-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/signature-monogram-ring.webp",
       "options": [
         {
           "name": "Initials",
@@ -1850,7 +1996,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/diamond-tennis-necklace-548a37eb-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/diamond-tennis-necklace.webp",
       "options": [
         {
           "name": "Metal",
@@ -1894,7 +2040,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/quiet-power-tennis-bracelet-88fd9311-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/quiet-power-tennis-bracelet.webp",
       "options": [
         {
           "name": "Diamonds",
@@ -1921,7 +2067,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/half-eternity-pinky-band-9de5d2e4-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/half-eternity-pinky-band.webp",
       "options": [
         {
           "name": "Ring size",
@@ -2018,7 +2164,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/cushion-cut-diamond-ring-475ae5f8-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/cushion-cut-diamond-ring.webp",
       "options": [
         {
           "name": "Metal",
@@ -2132,7 +2278,7 @@
       "currency": "CAD",
       "purchasable": false,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/rare-blue-diamond-ring-c23ca71c-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/rare-blue-diamond-ring.webp",
       "options": [
         {
           "name": "Blue diamond",
@@ -2246,7 +2392,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/oval-bezel-diamond-bracelet-cb763257-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/oval-bezel-diamond-bracelet.webp",
       "options": [
         {
           "name": "Metal",
@@ -2273,7 +2419,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/diamond-hand-chain-d45fd4c7-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/diamond-hand-chain.webp",
       "options": []
     },
     "yellow-diamond-oval-stud-earrings": {
@@ -2282,7 +2428,7 @@
       "currency": "CAD",
       "purchasable": false,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/yellow-diamond-oval-studs-f8fc24fe-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/yellow-diamond-oval-studs.webp",
       "options": [
         {
           "name": "Diamonds",
@@ -2309,7 +2455,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/estate-cushion-halo-593215bb-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/estate-cushion-halo.webp",
       "options": []
     },
     "15-carat-graduated-diamond-tennis-necklace": {
@@ -2318,7 +2464,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/graduated-diamond-necklace-a06bb716-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/graduated-diamond-necklace.webp",
       "options": []
     },
     "classic-tennis-necklace-estate-collection": {
@@ -2327,7 +2473,7 @@
       "currency": "CAD",
       "purchasable": true,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/classic-tennis-necklace-white-gold-6703b30a-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/products/classic-tennis-necklace/classic-tennis-necklace-white-gold.jpeg",
       "options": [
         {
           "name": "Metal",
@@ -2354,7 +2500,7 @@
       "currency": "CAD",
       "purchasable": false,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/emerald-floral-earring-d50b49d3-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/emerald-floral-earring.webp",
       "options": []
     },
     "ladies-patek-philippe-diamond-watch": {
@@ -2363,7 +2509,7 @@
       "currency": "CAD",
       "purchasable": false,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/patek-philippe-detail-3b4b9f3e-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/patek-philippe-detail.webp",
       "options": []
     },
     "ladies-piaget-diamond-watch": {
@@ -2372,7 +2518,7 @@
       "currency": "CAD",
       "purchasable": false,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/piaget-detail-9829e916-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/piaget-detail.webp",
       "options": []
     },
     "audemars-piguet-royal-oak-diamond-watch": {
@@ -2381,7 +2527,7 @@
       "currency": "CAD",
       "purchasable": false,
       "maxQuantity": 1,
-      "image": "https://torontojewelscuration.com/media/royal-oak-detail-718a27be-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/royal-oak-detail.webp",
       "options": []
     },
     "rare-white-birkin": {
@@ -2390,7 +2536,7 @@
       "currency": "CAD",
       "purchasable": false,
       "maxQuantity": 5,
-      "image": "https://torontojewelscuration.com/media/white-birkin-f8bf5d9a-720.webp",
+      "image": "https://torontojewelscuration.com/assets/images/studio/white-birkin.webp",
       "options": []
     }
   }
