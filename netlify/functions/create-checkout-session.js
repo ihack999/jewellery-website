@@ -169,9 +169,9 @@ exports.handler = async (event) => {
   form.set("shipping_address_collection[allowed_countries][0]", shipTo === "US" ? "US" : "CA");
   form.set("metadata[ship_to]", shipTo === "US" ? "United States" : PROVINCE_NAMES[shipTo]);
   const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
-  if (code && code !== "PRIVATE10") return json(400, { message: "That code isn't valid." });
+  if (code && code !== "PRIVATE10") return json(400, { code: "BAD_CODE", message: "That code isn't valid. Please check it, or leave the box empty." });
   if (code) form.set("discounts[0][promotion_code]", privateCodeId);
-  else form.set("allow_promotion_codes", "true");
+
   form.set("customer_creation", "always");
   lines.forEach((l, i) => {
     if (shipTo !== "US") form.set(`line_items[${i}][tax_rates][0]`, rateIds[shipTo]);
