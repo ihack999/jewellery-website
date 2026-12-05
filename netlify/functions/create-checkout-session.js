@@ -40,7 +40,8 @@ function priceLine(item) {
 }
 
 // ---- Sales tax (by shipping address) and the PRIVATE10 private-list code ----
-// Tax follows the shipping address the buyer enters on Stripe's page:
+// Tax follows the destination the buyer picks in the bag ("Shipping to"),
+// and Stripe then only accepts a shipping address in that country:
 // Ontario 13% HST, other HST provinces their rate, the rest 5% GST.
 // US orders are exports: no Canadian tax rate matches, so none is added.
 // The Tax Rate objects and the PRIVATE10 code are created once in Stripe
@@ -74,10 +75,10 @@ async function taxRateIds(secretKey) {
   const list = await stripe(secretKey, "GET", "tax_rates?active=true&limit=100");
   if (!list.ok) throw new Error(`tax_rates list: ${list.data?.error?.message || list.status}`);
   for (const rate of list.data.data || []) if (rate.metadata?.tjc_key) existing[rate.metadata.tjc_key] = rate.id;
-  const ids = [];
+  const ids = {};
   for (const r of TAX_RATES) {
     const key = `CA-${r.state}-${r.pct}`;
-    if (existing[key]) { ids.push(existing[key]); continue; }
+    if (existing[key]) { ids[r.state] = existing[key]; continue; }
     const created = await stripe(secretKey, "POST", "tax_rates", {
       display_name: r.name,
       percentage: String(r.pct),
@@ -90,7 +91,7 @@ async function taxRateIds(secretKey) {
       "metadata[tjc_key]": key
     });
     if (!created.ok) throw new Error(`tax_rate ${key}: ${created.data?.error?.message || created.status}`);
-    ids.push(created.data.id);
+    ids[r.state] = created.data.id;
   }
   cachedTaxRateIds = ids;
   return ids;
@@ -139,6 +140,9 @@ exports.handler = async (event) => {
   if (currencies.size > 1) return json(400, { message: "Your bag mixes currencies — please send an order request so we can confirm it with you." });
   const currency = [...currencies][0].toLowerCase();
 
+  const shipTo = typeof body.shipTo === "string" ? body.shipTo.toUpperCase() : "";
+  if (shipTo !== "US" && !PROVINCE_NAMES[shipTo]) return json(400, { message: "Please choose where your order ships to." });
+
   let rateIds;
   try {
     rateIds = await taxRateIds(secretKey);
@@ -154,11 +158,12 @@ exports.handler = async (event) => {
   form.set("success_url", `${origin}/order/success/?session_id={CHECKOUT_SESSION_ID}`);
   form.set("cancel_url", `${origin}/shop/`);
   form.set("billing_address_collection", "required");
-  (catalog.shippingCountries || ["CA", "US"]).forEach((c, i) => form.set(`shipping_address_collection[allowed_countries][${i}]`, c));
+  form.set("shipping_address_collection[allowed_countries][0]", shipTo === "US" ? "US" : "CA");
+  form.set("metadata[ship_to]", shipTo === "US" ? "United States" : PROVINCE_NAMES[shipTo]);
   form.set("allow_promotion_codes", "true");
   form.set("customer_creation", "always");
   lines.forEach((l, i) => {
-    rateIds.forEach((id, j) => form.set(`line_items[${i}][dynamic_tax_rates][${j}]`, id));
+    if (shipTo !== "US") form.set(`line_items[${i}][tax_rates][0]`, rateIds[shipTo]);
     form.set(`line_items[${i}][quantity]`, String(l.quantity));
     form.set(`line_items[${i}][price_data][currency]`, currency);
     form.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.unit * 100)));
