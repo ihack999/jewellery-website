@@ -106,8 +106,14 @@ async function ensurePrivateCode(secretKey) {
   }
   const promo = await stripe(secretKey, "GET", "promotion_codes?code=PRIVATE10&active=true&limit=1");
   if (!promo.ok) throw new Error(`promotion_codes list: ${promo.data?.error?.message || promo.status}`);
-  if (!(promo.data.data || []).length) {
-    const made = await stripe(secretKey, "POST", "promotion_codes", { coupon: "PRIVATE10", code: "PRIVATE10", "restrictions[first_time_transaction]": "true" });
+  // A first version of the code carried Stripe's "first-time customer" restriction,
+  // which guest checkout cannot satisfy; retire it and use an unrestricted one.
+  let usable = (promo.data.data || []).filter((pc) => !pc.restrictions?.first_time_transaction);
+  for (const pc of (promo.data.data || []).filter((x) => x.restrictions?.first_time_transaction)) {
+    await stripe(secretKey, "POST", `promotion_codes/${pc.id}`, { active: "false" });
+  }
+  if (!usable.length) {
+    const made = await stripe(secretKey, "POST", "promotion_codes", { coupon: "PRIVATE10", code: "PRIVATE10" });
     if (!made.ok) throw new Error(`promotion_code: ${made.data?.error?.message || made.status}`);
   }
   promoReady = true;
