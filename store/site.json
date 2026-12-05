@@ -306,6 +306,8 @@
 
   "redirects": [
     { "from": "/shop.html", "to": "/shop/" },
+    { "from": "/products/oval-lab-diamond-hidden-halo-engagement-ring/", "to": "/products/the-icon-oval-lab-diamond-engagement-ring/" },
+    { "from": "/products/oval-lab-diamond-hidden-halo-engagement-ring", "to": "/products/the-icon-oval-lab-diamond-engagement-ring/" },
     { "from": "/customs.html", "to": "/design-studio/" },
     { "from": "/customs", "to": "/design-studio/" },
     { "from": "/customs/", "to": "/design-studio/" },
