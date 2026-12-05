@@ -428,7 +428,7 @@
       const res = await fetch("/.netlify/functions/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
+        body: JSON.stringify({ shipTo: $("[data-cart-shipto]")?.value || "ON", items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) { location.href = data.url; return; }
