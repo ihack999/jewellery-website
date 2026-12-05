@@ -206,8 +206,9 @@
 
   "newsletter": {
     "enabled": true,
-    "title": "5% off your first piece",
-    "text": "Join the private list for first access to new signatures, estate arrivals and custom designs.",
+    "title": "10% off your first piece",
+    "text": "Join the private list for first access to new signatures, estate arrivals and custom designs. Your code is PRIVATE10: write it in the notes of your order request.",
+    "success": "Welcome to the list. Your code is PRIVATE10: write it in the notes of your order request and the 10% comes off your first piece.",
     "formName": "vip-welcome",
     "button": "Join the list"
   },
