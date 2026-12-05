@@ -329,6 +329,7 @@
     { "from": "/guides/diamond-tennis-necklace-buying-guide/", "to": "/pages/diamond-tennis-necklace-buying-guide/" },
     { "from": "/custom-jewellery-toronto/", "to": "/pages/custom-jewellery-toronto/" },
     { "from": "/custom-engagement-rings-toronto/", "to": "/pages/custom-engagement-rings-toronto/" },
-    { "from": "/estate-jewellery-toronto/", "to": "/pages/estate-jewellery-toronto/" }
+    { "from": "/estate-jewellery-toronto/", "to": "/pages/estate-jewellery-toronto/" },
+    { "from": "/products/sculptural-pear-diamond-engagement-ring/", "to": "/collections/engagement-rings/" }
   ]
 }
