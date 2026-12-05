@@ -1169,6 +1169,7 @@
       if (res.ok && data.paymentStatus === "paid") {
         cart = []; saveCart();
         try { if (data.email) window._314?.identify?.(data.email); } catch { /* tracking is optional */ }
+        try { history.replaceState(null, "", location.pathname); } catch { /* keep the address as it is */ }
         $("[data-checkout-title]", box).textContent = "Thank you — your order is confirmed.";
         $("[data-checkout-message]", box).textContent = `We've received your payment of ${data.amountLabel}${data.email ? ` and sent a receipt to ${data.email}` : ""}. We'll be in touch personally with next steps.`;
       }
