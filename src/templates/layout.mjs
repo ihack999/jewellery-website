@@ -153,6 +153,7 @@ function cartDrawer(ctx) {
     </div>
     <div class="drawer__foot" data-cart-foot hidden>
       <div class="cart-total"><span>${request ? "Estimated total" : "Total"}</span><strong data-cart-total>—</strong></div>
+      ${request ? "" : `<label class="cart-shipto">Shipping to <select data-cart-shipto><option value="ON" selected>Ontario</option><option value="AB">Alberta</option><option value="BC">British Columbia</option><option value="MB">Manitoba</option><option value="NB">New Brunswick</option><option value="NL">Newfoundland and Labrador</option><option value="NS">Nova Scotia</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option><option value="PE">Prince Edward Island</option><option value="QC">Quebec</option><option value="SK">Saskatchewan</option><option value="YT">Yukon</option><option value="US">United States</option></select></label>`}
       <p class="cart-note">${h(co.requestNote || "")}</p>
       ${ctx.site.returnsPolicy?.short ? `<p class="cart-note cart-note--policy"><a href="/pages/shipping-returns/">${h(ctx.site.returnsPolicy.short)}</a></p>` : ""}
       <button type="button" class="btn btn--solid btn--block" data-cart-checkout>${request ? "Request to order" : "Checkout · Pay securely"}</button>
