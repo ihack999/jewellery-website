@@ -130,7 +130,7 @@ function cartDrawer(ctx) {
         </div>
       </div>
       <ul class="cart-lines" data-cart-lines></ul>
-      ${request ? `<form class="cart-request" data-cart-request name="${h(co.requestFormName || "order-request")}" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
+      <form class="cart-request" data-cart-request name="${h(co.requestFormName || "order-request")}" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
         <input type="hidden" name="form-name" value="${h(co.requestFormName || "order-request")}">
         <input type="hidden" name="order" data-cart-order-field data-314-field="order">
         <input type="hidden" name="order-total" data-cart-total-field data-314-field="order-total">
@@ -149,13 +149,13 @@ function cartDrawer(ctx) {
         <h2 class="cart-empty__title">Request received</h2>
         <p class="muted">We'll confirm the details in writing before any payment.</p>
         <button class="btn btn--link" type="button" data-cart-back>Back to bag</button>
-      </div>` : ""}
+      </div>
     </div>
     <div class="drawer__foot" data-cart-foot hidden>
-      <div class="cart-total"><span>Estimated total</span><strong data-cart-total>—</strong></div>
+      <div class="cart-total"><span>${request ? "Estimated total" : "Total"}</span><strong data-cart-total>—</strong></div>
       <p class="cart-note">${h(co.requestNote || "")}</p>
       ${ctx.site.returnsPolicy?.short ? `<p class="cart-note cart-note--policy"><a href="/pages/shipping-returns/">${h(ctx.site.returnsPolicy.short)}</a></p>` : ""}
-      <button type="button" class="btn btn--solid btn--block" data-cart-checkout>${request ? "Request to order" : "Checkout"}</button>
+      <button type="button" class="btn btn--solid btn--block" data-cart-checkout>${request ? "Request to order" : "Checkout · Pay securely"}</button>
       <a class="btn btn--link" href="/shop/" data-drawer-close>Continue shopping</a>
     </div>
   </div>

@@ -179,7 +179,7 @@
   ],
 
   "productPromises": [
-    { "icon": "document", "text": "Confirmed in writing before payment", "$comment": "Each promise can be limited with \"categories\" (only these) or \"excludeCategories\" (not these), using keys from vocabulary.categories." },
+    { "icon": "document", "text": "Secure card checkout", "$comment": "Each promise can be limited with \"categories\" (only these) or \"excludeCategories\" (not these), using keys from vocabulary.categories." },
     { "icon": "certificate", "text": "GIA / IGI certification available", "excludeCategories": ["watches", "handbags", "bracelets", "necklaces"], "$comment": "Bracelets and necklaces come with an appraisal, not a GIA/IGI report (Farrah, 1 Dec)." }
   ],
 
@@ -187,7 +187,7 @@
     "$comment": "Shown on every product page in the listed categories (in place of the short promises list). Edit the wording and terms freely.",
     "categories": ["rings"],
     "title": "Our Promise To You",
-    "text": "Every ring is made to order by our Toronto atelier, and every detail — stone, metal, size and timing — is confirmed with you in writing before payment.",
+    "text": "Every ring is made to order by our Toronto atelier, and every detail — stone, metal, size and timing — is confirmed with you in writing.",
     "includedTitle": "Included with every purchase:",
     "items": [
       { "icon": "document", "text": "Professional appraisal" },
@@ -214,11 +214,13 @@
   },
 
   "checkout": {
-    "$comment": "mode: 'request' = customers send the bag as an order request and you confirm in writing before payment (current policy). 'stripe' = instant card checkout through netlify/functions/create-checkout-session.js (needs STRIPE_SECRET_KEY).",
-    "mode": "request",
+    "$comment": "mode: 'stripe' = priced pieces are paid by card right away (pieces with price null, and option values with inquire:true, can never enter the bag and stay enquiry-only); the order-request form stays as the fallback if checkout fails. 'request' = every bag is sent as an order request and confirmed in writing before payment. Stripe = instant card checkout through netlify/functions/create-checkout-session.js (needs STRIPE_SECRET_KEY).",
+    "mode": "stripe",
     "requestFormName": "order-request",
-    "requestNote": "Every order is confirmed with you in writing — availability, sizing, timing and final price — before any payment is taken.",
-    "shippingCountries": ["CA", "US"]
+    "requestNote": "Pay securely by card. Ring size, engraving and delivery timing are confirmed with you by email right after you order. Pieces shown “Available upon request” or “Enquire” are confirmed personally by email before any payment.",
+    "shippingCountries": ["CA", "US"],
+    "$comment_requestOnly": "Priced pieces that take no card payment: they show their price with an Enquire button and are confirmed by email before payment (Farrah, Dec 4).",
+    "requestOnly": ["15-carat-graduated-diamond-tennis-necklace", "estate-cushion-halo-diamond-ring"]
   },
 
   "studio": {

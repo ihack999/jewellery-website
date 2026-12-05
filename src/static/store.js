@@ -495,7 +495,7 @@
         else priceEls.forEach((el) => (el.innerHTML = productPriceHtml(p, opts)));
         const sticky = form.closest("[data-pdp]") && $("[data-sticky-atc]");
         const stickyPrice = sticky && $("[data-price-display]", sticky);
-        if (stickyPrice) stickyPrice.innerHTML = inquire ? "Price on request" : productPriceHtml(p, opts);
+        if (stickyPrice) stickyPrice.innerHTML = inquire && p.purchasable ? "Price on request" : productPriceHtml(p, opts);
         const stickyAction = sticky && $("[data-sticky-action]", sticky);
         if (stickyAction) stickyAction.textContent = inquire ? "Enquire" : "Add to bag";
       }
@@ -1168,6 +1168,7 @@
       const data = await res.json();
       if (res.ok && data.paymentStatus === "paid") {
         cart = []; saveCart();
+        try { if (data.email) window._314?.identify?.(data.email); } catch { /* tracking is optional */ }
         $("[data-checkout-title]", box).textContent = "Thank you — your order is confirmed.";
         $("[data-checkout-message]", box).textContent = `We've received your payment of ${data.amountLabel}${data.email ? ` and sent a receipt to ${data.email}` : ""}. We'll be in touch personally with next steps.`;
       }
