@@ -216,7 +216,7 @@
     "$comment": "mode: 'stripe' = priced pieces are paid by card right away (pieces with price null, and option values with inquire:true, can never enter the bag and stay enquiry-only); the order-request form stays as the fallback if checkout fails. 'request' = every bag is sent as an order request and confirmed in writing before payment. Stripe = instant card checkout through netlify/functions/create-checkout-session.js (needs STRIPE_SECRET_KEY).",
     "mode": "stripe",
     "requestFormName": "order-request",
-    "requestNote": "Pay securely by card. Ring size, engraving and delivery timing are confirmed with you by email right after you order. Pieces shown “Available upon request” or “Enquire” are confirmed personally by email before any payment.",
+    "requestNote": "Pay securely by card. Tax is added at checkout from your shipping address (13% HST in Ontario; no Canadian tax on US orders). Ring size, engraving and delivery timing are confirmed with you by email right after you order. Pieces shown “Available upon request” or “Enquire” are confirmed personally by email before any payment.",
     "shippingCountries": ["CA", "US"],
     "$comment_requestOnly": "Priced pieces that take no card payment: they show their price with an Enquire button and are confirmed by email before payment (Farrah, Dec 4).",
     "requestOnly": ["15-carat-graduated-diamond-tennis-necklace", "estate-cushion-halo-diamond-ring"]
