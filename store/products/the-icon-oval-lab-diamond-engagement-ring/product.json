@@ -91,7 +91,8 @@
   "images": [
     {
       "src": "oval-hidden-halo-on-hand.jpeg",
-      "alt": "Oval lab diamond hidden halo engagement ring in yellow gold, 3 carat centre, worn on the hand"
+      "alt": "Oval lab diamond hidden halo engagement ring in yellow gold, 3 carat centre, worn on the hand",
+      "position": "50% 8%"
     },
     {
       "src": "oval-hidden-halo-stacked-top.jpeg",
@@ -101,6 +102,21 @@
     {
       "src": "oval-hidden-halo-side-profile.jpeg",
       "alt": "Side view of the oval ring showing the hidden diamond halo under the centre stone",
+      "fit": "contain"
+    },
+    {
+      "src": "icon-oval-yellow-gold-side-view.jpg",
+      "alt": "The Icon Oval in yellow gold, side view: the hidden diamond halo under the oval lab diamond, four prongs and a plain gold band",
+      "fit": "contain"
+    },
+    {
+      "src": "icon-oval-yellow-gold-angle-view.jpg",
+      "alt": "The Icon Oval oval lab diamond engagement ring in yellow gold, three-quarter view showing the hidden halo",
+      "fit": "contain"
+    },
+    {
+      "src": "icon-oval-yellow-gold-top-view.jpg",
+      "alt": "The Icon Oval from above: an oval lab diamond solitaire in four prongs on a plain yellow gold band",
       "fit": "contain"
     }
   ],
