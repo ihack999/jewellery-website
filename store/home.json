@@ -91,6 +91,13 @@
       "text": "Jewellery, styled and shared — moments from our clients and atelier.",
       "videos": [
         {
+          "src": "/assets/videos/client-solitaire-ring-finished-2026-12.mp4",
+          "poster": "/assets/images/store/posters/client-solitaire-ring-finished-2026-12.jpg",
+          "label": "Diamond solitaire, finished",
+          "stylingNote": "A slim gold band and a tall setting keep every eye on the centre diamond.",
+          "href": "/collections/engagement-rings/"
+        },
+        {
           "src": "/assets/videos/client-graduated-tennis-detail-2026-10.mp4",
           "poster": "/assets/images/store/posters/client-graduated-tennis-detail-2026-10.jpg",
           "label": "Graduated diamond necklace",
