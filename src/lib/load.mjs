@@ -190,7 +190,7 @@ function normalizeProduct(raw, { folder, dir, where, site, errors, warnings }) {
     options,
     details: raw.details || {},
     maxQuantity: raw.maxQuantity || (availability === "one-of-a-kind" ? 1 : 5),
-    purchasable: price !== null && availability !== "sold",
+    purchasable: price !== null && availability !== "sold" && !raw.requestOnly && !(site.checkout?.requestOnly || []).includes(slug),
     sort: raw.sort ?? 999
   };
 }

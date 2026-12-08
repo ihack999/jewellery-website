@@ -428,11 +428,12 @@
       const res = await fetch("/.netlify/functions/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
+        body: JSON.stringify({ shipTo: $("[data-cart-shipto]")?.value || "ON", code: ($("[data-cart-code]")?.value || "").trim(), items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) { location.href = data.url; return; }
       toast(data.message || "Checkout is unavailable right now — please send an order request instead.");
+      if (data.code === "BAD_CODE") return;
       showCartStep("request");
     } catch {
       toast("Checkout could not be reached. Please try again.");
@@ -495,7 +496,7 @@
         else priceEls.forEach((el) => (el.innerHTML = productPriceHtml(p, opts)));
         const sticky = form.closest("[data-pdp]") && $("[data-sticky-atc]");
         const stickyPrice = sticky && $("[data-price-display]", sticky);
-        if (stickyPrice) stickyPrice.innerHTML = inquire ? "Price on request" : productPriceHtml(p, opts);
+        if (stickyPrice) stickyPrice.innerHTML = inquire && p.purchasable ? "Price on request" : productPriceHtml(p, opts);
         const stickyAction = sticky && $("[data-sticky-action]", sticky);
         if (stickyAction) stickyAction.textContent = inquire ? "Enquire" : "Add to bag";
       }
@@ -1168,6 +1169,8 @@
       const data = await res.json();
       if (res.ok && data.paymentStatus === "paid") {
         cart = []; saveCart();
+        try { if (data.email) window._314?.identify?.(data.email); } catch { /* tracking is optional */ }
+        try { history.replaceState(null, "", location.pathname); } catch { /* keep the address as it is */ }
         $("[data-checkout-title]", box).textContent = "Thank you — your order is confirmed.";
         $("[data-checkout-message]", box).textContent = `We've received your payment of ${data.amountLabel}${data.email ? ` and sent a receipt to ${data.email}` : ""}. We'll be in touch personally with next steps.`;
       }

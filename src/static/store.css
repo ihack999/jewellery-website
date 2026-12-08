@@ -821,6 +821,9 @@ button.swatch { cursor: pointer; }
 .cart-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink); }
 .cart-total strong { font-size: 18px; letter-spacing: 0; }
 .cart-note { font-size: 12px; color: var(--color-muted); }
+.cart-shipto { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; margin: 4px 0 8px; }
+.cart-shipto input { font: inherit; padding: 6px 8px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; max-width: 60%; text-transform: uppercase; }
+.cart-shipto select { font: inherit; padding: 6px 8px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; max-width: 60%; }
 .cart-note--policy a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-line); }
 .cart-request { display: grid; gap: 14px; padding-top: 20px; }
 .cart-request__intro { font-size: 14px; color: var(--color-muted); }

@@ -241,7 +241,7 @@ export function renderProduct(p, ctx) {
         </details>` : ""}
         <details class="accordion">
           <summary>Ordering, shipping &amp; returns ${icon("plus", { size: 16 })}</summary>
-          <div class="accordion__body prose">${paragraphs(p.shipping || "")}${paragraphs(ctx.site.checkout?.requestNote || "")}${ctx.site.returnsPolicy?.text ? `<p><strong>${h(ctx.site.returnsPolicy.title || "Refund policy")}.</strong> ${h(ctx.site.returnsPolicy.text)}</p>` : ""}<p><a href="/pages/shipping-returns/">Shipping &amp; returns policy</a></p></div>
+          <div class="accordion__body prose">${paragraphs(ctx.site.checkout?.mode === "stripe" && p.purchasable ? String(p.shipping || "").replace(/ in writing before payment\./u, " in writing.") : (p.shipping || ""))}${paragraphs(ctx.site.checkout?.requestNote || "")}${ctx.site.returnsPolicy?.text ? `<p><strong>${h(ctx.site.returnsPolicy.title || "Refund policy")}.</strong> ${h(ctx.site.returnsPolicy.text)}</p>` : ""}<p><a href="/pages/shipping-returns/">Shipping &amp; returns policy</a></p></div>
         </details>
       </div>
     </div>
