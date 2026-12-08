@@ -177,6 +177,7 @@ export function renderHome(ctx) {
     title: home.seo?.title || b.name,
     description: home.seo?.description,
     preloadImage: heroImg,
+    preloadSizes: (home.sections?.find((s) => s.type === "hero")?.images?.length || 0) > 1 ? "(max-width: 800px) 100vw, 50vw" : "100vw",
     bodyClass: "page--home",
     body,
     jsonLd: [
