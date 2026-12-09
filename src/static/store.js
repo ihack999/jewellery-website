@@ -653,7 +653,7 @@ import { resolveSelection, quantityGroup, createMoney, slugify } from "./selecti
       const res = await fetch("/.netlify/functions/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
+        body: JSON.stringify({ shipTo: $("[data-cart-shipto]")?.value || "ON", code: ($("[data-cart-code]")?.value || "").trim(), items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url && data.id) {
@@ -667,6 +667,7 @@ import { resolveSelection, quantityGroup, createMoney, slugify } from "./selecti
         return;
       }
       toast(data.message || "Checkout is unavailable right now — please send an order request instead.");
+      if (data.code === "BAD_CODE") return;
       showCartStep("request");
     } catch {
       toast("Checkout could not be reached. You can send an order request.");
@@ -720,7 +721,9 @@ import { resolveSelection, quantityGroup, createMoney, slugify } from "./selecti
       });
       if (p.availability !== "sold") {
         if (addBtn) addBtn.hidden = inquire;
-        if (enqBtn) { enqBtn.hidden = !inquire; enqBtn.classList.toggle("btn--solid", inquire); enqBtn.classList.toggle("btn--ghost", !inquire); }
+        // The enquiry stays on offer beside Add to bag (as a quieter ghost
+        // button), so a priced piece can be asked about in one step.
+        if (enqBtn) { enqBtn.hidden = false; enqBtn.classList.toggle("btn--solid", inquire); enqBtn.classList.toggle("btn--ghost", !inquire); }
         if (note) note.hidden = !(inquire && p.purchasable);
       }
       if (p.price !== null && p.availability !== "sold") {
@@ -728,7 +731,7 @@ import { resolveSelection, quantityGroup, createMoney, slugify } from "./selecti
         else priceEls.forEach((el) => (el.innerHTML = productPriceHtml(p, opts)));
         const sticky = form.closest("[data-pdp]") && $("[data-sticky-atc]");
         const stickyPrice = sticky && $("[data-price-display]", sticky);
-        if (stickyPrice) stickyPrice.innerHTML = inquire ? "Price on request" : productPriceHtml(p, opts);
+        if (stickyPrice) stickyPrice.innerHTML = inquire && p.purchasable ? "Price on request" : productPriceHtml(p, opts);
         const stickyAction = sticky && $("[data-sticky-action]", sticky);
         if (stickyAction) stickyAction.textContent = inquire ? "Enquire" : "Add to bag";
       }
@@ -873,6 +876,9 @@ import { resolveSelection, quantityGroup, createMoney, slugify } from "./selecti
         sessionStorage.removeItem("store.quick-draft");
       } catch { /* Private browsing can disable session storage. */ }
     }
+    // Quiet "Enquire about this piece" link under the price: opens the same
+    // enquiry window, with whatever options are already chosen.
+    $("[data-enquire-quick]", pdp)?.addEventListener("click", (e) => openEnquiry(p, form ? selectedOptions(form) : {}, e.currentTarget));
 
     // Lightbox
     const lb = $("[data-lightbox]");
@@ -896,16 +902,21 @@ import { resolveSelection, quantityGroup, createMoney, slugify } from "./selecti
       lb.addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 50) show(at + (e.clientX < sx ? 1 : -1)); sx = null; });
     }
 
-    // Sticky add-to-bag once the main button scrolls away.
+    // Sticky add-to-bag whenever the main buttons are out of view.
     const sticky = $("[data-sticky-atc]");
     const actions = $(".pdp__actions", pdp);
     if (sticky && actions) {
       sticky.hidden = false;
-      // Visible only once the main buttons have scrolled up out of view. A
-      // scroll check (not only IntersectionObserver) also catches jumps past
-      // the buttons, which never "cross" the viewport edge.
+      // Visible once the main buttons have scrolled up out of view and, on
+      // phones (where they sit under the photos and options), also while they
+      // are still below the fold. A scroll check (not only IntersectionObserver)
+      // also catches jumps past the buttons, which never "cross" the viewport edge.
       let queued = false;
-      const update = () => { queued = false; sticky.classList.toggle("is-visible", actions.getBoundingClientRect().bottom < 0); };
+      const update = () => {
+        queued = false;
+        const r = actions.getBoundingClientRect();
+        sticky.classList.toggle("is-visible", r.bottom < 0 || (mobileGallery.matches && r.top > innerHeight));
+      };
       addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
       addEventListener("resize", update, { passive: true });
       update();
@@ -1418,6 +1429,8 @@ import { resolveSelection, quantityGroup, createMoney, slugify } from "./selecti
             if (paid) delete line.checkouts[id];
             return paid;
           }));
+          try { if (data.email) window._314?.identify?.(data.email); } catch { /* tracking is optional */ }
+          try { history.replaceState(null, "", location.pathname); } catch { /* keep the address as it is */ }
           title.textContent = "Thank you — your order is confirmed.";
           message.textContent = data.paymentStatus === "paid"
             ? `We've received your payment of ${data.amountLabel}. We'll be in touch with next steps.`

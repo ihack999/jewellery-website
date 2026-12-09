@@ -31,6 +31,10 @@ test("request-only build keeps consultation routes, receipt fields and policy in
   assert.ok(html.includes('rel="canonical" href="' + site.brand.url + site.studio.path + '"'));
   assert.match(html, /id="request-form"/);
   assert.ok(!read("dist/sitemap.xml").includes(site.brand.url + "/customs<"));
+  for (const directory of ["ar-motion", "realism-comparison", "setting-comparison", "photo-calibration", "optical-comparison"]) {
+    assert.equal(fs.existsSync(path.join(root, "dist/static", directory)), false, directory);
+  }
+  assert.doesNotMatch(read("dist/design-studio/index.html"), /id="ar-motion"|id="ar-ring-fit"|id="ar-hair-mask"/);
   if (site.studio.editorEnabled === false) {
     for (const file of ["assets/models", "assets/vendor", "static/studio.css", "static/studio-page.js"]) {
       assert.equal(fs.existsSync(path.join(root, "dist", file)), false, file);

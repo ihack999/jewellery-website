@@ -4,7 +4,7 @@ import { openTab, errors } from "./storefront_browser.mjs";
 const a = await openTab();
 const b = await openTab();
 const bracelet = "fancy-shape-diamond-tennis-bracelet";
-const estate = "estate-cushion-halo-diamond-ring";
+const estate = "classic-tennis-necklace-estate-collection";
 const nextRelease = { headers: { "x-storefront-fixture": "next" } };
 try {
   await a.go("/shop/");

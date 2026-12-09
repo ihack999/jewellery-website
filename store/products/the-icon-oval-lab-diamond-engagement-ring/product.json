@@ -1,0 +1,140 @@
+{
+  "name": "The Icon Oval | Oval Lab Diamond Engagement Ring",
+  "subtitle": "1, 2 or 3 CT Oval Lab-Grown Diamond · Hidden Diamond Halo · 14K or 18K Gold",
+  "category": "rings",
+  "tags": [
+    "new-arrival",
+    "engagement",
+    "bridal",
+    "solitaire"
+  ],
+  "availability": "made-to-order",
+  "badge": "New",
+  "price": 2500,
+  "priceFrom": true,
+  "currency": "CAD",
+  "metals": [
+    "yellow-gold",
+    "white-gold",
+    "rose-gold"
+  ],
+  "stones": [
+    "lab-diamond"
+  ],
+  "seo": {
+    "title": "The Icon Oval | Oval Lab Diamond Engagement Ring | TJC",
+    "description": "Oval lab diamond engagement ring with a hidden halo: a 1, 2 or 3 carat IGI-certified lab-grown diamond on a 2 mm solid gold band, made to order in Toronto. From $2,500 CAD."
+  },
+  "summary": "An oval lab-grown diamond of 1, 2 or 3 carats, IGI certified, in a four-prong setting with a hidden diamond halo beneath it, on a plain 2 mm solid gold band.",
+  "description": "The Icon Oval: a bright oval with nothing to distract from it.\n\nFrom above, it reads as a clean solitaire: an oval lab-grown diamond held by four slim prongs on a plain 2 mm solid gold band. Turn your hand and a hidden halo of diamonds appears beneath the centre stone, a little sparkle that only shows from the side.\n\nChoose a 1, 2 or 3 carat centre diamond, each with its own IGI grading report. The 3 carat diamond is E to F colour and VS1 to VVS2 clarity; the grades of a 1 or 2 carat stone are confirmed with you in writing. Set lengthwise, an oval tends to make the finger look longer and slimmer, and it often looks larger than a round diamond of the same carat weight. The ring in the photos and videos has the 3 carat centre.\n\nIn 14K gold: $2,500 CAD with a 1 carat diamond, $3,500 with 2 carats and $4,500 with 3 carats. The 3 carat ring is also available in 18K gold, at $5,200. Every option comes in yellow, white or rose gold. Some photos show the ring stacked with a diamond band, which is not part of this listing.\n\nEach ring is made to order. Your diamond, metal, ring size, timing and insured delivery are confirmed with you in writing before payment.",
+  "details": {
+    "Centre diamond": "1, 2 or 3 ct oval lab-grown diamond (3 ct shown)",
+    "Colour and clarity": "3 ct: E–F colour, VS1–VVS2 clarity; 1 and 2 ct confirmed in writing",
+    "Certificate": "IGI grading report",
+    "Setting": "Four prongs with a hidden diamond halo",
+    "Band": "Plain 2 mm solid gold",
+    "Metal": "14K solid gold; 18K on the 3 ct. Yellow, white or rose gold"
+  },
+  "options": [
+    {
+      "step": "Choose your centre diamond and gold",
+      "name": "Centre diamond and gold",
+      "type": "button",
+      "help": "Prices include the setting. 18K gold is available on the 3 carat.",
+      "values": [
+        {
+          "label": "1 ct · 14K gold"
+        },
+        {
+          "label": "2 ct · 14K gold",
+          "add": 1000
+        },
+        {
+          "label": "3 ct · 14K gold",
+          "add": 2000
+        },
+        {
+          "label": "3 ct · 18K gold",
+          "add": 2700
+        }
+      ],
+      "showPrices": true
+    },
+    {
+      "step": "Choose your gold colour",
+      "name": "Gold colour",
+      "type": "swatch",
+      "values": [
+        {
+          "label": "Yellow Gold",
+          "metal": "yellow-gold",
+          "image": 0
+        },
+        {
+          "label": "White Gold",
+          "metal": "white-gold"
+        },
+        {
+          "label": "Rose Gold",
+          "metal": "rose-gold"
+        }
+      ]
+    },
+    {
+      "step": "Choose your ring size",
+      "name": "Ring size",
+      "type": "size",
+      "values": "ringSizes",
+      "required": true
+    }
+  ],
+  "images": [
+    {
+      "src": "oval-hidden-halo-on-hand.jpeg",
+      "alt": "Oval lab diamond hidden halo engagement ring in yellow gold, 3 carat centre, worn on the hand",
+      "position": "50% 8%"
+    },
+    {
+      "src": "oval-hidden-halo-stacked-top.jpeg",
+      "alt": "The Icon Oval ring on the hand in sunlight, stacked with a diamond band",
+      "fit": "contain"
+    },
+    {
+      "src": "oval-hidden-halo-side-profile.jpeg",
+      "alt": "Side view of the oval ring showing the hidden diamond halo under the centre stone",
+      "fit": "contain"
+    },
+    {
+      "src": "icon-oval-yellow-gold-side-view.jpg",
+      "alt": "The Icon Oval in yellow gold, side view: the hidden diamond halo under the oval lab diamond, four prongs and a plain gold band",
+      "fit": "contain"
+    },
+    {
+      "src": "icon-oval-yellow-gold-angle-view.jpg",
+      "alt": "The Icon Oval oval lab diamond engagement ring in yellow gold, three-quarter view showing the hidden halo",
+      "fit": "contain"
+    },
+    {
+      "src": "icon-oval-yellow-gold-top-view.jpg",
+      "alt": "The Icon Oval from above: an oval lab diamond solitaire in four prongs on a plain yellow gold band",
+      "fit": "contain"
+    }
+  ],
+  "videos": [
+    {
+      "src": "/assets/videos/oval-hidden-halo-ring-motion-01-piano.mp4",
+      "poster": "/store/products/the-icon-oval-lab-diamond-engagement-ring/oval-hidden-halo-motion-01-poster.jpeg",
+      "label": "The Icon Oval ring in motion, worn in sunlight (3 ct shown)"
+    },
+    {
+      "src": "/assets/videos/oval-hidden-halo-ring-motion-02-piano.mp4",
+      "poster": "/store/products/the-icon-oval-lab-diamond-engagement-ring/oval-hidden-halo-motion-02-poster.jpeg",
+      "label": "The Icon Oval ring worn with a diamond band and tennis bracelets"
+    }
+  ],
+  "hoverImage": 1,
+  "care": "Store separately in a soft pouch. Clean gently with a soft jewellery cloth and avoid harsh chemicals.",
+  "shipping": "Your specifications, availability, production timing and insured delivery are confirmed with you in writing before payment.",
+  "maxQuantity": 1,
+  "sort": -18
+}

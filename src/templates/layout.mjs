@@ -135,8 +135,8 @@ function cartDrawer(ctx) {
         <input type="hidden" name="form-name" value="${h(co.requestFormName || "order-request")}">
         <input type="hidden" name="order-items">
         <input type="hidden" name="request-reference">
-        <input type="hidden" name="order" data-cart-order-field>
-        <input type="hidden" name="order-total" data-cart-total-field>
+        <input type="hidden" name="order" data-cart-order-field data-314-field="order">
+        <input type="hidden" name="order-total" data-cart-total-field data-314-field="order-total">
         <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
         <p class="cart-request__intro">Tell us where to reach you — we'll confirm availability, sizing, timing and the final price in writing before any payment.</p>
         <div class="field"><label for="cr-name">Full name</label><input id="cr-name" name="name" autocomplete="name" required></div>
@@ -156,7 +156,8 @@ function cartDrawer(ctx) {
       </div>
     </div>
     <div class="drawer__foot" data-cart-foot hidden>
-      <div class="cart-total"><span>Estimated total</span><strong data-cart-total>—</strong></div>
+      <div class="cart-total"><span>${request ? "Estimated total" : "Total"}</span><strong data-cart-total>—</strong></div>
+      ${request ? "" : `<label class="cart-shipto">Shipping to <select data-cart-shipto><option value="ON" selected>Ontario</option><option value="AB">Alberta</option><option value="BC">British Columbia</option><option value="MB">Manitoba</option><option value="NB">New Brunswick</option><option value="NL">Newfoundland and Labrador</option><option value="NS">Nova Scotia</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option><option value="PE">Prince Edward Island</option><option value="QC">Quebec</option><option value="SK">Saskatchewan</option><option value="YT">Yukon</option><option value="US">United States</option></select></label><label class="cart-shipto">Private list code <input type="text" data-cart-code placeholder="Optional" autocomplete="off" autocapitalize="characters" maxlength="20"></label>`}
       <p class="cart-note">${h(co.requestNote || "")}</p>
       ${ctx.site.returnsPolicy?.short ? `<p class="cart-note cart-note--policy"><a href="/pages/shipping-returns/">${h(ctx.site.returnsPolicy.short)}</a></p>` : ""}
       <button type="button" class="btn btn--ghost" data-cart-accept hidden>Accept updated estimate</button>
@@ -254,13 +255,13 @@ function footer(ctx) {
 export function layout(ctx, page) {
   const { site } = ctx;
   const b = site.brand;
-  const title = page.title ? (page.title.includes(b.name) ? page.title : `${page.title} | ${b.name}`) : b.name;
+  const title = page.title ? (page.title.includes(b.name) || /\| TJC$/.test(page.title) ? page.title : `${page.title} | ${b.name}`) : b.name;
   const description = page.description || b.description;
   const canonical = page.canonical || absoluteUrl(b.url, page.path || "/");
   const og = page.ogImage || b.ogImage;
   const ogUrl = og ? (/^https?:/.test(og) ? og : absoluteUrl(b.url, og.startsWith("/media/") ? og : ctx.images.url(og, 1280))) : "";
   const preloads = (site.theme.fontFiles || []).filter((f) => f.preload).map((f) => `<link rel="preload" href="${f.src}" as="font" type="font/woff2" crossorigin>`).join("\n");
-
+  const imagePreload = page.preloadImage ? ctx.images.preload(page.preloadImage, { sizes: page.preloadSizes, widths: page.preloadWidths }) : "";
   const jsonLd = [].concat(page.jsonLd || []).map((d) => `<script type="application/ld+json">${jsonForScript(d)}</script>`).join("\n");
   const storeConfig = {
     currency: b.currency,
@@ -274,7 +275,7 @@ export function layout(ctx, page) {
     studioStyle: ctx.studioAssets ? site.studio.styleProfile : undefined,
     studio: site.studio?.path || "/design-studio/"
   };
-  const gaId = page.path.startsWith("/order/") ? "" : b.googleAnalyticsId;
+  const gaId = ctx.studioPreview || page.path.startsWith("/order/") ? "" : b.googleAnalyticsId;
   const gaTag = gaId ? `<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=${h(gaId)}"></script>
 <script>
@@ -305,6 +306,7 @@ ${ogUrl ? `<meta property="og:image" content="${h(ogUrl)}">` : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
 ${preloads}
+${imagePreload}
 <style>${themeCss(site)}</style>
 <link rel="stylesheet" href="/static/store.css?v=${ctx.assetVersion("store.css")}">
 ${page.head || ""}
@@ -312,6 +314,12 @@ ${page.head || ""}
 <script type="module" src="/static/store.js?v=${ctx.assetVersion("store.js")}"></script>
 ${page.scripts || ""}
 ${jsonLd}
+${ctx.studioPreview ? "" : `<!-- 314 tracking (Toronto Jewels Curation) -->
+<script>
+  window._314ProjectId = "314-6K4R8P9D";
+  window._314IngestUrl = "https://ingest.the-314.com";
+</script>
+<script src="https://cdn.the-314.com/t.js" async></script>`}
 </head>
 <body class="${cx("page", page.bodyClass)}"${page.bodyAttrs ? " " + page.bodyAttrs : ""}>
 <a class="skip" href="#main">Skip to content</a>
@@ -342,9 +350,9 @@ ${searchOverlay(ctx)}
         <input type="hidden" name="request-reference">
         <input type="hidden" name="product-slug">
         <input type="hidden" name="form-name" value="product-inquiry">
-        <input type="hidden" name="product">
-        <input type="hidden" name="product-url">
-        <input type="hidden" name="selected-options" data-enquire-options>
+        <input type="hidden" name="product" data-314-field="product">
+        <input type="hidden" name="product-url" data-314-field="product-url">
+        <input type="hidden" name="selected-options" data-enquire-options data-314-field="selected-options">
         <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
         <div class="field"><label for="enq-name">Full name</label><input id="enq-name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="enq-email">Email</label><input id="enq-email" name="email" type="email" autocomplete="email" required></div>

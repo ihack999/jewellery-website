@@ -84,10 +84,17 @@ export function browserProduct(p, ctx, { imageLimit = p.images.length } = {}) {
   };
 }
 
+function galleryImageStyle(img) {
+  const rules = [];
+  if (img.fit === "contain") rules.push("object-fit:contain");
+  if (img.position) rules.push(`object-position:${h(img.position)}`);
+  return rules.length ? `style="${rules.join(";")}"` : "";
+}
+
 function gallery(p, ctx) {
   const items = p.images.map((img, i) => `<figure class="gallery__item${i === 0 ? " gallery__item--lead" : ""}" data-gallery-item data-index="${i}">
     <button type="button" class="gallery__zoom" data-zoom="${i}" aria-label="Zoom image ${i + 1} of ${p.images.length}">
-      ${ctx.images.tag(img.src, { alt: img.alt, sizes: i === 0 ? "(max-width: 900px) 100vw, 58vw" : "(max-width: 900px) 100vw, 29vw", priority: i === 0, loading: i < 3 ? "eager" : "lazy", widths: [540, 720, 960, 1280, 1600], attrs: img.fit === "contain" ? 'style="object-fit:contain"' : "" })}
+      ${ctx.images.tag(img.src, { alt: img.alt, sizes: i === 0 ? "(max-width: 900px) 100vw, 58vw" : "(max-width: 900px) 100vw, 29vw", priority: i === 0, loading: i < 3 ? "eager" : "lazy", widths: [540, 720, 960, 1280, 1600], attrs: galleryImageStyle(img) })}
     </button>
     ${img.note ? `<figcaption class="gallery__note">${h(img.note)}</figcaption>` : ""}
   </figure>`);
@@ -135,7 +142,7 @@ export function renderProduct(p, ctx) {
   const primaryAction = sold
     ? `<a class="btn btn--solid btn--block" href="${sourcingHref}">Find me something similar</a>`
     : `<button type="submit" class="btn btn--solid btn--block" data-add-to-bag${inquireOnly ? " hidden" : ""}>Add to bag</button>
-       <button type="button" class="btn btn--${inquireOnly ? "solid" : "ghost"} btn--block" data-enquire${inquireOnly ? "" : " hidden"}>${p.availability === "one-of-a-kind" ? "Request a private viewing" : "Enquire about this piece"}</button>`;
+       <button type="button" class="btn btn--${inquireOnly ? "solid" : "ghost"} btn--block" data-enquire>${p.availability === "one-of-a-kind" ? "Request a private viewing" : "Enquire about this piece"}</button>`;
 
   const body = `<div class="wrap">${breadcrumbs(crumbs)}</div>
 <article class="wrap pdp" data-pdp data-slug="${h(p.slug)}">
@@ -147,6 +154,7 @@ export function renderProduct(p, ctx) {
       <h1 class="pdp__title">${h(p.name)}</h1>
       ${p.subtitle ? `<p class="pdp__subtitle">${h(p.subtitle)}</p>` : ""}
       ${priceHtml(p, ctx, { className: "pdp__price" })}
+      ${sold ? "" : `<button type="button" class="pdp__ask" data-enquire-quick>Enquire about this piece</button>`}
       ${p.summary ? `<p class="pdp__summary">${h(p.summary)}</p>` : ""}
       <form class="pdp__form" data-product-form novalidate>
         ${optionFields(config, { h, money: ctx.money, chevron: icon("chevronDown", { size: 14 }), prefix: "opt" })}
@@ -184,7 +192,7 @@ export function renderProduct(p, ctx) {
         </details>` : ""}
         <details class="accordion">
           <summary>Ordering, shipping &amp; returns ${icon("plus", { size: 16 })}</summary>
-          <div class="accordion__body prose">${paragraphs(p.shipping || "")}${paragraphs(ctx.site.checkout?.requestNote || "")}${ctx.site.returnsPolicy?.text ? `<p><strong>${h(ctx.site.returnsPolicy.title || "Refund policy")}.</strong> ${h(ctx.site.returnsPolicy.text)}</p>` : ""}<p><a href="/pages/shipping-returns/">Shipping &amp; returns policy</a></p></div>
+          <div class="accordion__body prose">${paragraphs(ctx.site.checkout?.mode === "stripe" && p.purchasable ? String(p.shipping || "").replace(/ in writing before payment\./u, " in writing.") : (p.shipping || ""))}${paragraphs(ctx.site.checkout?.requestNote || "")}${ctx.site.returnsPolicy?.text ? `<p><strong>${h(ctx.site.returnsPolicy.title || "Refund policy")}.</strong> ${h(ctx.site.returnsPolicy.text)}</p>` : ""}<p><a href="/pages/shipping-returns/">Shipping &amp; returns policy</a></p></div>
         </details>
       </div>
     </div>
@@ -238,6 +246,11 @@ ${p.collections.length ? `<section class="section section--tight">
     priceValidUntil: p.priceValidUntil || undefined,
     availability: sold ? "https://schema.org/SoldOut" : p.availability === "one-of-a-kind" ? "https://schema.org/LimitedAvailability" : p.availability === "ready" ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
     itemCondition: p.tags.includes("estate") ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition",
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "CA",
+      returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted"
+    },
     seller: {
       "@type": "Organization",
       name: b.name
@@ -247,6 +260,9 @@ ${p.collections.length ? `<section class="section section--tight">
     path: p.url,
     title: p.seo?.title || `${p.name}${p.subtitle ? ` — ${p.subtitle}` : ""}`,
     description: p.seo?.description || p.summary,
+    preloadImage: p.images[0]?.src,
+    preloadSizes: "(max-width: 900px) 100vw, 58vw",
+    preloadWidths: [540, 720, 960, 1280, 1600],
     ogImage: p.images[0].src,
     ogType: "product",
     bodyClass: "page--product",

@@ -171,10 +171,13 @@ export function renderHome(ctx) {
     .join("\n");
   if (unknown.length) ctx.warn(`store/home.json: unknown section type(s): ${unknown.join(", ")} (available: ${Object.keys(sections).join(", ")}).`);
   const b = ctx.site.brand;
+  const heroImages = home.sections?.find((s) => s.type === "hero")?.images || [];
   return {
     path: "/",
     title: home.seo?.title || b.name,
     description: home.seo?.description,
+    preloadImage: heroImages[0]?.src,
+    preloadSizes: heroImages.length > 1 ? "(max-width: 800px) 100vw, 50vw" : "100vw",
     bodyClass: "page--home",
     body,
     jsonLd: [

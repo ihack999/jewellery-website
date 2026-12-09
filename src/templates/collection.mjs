@@ -147,7 +147,8 @@ ${c.seoText ? `<section class="section wrap wrap--narrow prose collection-seo">$
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: crumbs.map((cr, i) => ({ "@type": "ListItem", position: i + 1, name: cr.label, item: absoluteUrl(b.url, cr.href || c.path) }))
-      }
+      },
+      ...(c.jsonLd ? [].concat(c.jsonLd) : [])
     ]
   };
 }

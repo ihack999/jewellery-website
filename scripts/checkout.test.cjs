@@ -12,10 +12,16 @@ test("card checkout accepts the full bag or rejects it before contacting Stripe"
     else process.env.STRIPE_SECRET_KEY = originalKey;
   });
   process.env.STRIPE_SECRET_KEY = "local-test";
-  const fetch = t.mock.method(globalThis, "fetch", async () =>
-    Response.json({ id: "cs_test_sample", url: "https://example.invalid/checkout" }));
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    const route = new URL(url).pathname;
+    if (route === "/v1/tax_rates") return Response.json(options.method === "GET" ? { data: [] } : { id: "txr_test" });
+    if (route === "/v1/coupons/PRIVATE10") return Response.json({ id: "PRIVATE10" });
+    if (route === "/v1/promotion_codes") return Response.json({ data: [{ id: "promo_test" }] });
+    assert.equal(route, "/v1/checkout/sessions");
+    return Response.json({ id: "cs_test_sample", url: "https://example.invalid/checkout" });
+  });
   const submit = (items) => handler({
-    httpMethod: "POST", headers: { host: "localhost" }, body: JSON.stringify({ items })
+    httpMethod: "POST", headers: { host: "localhost" }, body: JSON.stringify({ items, shipTo: "ON", code: "PRIVATE10" })
   });
   // Use separate engravings to model distinct lines of the same product.
   const lines = Array.from({ length: 26 }, (_, i) => ({
@@ -35,8 +41,12 @@ test("card checkout accepts the full bag or rejects it before contacting Stripe"
 
   const accepted = lines.slice(0, 25);
   assert.equal((await submit(accepted)).statusCode, 200);
-  assert.equal(fetch.mock.callCount(), 1);
-  const form = fetch.mock.calls[0].arguments[1].body;
+  const sessions = fetch.mock.calls.filter(call => call.arguments[0].endsWith("/checkout/sessions"));
+  assert.equal(sessions.length, 1);
+  const form = sessions[0].arguments[1].body;
+  assert.equal(form.get("shipping_address_collection[allowed_countries][0]"), "CA");
+  assert.equal(form.get("line_items[0][tax_rates][0]"), "txr_test");
+  assert.equal(form.get("discounts[0][promotion_code]"), "promo_test");
   const quantities = [...form.keys()].filter((key) => key.endsWith("[quantity]"));
   assert.equal(quantities.length, accepted.length);
   for (const [i, line] of accepted.entries()) {

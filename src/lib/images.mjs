@@ -186,6 +186,14 @@ export function createImagePipeline({ distDir, cacheDir = path.join(ROOT, ".cach
     return `<img src="${h(v.src)}"${srcset}${dims} alt="${h(alt)}"${className ? ` class="${className}"` : ""} decoding="async"${load}${attrs ? " " + attrs : ""}>`;
   }
 
+  /** <link rel=preload> that matches the <img> srcset, so phones fetch the hero once, at their own size. */
+  function preload(src, { sizes = "100vw", widths } = {}) {
+    if (!src) return "";
+    const v = variants(src, widths);
+    const set = v.srcset ? ` imagesrcset="${v.srcset}" imagesizes="${h(sizes)}"` : "";
+    return `<link rel="preload" as="image" href="${h(v.src)}"${set} fetchpriority="high">`;
+  }
+
   /** Single best URL for a given width (for og:image, JSON, CSS backgrounds). */
   function url(src, width = 1280) {
     const v = variants(src, [width]);
@@ -228,5 +236,5 @@ export function createImagePipeline({ distDir, cacheDir = path.join(ROOT, ".cach
     return { generated, cached };
   }
 
-  return { tag, url, variants, info, flush, warnings, hasSharp: Boolean(sharp) };
+  return { tag, preload, url, variants, info, flush, warnings, hasSharp: Boolean(sharp) };
 }

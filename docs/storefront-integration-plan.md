@@ -10,18 +10,18 @@ The 5% first-piece offer follows the atelier’s process. The shopper signs up a
 
 | Verified locally | Result |
 |---|---|
-| Catalog and published pages | 36 products agree across product pages and browser and server catalogs. Static checks passed for all 73 pages in each build, including links, local assets and 130 structured-data blocks. |
-| Shopping and forms | Chrome checked mobile and desktop discovery, keyboard and dialog focus, selected options, a two-tab wishlist, all five forms and upload retry. A second build changed the bracelet’s price and option label and marked an estate ring sold. The original open tab retained the shopper’s notes, required acceptance of the new estimate, and offered an enquiry for the sold piece. |
+| Catalog and published pages | 36 products agree across product pages and browser and server catalogs. Static checks passed for all 75 pages in each build, including links, local assets and 138 structured-data blocks. |
+| Shopping and forms | Chrome checked mobile and desktop discovery, keyboard and dialog focus, selected options, a two-tab wishlist, all five forms and upload retry. A second build changed the bracelet’s price and option label and marked the Classic Tennis Necklace sold. The original open tab retained the shopper’s notes, required acceptance of the new estimate, and offered an enquiry for the sold piece. |
 | Optional studio | The request-only build omits the editor assets. The enabled build passed nine studio and AR checks and a Chrome journey covering product try-on, return to the product, a rendered design attachment, camera refusal, cleanup and reopening. |
 | Release checks | `npm run verify:build` checks the deployable artifact. `npm run verify` also exercises the shopper journeys in Chrome and the editor-enabled build. See the [verification instructions](../README.md). |
 
-The complete local publish artifacts measured approximately **216 MiB** for the request-only store and **266 MiB** with the editor enabled. These figures count every output file at its uncompressed size. Chrome’s cold-load network measurements below use a local server with compressed HTML, CSS and JavaScript. Both viewport sizes requested the homepage hero once.
+The complete local publish artifacts measured approximately **237 MiB** for the request-only store and **298 MiB** with the local editor and comparison replays enabled. These figures count every output file at its uncompressed size. Chrome’s cold-load network measurements below use a local server with compressed HTML, CSS and JavaScript. Both viewport sizes requested the homepage hero once.
 
 | Page | 390 px viewport | 1280 px viewport |
 |---|---:|---:|
-| Home | 721 KiB | 783 KiB |
-| Shop | 308 KiB | 450 KiB |
-| Fancy Shape bracelet | 189 KiB | 249 KiB |
+| Home | 763 KiB | 851 KiB |
+| Shop | 339 KiB | 473 KiB |
+| Fancy Shape bracelet | 190 KiB | 250 KiB |
 | Custom request | 118 KiB | 118 KiB |
 
 Tests used simulated form, notification and payment responses and a virtual camera. Production Netlify delivery, staff receipt and offer fulfillment, live payments and camera fit on physical devices still need an operational check. The public store keeps its request-first flow.

@@ -99,6 +99,7 @@ export async function build({ quiet = false, studioPreview = false } = {}) {
   const ctx = {
     ...store,
     images,
+    studioPreview,
     studioComparison: comparisons["realism-comparison"],
     settingComparison: comparisons["setting-comparison"],
     photoCalibration: comparisons["photo-calibration"],
@@ -152,6 +153,7 @@ export async function build({ quiet = false, studioPreview = false } = {}) {
   for (const p of store.products) emit(renderProduct(p, ctx));
   if (store.site.studio?.enabled) {
     const studioPage = renderStudio(ctx);
+    if (studioPreview) studioPage.noindex = true;
     emit(studioPage);
     emit({
       ...studioPage,
@@ -199,7 +201,8 @@ export async function build({ quiet = false, studioPreview = false } = {}) {
 
   // 7. SEO + platform files.
   const b = store.site.brand;
-  const indexable = pages.filter((p) => !p.noindex && !p.path.endsWith(".html"));
+  const soldPaths = new Set(store.products.filter((x) => x.availability === "sold").map((x) => x.url));
+  const indexable = pages.filter((p) => !p.noindex && !p.path.endsWith(".html") && !soldPaths.has(p.path) && p.path !== "/collections/sold/");
   writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.w3.org/2000/sitemaps/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${indexable.map((p) => {
@@ -219,7 +222,7 @@ ${indexable.map((p) => {
   }, null, 2));
   const mono = (b.monogram || b.shortName || b.name.slice(0, 1)).slice(0, 3);
   writeFile(path.join(DIST, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="${store.site.theme.colors.ink}"/><text x="32" y="${mono.length > 2 ? 39 : 41}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${mono.length > 2 ? 20 : 26}" letter-spacing="1" fill="${store.site.theme.colors.background}">${h(mono)}</text></svg>\n`);
-  const redirects = (store.site.redirects || []).map((r) => `${r.from}  ${r.to}  ${r.status || 301}`);
+  const redirects = (store.site.redirects || []).map((r) => `${r.from}  ${r.to}  ${r.status || 301}${r.force ? "!" : ""}`);
   writeFile(path.join(DIST, "_redirects"), `# Generated from store/site.json → "redirects"\n${redirects.join("\n")}\n`);
 
   // 8. Images.

@@ -83,20 +83,36 @@ const PAGE_FAQS = {
   ],
   "custom-engagement-rings-toronto": [
     {
-      q: "How do I choose the centre stone for a custom engagement ring?",
-      a: "Begin with shape and overall look, then compare size, proportions, quality details, origin preference, and budget. Natural and lab-grown diamonds can both be considered. A coloured gemstone can also become the centre of the design."
+      q: "How much does a custom engagement ring cost?",
+      a: "Most custom lab-grown engagement rings fall between $4,000 and $10,000, depending on the stone and the setting. Natural diamonds are quoted on request. We quote your specific ring after reading your request, and the final price is confirmed in writing before any payment."
     },
     {
-      q: "How do I choose a setting for real life?",
-      a: "A low or high profile, prong style, halo, side stones, and band width affect both appearance and wearability. Share the wearer's routine so the design direction can account for comfort and practicality as well as beauty."
+      q: "Is it cheaper to have an engagement ring custom made?",
+      a: "Not always, and we would rather say so. Custom lets you decide where the money goes: a lab-grown diamond for more size, a natural stone with a simpler setting, or more spent on the band. A ring designed around a set budget often gives better value for that budget than a finished ring chosen from what happens to be in stock."
     },
     {
-      q: "What metal and finishing choices are available?",
-      a: "Yellow, white, and rose gold each change how the stone and setting read. Finish, band shape, and matching-band plans should be considered together so the ring feels resolved from every angle."
+      q: "How long does a custom engagement ring take?",
+      a: "About 3 to 4 weeks from start to finish, until the ring is at your door. If you have a proposal date, include it in your first request."
     },
     {
-      q: "How are budget and timing confirmed for an engagement ring?",
-      a: "The final price depends on the stone, metal, setting, size, and complexity. Made-to-order timing is confirmed for the specific project. If the ring is tied to a date, include that date in the first request."
+      q: "Will I see the design before it is made?",
+      a: "Yes. Before your ring goes into production, we send you 3D images of it for approval, and the price and timing are confirmed in writing before any payment."
+    },
+    {
+      q: "Can I choose between a lab-grown and a natural diamond?",
+      a: "Yes. Both are real diamonds; origin is the difference, and it is always disclosed. Every lab-grown centre stone comes with its own IGI grading report, and you can ask us for a natural diamond at any time."
+    },
+    {
+      q: "Do I need a consultation, or a finished design?",
+      a: "Neither is required. A few reference photos, a budget range and a sense of how the ring will be worn are enough to start, and sometimes the request form alone is enough for us to create your ring. Consultations are virtual, or in person in Toronto by appointment, and take about 20 to 30 minutes."
+    },
+    {
+      q: "Can you redesign a ring I already have?",
+      a: "Yes. Redesigning and refurbishing rings, including heirloom stones, is a regular part of our custom work."
+    },
+    {
+      q: "Can you make a matching wedding band?",
+      a: "Yes. We make wedding bands to match our engagement rings, and men's bands in platinum or silver. It is best to make the band at the same time as the engagement ring so the two sit flush; if you order it later, bring the engagement ring back so we can fit the band to it exactly."
     }
   ],
   "natural-vs-lab-grown-diamonds": [
@@ -175,6 +191,8 @@ ${shortcodes(page.body, ctx)}
     path: page.path,
     title: page.seoTitle || page.title,
     description: page.description || page.intro,
+    preloadImage: page.image,
+    preloadSizes: "100vw",
     ogImage: page.image,
     bodyClass: `page--content page--${page.slug}`,
     body,

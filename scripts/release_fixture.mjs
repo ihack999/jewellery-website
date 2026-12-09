@@ -18,7 +18,7 @@ export async function buildNextRelease(root) {
     await rm(collision);
     for (const [slug, change] of [
       ["fancy-shape-diamond-tennis-bracelet", { price: 3300 }],
-      ["estate-cushion-halo-diamond-ring", { availability: "sold" }]
+      ["classic-tennis-necklace-estate-collection", { availability: "sold" }]
     ]) {
       const file = path.join(fixture, "store/products", slug, "product.json");
       const product = JSON.parse(await readFile(file, "utf8"));

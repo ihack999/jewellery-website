@@ -10,6 +10,7 @@
   "currency": "CAD",
   "metals": ["white-gold"],
   "stones": ["natural-diamond", "lab-diamond", "gemstone"],
+  "seo": { "title": "The Blush Halo Diamond & Pink Sapphire Ring | TJC" },
   "summary": "A round brilliant diamond framed by a fine pink sapphire halo on a diamond-accented beaded band in polished 14K white gold.",
   "description": "A timeless classic, with a delicate touch of pink.\n\nSome details deserve a second look.\n\nThe Blush Halo Ring features a beautiful round brilliant diamond surrounded by a whisper-thin halo of pink sapphires. The soft contrast adds just enough colour to make this timeless design feel beautifully distinctive.\n\nSet in polished 14K white gold, the ring features an exceptionally delicate, diamond-accented beaded band. Its fine detailing adds subtle sparkle while allowing the centre diamond to remain the star.\n\nRomantic without being overly traditional, the Blush Halo is for someone who loves a classic round diamond but appreciates an unexpected detail.\n\nAvailable with your choice of natural or lab-grown centre diamond.\n\nDiamond colour and clarity: Available upon request.\n\nContact Toronto Jewels Curation to discuss your preferred diamond and ring size.",
   "details": {
@@ -43,7 +44,20 @@
     { "src": "blush-halo-studio-top.jpeg", "alt": "Top view of the Blush Halo ring showing the pink sapphires and beaded diamond shoulders", "fit": "contain" },
     { "src": "blush-halo-studio-profile.jpeg", "alt": "Side profile of the Blush Halo ring showing the raised diamond setting and white gold band", "fit": "contain" },
     { "src": "blush-halo-on-hand.jpeg", "alt": "The Blush Halo pink sapphire and diamond ring worn on the hand", "fit": "contain" },
+    { "src": "blush-halo-coffee-on-hand.jpeg", "alt": "The Blush Halo ring worn on the hand beside a morning coffee", "fit": "contain" },
     { "src": "blush-halo-worn-portrait.jpeg", "alt": "The Blush Halo ring worn in a close portrait", "fit": "contain" }
+  ],
+  "videos": [
+    {
+      "src": "/assets/videos/blush-halo-ring-motion-01.mp4",
+      "poster": "/store/products/the-blush-halo-ring/blush-halo-motion-01-poster.jpeg",
+      "label": "The Blush Halo ring in motion, worn in daylight"
+    },
+    {
+      "src": "/assets/videos/blush-halo-ring-motion-02.mp4",
+      "poster": "/store/products/the-blush-halo-ring/blush-halo-motion-02-poster.jpeg",
+      "label": "The Blush Halo ring catching the light on the hand"
+    }
   ],
   "hoverImage": 3,
   "care": "Store separately in a soft pouch. Clean gently with a soft jewellery cloth and avoid harsh chemicals.",

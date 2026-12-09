@@ -6,7 +6,7 @@ import { openTab, errors } from "./storefront_browser.mjs";
 const first = await openTab();
 const second = await openTab();
 const bracelet = "/products/fancy-shape-diamond-tennis-bracelet/";
-const ring = "/products/estate-cushion-halo-diamond-ring/";
+const necklace = "/products/classic-tennis-necklace-estate-collection/";
 try {
   const card = '[data-product-card][data-slug="fancy-shape-diamond-tennis-bracelet"]';
   await first.go("/shop/");
@@ -64,7 +64,7 @@ try {
   await search("Solara ring");
   await first.until("one('[data-search-results] [data-slug=the-solara-serpentine-ring]')");
 
-  await Promise.all([first.go(bracelet), second.go(ring)]);
+  await Promise.all([first.go(bracelet), second.go(necklace)]);
   const add = "[data-pdp] [data-add-to-bag]";
   await Promise.all([first.click(add), second.click(add)]);
   await first.until("bag().length === 2 && one('[data-cart-count]').textContent === '2'");
@@ -81,8 +81,8 @@ try {
   await first.until("!one('[data-cart-done]').hidden && bag().length === 0");
   const order = await first.evaluate("test.posts.at(-1)");
   assert.match(order.order, /Fancy Shape/);
-  assert.ok(order.order.includes(ring));
-  assert.equal(order["order-total"], "$63,200");
+  assert.ok(order.order.includes(necklace));
+  assert.equal(order["order-total"], "$23,200");
 
   await first.go(bracelet);
   await first.click(add);
@@ -100,14 +100,14 @@ try {
   await second.go(bracelet);
   await second.click(add);
   await second.until("bag()[0]?.qty === 2");
-  await second.go(ring);
+  await second.go(necklace);
   await second.click(add);
   await second.until("bag().length === 2");
   await first.evaluate("test.paid = true");
   await first.click("[data-checkout-retry]");
   await first.until("one('[data-checkout-title]').textContent.includes('confirmed')");
   const remaining = await first.evaluate("bag().map(line => [line.slug, line.qty])");
-  assert.deepEqual(remaining, [[bracelet.split("/")[2], 1], [ring.split("/")[2], 1]]);
+  assert.deepEqual(remaining, [[bracelet.split("/")[2], 1], [necklace.split("/")[2], 1]]);
   await first.go("/order/success/?session_id=cs_test_sample");
   await first.until("!one('[data-checkout-retry]').hidden");
   await first.evaluate("test.paid = true");
