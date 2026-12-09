@@ -798,6 +798,17 @@ button.swatch { cursor: pointer; }
 .form-status.is-error { color: var(--color-danger); }
 .form-status.is-success { color: var(--color-success); }
 .form-fine { font-size: 12px; color: var(--color-muted); text-align: center; }
+.request__more { border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+.request__more summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-ink); }
+.request__more summary::-webkit-details-marker { display: none; }
+.request__more summary .icon { transition: transform .3s; }
+.request__more[open] summary .icon { transform: rotate(45deg); }
+.request__more[open] .form-grid { padding-bottom: 22px; }
+.field.check { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 12px; cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13.5px; line-height: 1.5; color: var(--color-muted); }
+.field.check input { width: 22px; min-height: 22px; height: 22px; padding: 0; margin: 1px 0 0; cursor: pointer; }
+.field.check input:checked { background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; border-color: var(--color-ink); }
+.field.check input:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.field.check strong { display: block; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-ink); margin-bottom: 4px; }
 .form-done { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 24px 0; }
 .form-done .icon { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--color-ink); color: var(--color-inverse); }
 
