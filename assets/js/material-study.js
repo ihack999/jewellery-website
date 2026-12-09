@@ -1,5 +1,5 @@
 import * as THREE from './three.module.js';
-import { metalReflectanceColor, metalFinishParameters } from './jewellery-materials.js?v=20260912-metals';
+import { metalReflectanceColor, metalFinishParameters } from './jewellery-materials.js?v=20261209-photo';
 import { createGemstoneGeometry } from './gemstone-geometry.js?v=20260911-construction-v32';
 import { buildJewellerySpec } from './jewellery-spec.js?v=20260911-construction-v32';
 import { installGemRayMaterial, disposeGemRayMaterial } from './gem-ray-material.js?v=20260911-construction-v32';

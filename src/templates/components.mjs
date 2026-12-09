@@ -1,4 +1,5 @@
 // Reusable HTML pieces: icons, prices, product cards, tiles, section headers.
+import { renderCardSwatches } from "../static/option-fields.mjs";
 import { h, cx } from "../lib/util.mjs";
 
 // ---------------------------------------------------------------- icons
@@ -79,20 +80,21 @@ export function productSearchText(p, ctx) {
     ...labels(p.metals, ctx.vocab.metals), ...labels(p.stones, ctx.vocab.stones)].filter(Boolean).join(" ");
 }
 
+export function cardSwatches(p, ctx) {
+  const option = p.options.find((o) => o.type === "swatch");
+  const values = option?.values || p.metals.map((metal) => ({ metal, label: ctx.vocab.metals[metal].label }));
+  return values.map((v) => {
+    const image = p.images[v.image];
+    return { label: v.label, optionId: option?.id, value: v.value,
+      color: ctx.vocab.metals[v.metal]?.swatch || v.swatch || "#ddd",
+      image: image && ctx.images.url(image.src, 720), alt: image?.alt };
+  });
+}
+
 export function productCard(p, ctx, { priority = false, headingLevel = 3, className = "" } = {}) {
   const primary = p.images[0];
   const hover = p.images[p.hoverImage] && p.hoverImage !== 0 ? p.images[p.hoverImage] : null;
-  const metalOption = p.options.find((o) => o.type === "swatch");
-  const swatches = metalOption
-    ? metalOption.values
-    : p.metals.map((m) => ({ label: ctx.vocab.metals[m]?.label, metal: m }));
-  const swatchHtml = swatches.length > 1
-    ? `<ul class="card__swatches" aria-label="Available in">${swatches.map((s, i) => {
-        const image = s.image !== undefined ? p.images[s.image] : null;
-        const data = image ? ` data-swatch-image="${h(ctx.images.url(image.src, 720))}"` : "";
-        return `<li><button type="button" class="swatch${i === 0 ? " is-active" : ""}" style="--swatch:${h(ctx.vocab.metals[s.metal]?.swatch || "#ddd")}" aria-label="${h(s.label)}" title="${h(s.label)}"${data}></button></li>`;
-      }).join("")}</ul>`
-    : swatches.length === 1 ? `<p class="card__metal">${h(swatches[0].label || "")}</p>` : "";
+  const swatchHtml = renderCardSwatches(cardSwatches(p, ctx), h);
   const tag = `h${headingLevel}`;
   const data = [
     `data-slug="${h(p.slug)}"`,

@@ -1,47 +1,34 @@
 // Boots the 3D Design Studio (assets/js/designer.js) on /design-studio/ and
 // wires the custom-request form. The studio is always open on this page.
 
-const STUDIO_HASH = "#design-studio";
-const arrivalHash = location.hash;
 const status = document.querySelector("[data-designer-preview-message]");
 
-// designer.js only opens itself when the URL hash is #design-studio.
-if (arrivalHash !== STUDIO_HASH) {
-  const url = new URL(location.href);
-  url.hash = STUDIO_HASH.slice(1);
-  history.replaceState(null, "", url);
-}
-
-import("/assets/js/designer.js?v=20260930-site") // keep in sync with the import inside ar-tryon.js
-  .then(() => {
-    if (arrivalHash && arrivalHash !== STUDIO_HASH) {
-      const url = new URL(location.href);
-      url.hash = arrivalHash.slice(1);
-      history.replaceState(null, "", url);
-      document.querySelector(arrivalHash)?.scrollIntoView();
-    }
-  })
+const designer = import(window.STORE.studioAssets.designer)
   .catch(() => {
     if (status) status.textContent = "The 3D studio could not load on this device. You can still send us a request below.";
     window.tjToast?.("The 3D studio could not load. Please refresh, or send a request below.");
   });
 
-// AR try-on is heavy: load it on first use, then replay the click.
-let arLoading = null;
-document.addEventListener("click", async (event) => {
-  const trigger = event.target instanceof Element ? event.target.closest("[data-ar-tryon]") : null;
-  if (!trigger || window.__arModuleReady) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
+// Load tracking only after an explicit try-on action or a product deep link.
+let opening = false;
+async function openTryOn() {
+  if (opening) return;
+  opening = true;
   try {
-    arLoading ||= import("/assets/js/ar-tryon.js?v=20260930-site");
-    await arLoading;
-    window.__arModuleReady = true;
-    trigger.click();
+    const engine = await designer;
+    if (!engine) throw new Error("Studio unavailable");
+    await engine.prepareDesignerForAR();
+    const ar = await import(window.STORE.studioAssets["ar-tryon"]);
+    await ar.openTryOn(context);
   } catch {
-    window.tjToast?.("Try-on isn't available on this device.");
+    endLaunch("Try-on couldn’t start. You can still send a custom request below.");
+  } finally {
+    opening = false;
   }
-}, true);
+}
+document.addEventListener("click", (event) => {
+  if (event.target.closest?.("[data-ar-tryon]")) openTryOn();
+});
 
 // ------------------------------------------------------------------ AR try-on
 // Metal/stone picked inside the try-on is mirrored onto the studio controls,
@@ -74,7 +61,7 @@ function endLaunch(message) {
   if (message) window.tjToast?.(message);
 }
 
-window.__arContext = { title: "Your design", subtitle: "Live 3D try-on", onVariant: syncDesigner };
+let context = { title: "Your design", subtitle: "Live 3D try-on", onVariant: syncDesigner };
 
 if (launch) {
   (async () => {
@@ -86,35 +73,78 @@ if (launch) {
     if (product) {
       const title = launchEl?.querySelector("[data-tryon-launch-title]");
       if (title) title.textContent = product.name;
-      window.__arContext = {
+      const returnUrl = new URL(product.url, location.origin);
+      for (const option of product.options) {
+        const key = "option-" + option.id;
+        const value = params.get(key);
+        if (option.values?.some((v) => v.value === value)) returnUrl.searchParams.set(key, value);
+      }
+      context = {
         title: product.name,
         shortTitle: product.name,
         subtitle: "3D preview · approximate scale",
         brand: window.STORE?.brand,
         metals: product.tryonMetals?.length ? product.tryonMetals : null,
         stones: null, // a finished piece: the stone is part of the design
-        returnUrl: product.url,
-        shareText: `Trying on ${product.name} — ${new URL(product.url, location.origin).href}`,
-        onVariant: syncDesigner,
+        returnUrl: returnUrl.href,
+        shareText: `Trying on ${product.name} — ${returnUrl.href}`,
+        onVariant(change) {
+          syncDesigner(change);
+          if (!change.metal) return;
+          for (const option of product.options) {
+            const matches = option.values?.filter((v) => v.studioMetal === change.metal);
+            if (matches?.length === 1) returnUrl.searchParams.set("option-" + option.id, matches[0].value);
+          }
+        },
         // Closing the camera takes the shopper back to the product they came from.
-        onClose: () => { location.href = product.url; }
+        onClose: () => { location.href = returnUrl.href; }
       };
     } else {
-      window.__arContext.onClose = () => endLaunch();
+      context.onClose = () => endLaunch();
     }
-    // Wait for the studio to finish building the piece, then open the try-on.
-    const started = performance.now();
-    while (!window.__tjcDesigner?.buildPiece && performance.now() - started < 20000) await new Promise((r) => setTimeout(r, 120));
-    const trigger = document.querySelector("[data-ar-tryon]");
-    if (!window.__tjcDesigner?.buildPiece || !trigger) return endLaunch("Try-on couldn't start here — you can still explore the piece in 3D.");
-    trigger.click();
-    // The try-on overlay covers the page; drop the launch cover once it's up.
-    const until = performance.now() + 20000;
-    while (!document.querySelector(".ar-tryon-modal") && performance.now() < until) await new Promise((r) => setTimeout(r, 100));
-    if (!document.querySelector(".ar-tryon-modal")) return endLaunch("Try-on isn't available on this device.");
-    endLaunch();
+    // Wait for the editor API and the actual overlay mount.
+    context.onOpen = () => endLaunch();
+    await openTryOn();
   })();
 }
 
-// Shared with the request-only page when the editor is temporarily hidden.
-import "./request-form.js";
+// The two takes are encoded into each frame, so native scrubbing cannot
+// desynchronise them. Changing the magnification preserves the gesture.
+const motionPlayer = document.getElementById("ar-motion-player");
+if (motionPlayer) {
+  const choices = document.querySelector(".ar-motion__choices");
+  let restoreTime = 0;
+  let resume = false;
+  const speed = document.querySelector("[data-motion-speed]");
+  speed.addEventListener("change", () => {
+    motionPlayer.defaultPlaybackRate = motionPlayer.playbackRate = Number(speed.value);
+  });
+  document.querySelector("[data-motion-dropout]").addEventListener("click", () => {
+    resume = false;
+    restoreTime = 10.5 / 24;
+    motionPlayer.pause();
+    if (!motionPlayer.readyState) { motionPlayer.preload = "metadata"; motionPlayer.load(); }
+    motionPlayer.currentTime = restoreTime;
+  });
+  choices.addEventListener("click", event => {
+    const link = event.target.closest("a[data-motion-view]");
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (link.hasAttribute("aria-current")) return;
+    if (motionPlayer.readyState >= 1) {
+      restoreTime = motionPlayer.currentTime;
+      resume = !motionPlayer.paused;
+    }
+    choices.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    link.setAttribute("aria-current", "true");
+    motionPlayer.setAttribute("aria-label", link.textContent.trim() + " jewellery tracking, before and after");
+    motionPlayer.poster = link.href.replace(/\.mp4$/, ".webp");
+    motionPlayer.onloadedmetadata = () => {
+      motionPlayer.playbackRate = Number(speed.value);
+      motionPlayer.currentTime = Math.min(restoreTime, motionPlayer.duration);
+      if (resume) motionPlayer.play().catch(() => {});
+    };
+    motionPlayer.preload = "metadata";
+    motionPlayer.src = link.href;
+  });
+}

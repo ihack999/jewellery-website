@@ -15,9 +15,10 @@ export const FINISH_PROFILES = Object.freeze({
 // table; jewellery alloys/platings are bounded appearance approximations,
 // since karat alone does not specify alloy composition or surface treatment.
 export const METAL_REFLECTANCE = Object.freeze({
-  "Yellow Gold": { "10K": 0xf3dfbc, "14K": 0xf9dfb1, "18K": 0xfddba4, "22K": 0xffd999, default: 0xfddba4 },
+  // Photo-relative gold appearance, recorded in docs/studio-realism/photo-calibration.md.
+  "Yellow Gold": { "10K": 0xf3dfb7, "14K": 0xf9dca6, "18K": 0xfdd89f, "22K": 0xffd492, default: 0xfdd89f },
   "Rose Gold": { "10K": 0xefd0c1, "14K": 0xf2c6b7, "18K": 0xf3bdab, "22K": 0xf8c79f, default: 0xf3bdab },
-  "White Gold": { default: 0xe5e4e0 },
+  "White Gold": { default: 0xe8e5d9 },
   Platinum: { default: 0xd3cec6 },
   "Champagne Gold": { "10K": 0xf0e0c7, "14K": 0xf3debc, "18K": 0xf6dbb0, "22K": 0xfbddaa, default: 0xf6dbb0 },
   "Black Gold": { default: 0x686368 },

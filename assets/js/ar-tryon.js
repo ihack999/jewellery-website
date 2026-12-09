@@ -3,13 +3,14 @@ import { RGBELoader } from "./RGBELoader.js";
 import { AppearanceLighting, cameraProbeRegion, measureCameraAppearance, applyAppearanceLighting } from "./ar/appearance-lighting.js?v=20260912-ar-lighting";
 import { RenderTiming } from "./ar/render-timing.js?v=20260912-ar-render";
 import { createWearableAsset } from "./ar/wearable-asset.js?v=20260912-ar-render";
-import { configureWearableGemOptics } from "./ar/gem-optics.js?v=20260911-ar-live2";
-import { disposeGemRayMaterial } from "./gem-ray-material.js?v=20260911-ar-live2";
+import { configureWearableGemOptics } from "./ar/gem-optics.js?v=20261209-local-metal";
+import { disposeGemRayMaterial } from "./gem-ray-material.js?v=20261209-local-metal";
 import { weightedCenter, shoulderProjection, palmScale } from "./ar/body-fit.js?v=20260925-arx";
 import { OneEuro, predictionSeconds } from "./ar/pose-filter.js?v=20260911-ar-live3";
 import { createFaceOccluder, updateFaceOccluder, earFacingVisible, updateEarOpenings } from "./ar/face-occlusion.js?v=20260911-ar-live3";
 import { HandIdentity, TrackingFrameGate, estimateHandRoll, handLandmarkValidity } from "./ar/tracking.js?v=20260925-arx";
-import { VideoFrameClock, TrackingTiming, frameIsFresh, MAX_TRACKING_AGE_MS } from "./ar/frame-timing.js?v=20260912-ar-timing";
+import { ImageMotion } from "./ar/image-motion.js";
+import { VideoFrameClock, TrackingTiming, frameIsFresh, MAX_TRACKING_AGE_MS } from "./ar/frame-timing.js?v=20261209-ar-motion";
 import { FingerContactBody, fingerContactWeight } from "./ar/finger-contact.js?v=20260912-ar-contact";
 import { torsoFrame, neckPlacementOffset } from "./ar/torso-fit.js?v=20260912-ar-torso-wrist";
 import { WristContactBody, rigidWristSeat, wristOrientation } from "./ar/wrist-contact.js?v=20260912-ar-torso-wrist";
@@ -17,9 +18,9 @@ import { observeForearm, fitForearmOrientation } from "./ar/forearm-fit.js?v=202
 import { NeckContactBody, neckOrientation, neckContactWeight } from "./ar/neck-contact.js?v=20260912-ar-placement";
 import { WearableArticulation } from "./ar/articulation.js?v=20260911-ar-v1";
 import { CameraTexture } from "./ar/camera-texture.js?v=20260911-ar-v1";
-import { injectExperienceStyles, buildExperienceModal, createExperience, streamFromPhoto } from "./ar/experience.js?v=20260926-real";
+import { injectExperienceStyles, buildExperienceModal, createExperience, streamFromPhoto } from "./ar/experience.js?v=20261209-session";
 import { GlintLayer } from "./ar/glints.js?v=20260926-real";
-import { HairOcclusion } from "./ar/hair-occlusion.js?v=20260925-arx2";
+import { HairOcclusion } from "./ar/hair-occlusion.js?v=20261209-ar-motion";
 import { CameraEnvironment } from "./ar/camera-environment.js?v=20260926-real";
 import { CameraMatchedRenderer, estimateNoiseSigma } from "./ar/camera-match.js?v=20260926-real";
 import {
@@ -144,6 +145,7 @@ function landmarkPresence(point) {
 function readCalibration() {
   const defaults = {
     fit: 1,
+    ringSeats: {},
     lift: 0,
     side: 0,
     roll: 0,
@@ -159,6 +161,8 @@ function readCalibration() {
   try {
     const raw = JSON.parse(localStorage.getItem(CALIBRATION_KEY) || "{}");
     return {
+      ringSeats: Object.fromEntries(Object.keys(FINGER_RING_SEAT_T).filter(finger => Number.isFinite(raw.ringSeats?.[finger]))
+        .map(finger => [finger, clamp(raw.ringSeats[finger], 0.1, 1)])),
       fit: clamp(Number(raw.fit) || defaults.fit, 0.78, 1.26),
       lift: clamp(Number(raw.lift) || defaults.lift, -48, 48),
       side: clamp(Number(raw.side) || defaults.side, -48, 48),
@@ -290,6 +294,7 @@ export class ARTryOn {
     this._closed = false;
     this._frameGate = new TrackingFrameGate();
     this._frameClock = new VideoFrameClock();
+    this._imageMotion = new ImageMotion();
     this._trackingTiming = new TrackingTiming();
     this._renderTiming = new RenderTiming();
     this._pendingTrackingFrame = null;
@@ -438,6 +443,8 @@ export class ARTryOn {
     // thread clock. Extrapolation remains limited to 25 ms / six pixels,
     // fading to zero at 150 ms. This is not measured display latency.
     this._lastDetectionTime = 0;
+    this._lastPoseMediaTime = null;
+    this._lastImageMatch = null;
     this._lastVelocityTime = null;
     this._velPx = 0;
     this._velPy = 0;
@@ -467,6 +474,7 @@ export class ARTryOn {
     injectExperienceStyles();
     this.modal = buildExperienceModal(this._context);
     document.body.appendChild(this.modal);
+    context.onOpen?.();
     document.body.style.overflow = "hidden";
 
     this.video = this.modal.querySelector(".ar-tryon-video");
@@ -515,6 +523,7 @@ export class ARTryOn {
     });
     this.modal.querySelector("[data-ar-reset-fit]").addEventListener("click", () => {
       this.calibration.fit = 1;
+      this.calibration.ringSeats = {};
       this.calibration.lift = 0;
       this.calibration.side = 0;
       this.calibration.roll = 0;
@@ -560,9 +569,11 @@ export class ARTryOn {
         this.modal.querySelectorAll(".ar-tryon-finger-select button").forEach(b => b.classList.remove("is-active"));
         btn.classList.add("is-active");
         this.activeFinger = btn.dataset.finger;
+        this.syncCalibrationControls();
         // The next accepted joints rebuild the selected finger's body fit.
         this.resetTrackingFilters();
         this.hidePiece(true);
+        if (this._frozen && this._lastTrackingResult) this.applyTrackingResult(this._lastTrackingResult);
       });
     });
     document.addEventListener("keydown", this._onKey = (event) => {
@@ -604,7 +615,7 @@ export class ARTryOn {
     const progress = (fraction, label) => this._experience?.setProgress(fraction, label);
     const prepare = (async () => {
       progress(0.12, "Preparing your piece in 3D…");
-      const designer = await import("./designer.js?v=20260930-site");
+      const designer = await import(window.STORE?.studioAssets?.designer || "./designer.js?v=20261209-studio");
       await designer.prepareDesignerForAR();
       if (this._closed) return;
       this._designState = readDesignState() || this._designState;
@@ -674,6 +685,9 @@ export class ARTryOn {
       <p>On-device camera preview. Scale and body contact are approximate—not a sizing guarantee.</p>
       <label data-ar-hand-control>Hand <select data-ar-hand><option>Auto</option><option>Left</option><option>Right</option></select></label>
       <label data-ar-measure-control>Knuckle width (mm, optional)<input data-ar-measure type="number" min="40" max="110" step="1" placeholder="Uncalibrated"></label>
+      <label data-ar-ring-seat-control>Band position along finger
+        <input data-ar-ring-seat type="range" min="10" max="100" step="1" aria-describedby="ar-ring-seat-help"></label>
+      <small id="ar-ring-seat-help" data-ar-ring-seat-help>Slide toward the middle knuckle to move the band away from the palm.</small>
       <label data-ar-wrist-control>Wrist width across (mm, optional)<input data-ar-wrist type="number" min="30" max="90" step="1" placeholder="Estimated from hand"></label>
       <label><input type="checkbox" data-ar-remember> Remember placement on this device</label>
       <label><input type="checkbox" data-ar-diagnostics> Show tracking diagnostics</label>
@@ -693,6 +707,15 @@ export class ARTryOn {
       <button type="button" class="ar-tryon-btn" data-ar-forget>Forget saved placement</button>
       <output data-ar-debug hidden></output>`;
     panel.append(options);
+    options.querySelector("[data-ar-ring-seat-control]").hidden = this.pieceType !== "Ring";
+    options.querySelector("[data-ar-ring-seat-help]").hidden = this.pieceType !== "Ring";
+    const seat = options.querySelector("[data-ar-ring-seat]");
+    seat.value = String(Math.round(this.ringSeat() * 100));
+    seat.addEventListener("input", () => {
+      this.calibration.ringSeats[this.activeFinger] = Number(seat.value) / 100;
+      this.persistCalibration();
+      if (this._frozen && this._lastTrackingResult) this.applyTrackingResult(this._lastTrackingResult);
+    });
     options.querySelector("[data-ar-motion]").checked = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     options.querySelector("[data-ar-neck-control]").hidden = this.pieceType !== "Necklace";
     options.querySelector("[data-ar-neck-height-control]").hidden = this.pieceType !== "Necklace";
@@ -859,8 +882,19 @@ export class ARTryOn {
   }
 
   resetFrameSession(preserveTiming = false) {
+    const hair = this._hairOcclusion;
+    if (hair && preserveTiming) {
+      const now = performance.now();
+      hair.freeze(now, this._frameClock.displayTime(this.video, now), this._photoMode);
+    } else {
+      hair?.clearMask();
+      this._hairRegionCache = this._hairStrength = this._hairRegionAt = null;
+    }
+    this._lastPoseMediaTime = null;
+    this._lastImageMatch = null;
     this._frameGate.reset();
     this._frameClock.reset();
+    this._imageMotion.reset();
     if (!preserveTiming) this._trackingTiming.reset();
     this.lastVideoTime = -1;
     this.lastDetectMs = -Infinity;
@@ -871,8 +905,10 @@ export class ARTryOn {
 
   processVideoFrame(timestamp, metadata) {
     if (this._closed || this._frozen || this._suspended || this._isRestartingCamera || this.video?.readyState < 2) return;
+    this._frameClock.observeDisplay(this.video, metadata, timestamp);
     const tracker = this.pieceType === "Earrings" ? this.faceLandmarker : this.pieceType === "Necklace" ? this.poseLandmarker : this.handLandmarker;
     if (!this._trackingWorkerReady && !tracker) return;
+    if (this._initialized && !this._photoMode) this._imageMotion.observe(this.video, metadata?.mediaTime ?? this.video.currentTime);
     if (this._trackingWorkerReady && this._trackingWorkerBusy) {
       this._trackingTiming.skippedBusy++;
       return;
@@ -955,7 +991,13 @@ export class ARTryOn {
     if (this.earSpanValueEl) this.earSpanValueEl.textContent = `${Math.round((this.calibration.earSpan || 1) * 100)}%`;
   }
 
+  ringSeat() {
+    return this.calibration.ringSeats?.[this.activeFinger] ?? FINGER_RING_SEAT_T[this.activeFinger] ?? FINGER_RING_SEAT_T.ring;
+  }
+
   syncCalibrationControls() {
+    const seat = this.modal?.querySelector("[data-ar-ring-seat]");
+    if (seat) seat.value = String(Math.round(this.ringSeat() * 100));
     if (this.fitInput) this.fitInput.value = String(Math.round(this.calibration.fit * 100));
     if (this.liftInput) this.liftInput.value = String(Math.round(this.calibration.lift));
     if (this.sideInput) this.sideInput.value = String(Math.round(this.calibration.side));
@@ -1014,6 +1056,8 @@ export class ARTryOn {
     // §4 predictor — clear velocity & last-detection clock so a re-acquired
     // hand doesn't extrapolate from stale velocity vectors.
     this._lastDetectionTime = 0;
+    this._lastPoseMediaTime = null;
+    this._lastImageMatch = null;
     this._velPx = 0;
     this._velPy = 0;
     this._velScale = 0;
@@ -1093,7 +1137,7 @@ export class ARTryOn {
     const units = this.worldUnitsPerPixelAtZ();
     const selectedBase = this.pieceType === "Ring" ? this.fingerLandmarks()[0] : 0;
     const depthOrigin = this.pieceType === "Ring"
-      ? lerp(landmarks[selectedBase].z, landmarks[selectedBase + 1].z, FINGER_RING_SEAT_T[this.activeFinger] || FINGER_RING_SEAT_T.ring)
+      ? lerp(landmarks[selectedBase].z, landmarks[selectedBase + 1].z, this.ringSeat())
       : landmarks[0].z;
     const side = new THREE.Vector3(-directionY, directionX, 0);
     const up = new THREE.Vector3(-directionX * Math.sin(pitch), -directionY * Math.sin(pitch), Math.cos(pitch));
@@ -1119,7 +1163,7 @@ export class ARTryOn {
       this._fingerContactBody.updateSource({
         start: position(landmarks[selectedBase]), end: position(landmarks[selectedBase + 1]),
         dorsal, radius: fingerRadiusPx * units,
-        finger: this.activeFinger, seat: FINGER_RING_SEAT_T[this.activeFinger] || FINGER_RING_SEAT_T.ring
+        finger: this.activeFinger, seat: this.ringSeat()
       });
     }
     if (this._wristContactBody && wristFit) {
@@ -1215,14 +1259,49 @@ export class ARTryOn {
     return { x: Math.cos(filtered), y: Math.sin(filtered) };
   }
 
-  updatePoseVelocity(timestamp) {
+  alignWithVideoFrame(displayed, units) {
+    const source = this._lastPoseMediaTime;
+    const sameFrame = source === displayed;
+    if (this._frozen || this._photoMode || !this._imageAnchor || source == null || displayed == null
+      || this.filtPx.tPrev !== this._lastVelocityTime
+      || this.filtPy.tPrev !== this._lastVelocityTime || this._imageStageWidth !== this.canvas?.clientWidth
+      || this._imageStageHeight !== this.canvas?.clientHeight
+      || this._imageMirrored !== this.isMirrored || (!sameFrame && !this._imageMotion.hasPair(source, displayed))) return;
+    const metrics = this.videoMetrics();
+    const shift = sameFrame ? { x: 0, y: 0 }
+      : this._imageMotion.translation(source, displayed, this._imageAnchor, this._imageSupport);
+    // Bridge a brief detector dropout only while the camera itself confirms
+    // correspondence; the bounded image history also limits reacquisition.
+    if (shift) this._lastImageMatch = displayed;
+    if (this._poseConfidenceTarget < 0.3 && !shift) return;
+    // During blur use only a short fraction of the most recent velocity.
+    const maxCoast = 0.018 * Math.max(metrics.width, metrics.height) * units;
+    const boundedCoast = shift ? 0 : Math.min(0.024, (displayed - source) * 0.5, maxCoast / Math.max(1e-8, Math.hypot(this._velPx, this._velPy)));
+    const dx = shift ? shift.x * metrics.drawWidth * (this.isMirrored ? -1 : 1) : this._velPx * boundedCoast / units;
+    const dy = shift ? -shift.y * metrics.drawHeight : this._velPy * boundedCoast / units;
+    // Retain the solved mount, seat depth and calibration. Correct only the
+    // screen-plane displacement accumulated since this observed body position.
+    const x = this._tgtPos.x + units * (this.filtPx.rawPrev - this.filtPx.xPrev + dx);
+    const y = this._tgtPos.y + units * (this.filtPy.rawPrev - this.filtPy.xPrev + dy);
+    const blend = shift ? 0.72 + 0.26 * smoothstep(1, 6, Math.hypot(dx, dy)) : 0.58;
+    this.ring.position.x = lerp(this.ring.position.x, x, blend);
+    this.ring.position.y = lerp(this.ring.position.y, y, blend);
+  }
+
+  updatePoseVelocity(timestamp, imageAnchor, supportPoints = []) {
+    this._imageAnchor = imageAnchor;
+    this._imageSupport = supportPoints;
+    this._imageStageWidth = this.canvas?.clientWidth;
+    this._imageStageHeight = this.canvas?.clientHeight;
+    this._imageMirrored = this.isMirrored;
     const delta = (timestamp - this._lastVelocityTime) / 1000;
     if (this._hasTarget && this._lastVelocityTime != null && delta > 0 && delta < 0.2) {
-      const blend = 1 - Math.exp(-delta / 0.06);
       const velocityX = (this._tgtPos.x - this._tgtPrevX) / delta;
       const velocityY = (this._tgtPos.y - this._tgtPrevY) / delta;
       const limit = this.worldUnitsPerPixelAtZ() * Math.max(this.videoMetrics().width, this.videoMetrics().height) * 1.5;
       const weight = Math.min(1, limit / Math.max(1e-8, Math.hypot(velocityX, velocityY)));
+      const reversing = velocityX * this._velPx + velocityY * this._velPy < 0;
+      const blend = reversing ? 1 : 1 - Math.exp(-delta / 0.045);
       this._velPx += (velocityX * weight - this._velPx) * blend;
       this._velPy += (velocityY * weight - this._velPy) * blend;
     } else {
@@ -1230,6 +1309,7 @@ export class ARTryOn {
     }
     this._lastVelocityTime = timestamp;
     this._lastDetectionTime = this._applyingFrame?.sourceTime ?? timestamp;
+    this._lastPoseMediaTime = this._applyingFrame?.mediaTime ?? null;
     this._tgtPrevX = this._tgtPos.x;
     this._tgtPrevY = this._tgtPos.y;
     this._tgtPrevScale = this._tgtScale;
@@ -1430,7 +1510,7 @@ export class ARTryOn {
     return "hand";
   }
 
-  applyTrackingResult(result, detectCost = 0, timestamp = performance.now(), frame = null) {
+  applyTrackingResult(result, detectCost = 0, timestamp = performance.now(), frame = null, hairMask = null) {
     if (!result || !this.ring || this._closed || !Number.isFinite(timestamp)) return;
     const arrival = performance.now();
     if (!this._frozen && ((!this._photoMode && arrival - timestamp > MAX_TRACKING_AGE_MS) || timestamp > arrival + 10
@@ -1451,6 +1531,9 @@ export class ARTryOn {
     const filterTimestamp = this._frozen ? timestamp : frame?.filterTimestamp ?? timestamp;
     const metrics = this.videoMetrics();
     this.filtPx.jump = this.filtPy.jump = Math.max(metrics.width, metrics.height) * 0.08;
+    const speed = Math.hypot(this.filtPx.dxPrev, this.filtPy.dxPrev);
+    const moving = smoothstep(20, 100, speed) * clamp(this._poseConfidenceTarget, 0, 1);
+    this.filtPx.beta = this.filtPy.beta = 0.018 + 0.065 * moving;
     try {
       if (this.pieceType === "Bracelet") {
         this.applyResultBracelet(result, filterTimestamp);
@@ -1462,6 +1545,7 @@ export class ARTryOn {
         this.applyResult(result, filterTimestamp);
       }
     } finally { this._applyingFrame = null; }
+    if (hairMask && this._hairOcclusion?.updateMask(hairMask, frame)) this._hairRegionCache = null;
     if (Number.isFinite(detectCost) && detectCost > 0) {
       this.updateDeltaBudget(detectCost);
     }
@@ -1516,11 +1600,10 @@ export class ARTryOn {
         }
 
         if (message.type === "result") {
-          if (message.hairMask) this._hairOcclusion?.updateMask(message.hairMask);
           const pending = this.finishTrackingFrame(message, worker);
           if (!pending || message.generation !== this._frameGate.generation) return;
           if (!this._frozen && this._frameGate.accept(message, performance.now(), this._photoMode ? Infinity : undefined)) {
-            this.applyTrackingResult(message.result, Number(message.detectCost) || 0, message.timestamp, pending.frame);
+            this.applyTrackingResult(message.result, Number(message.detectCost) || 0, message.timestamp, pending.frame, message.hairMask);
           } else if (!this._frozen) this._trackingTiming.droppedStale++;
           return;
         }
@@ -1984,7 +2067,6 @@ export class ARTryOn {
       this.resetTrackingFilters();
       this.hideHandSilhouetteOccluder();
     }
-    this.updatePresence(dt);
 
 
     /* Per-rAF pose interpolation toward the latest target. Exponential
@@ -2008,18 +2090,29 @@ export class ARTryOn {
       const alpha = 1 - Math.exp(-dt / followTau);
       // Bounded extrapolation from the last valid pose's observed frame time.
       // Capture time is used only when the browser actually reports it.
-      const prediction = predictionSeconds(now - this._lastDetectionTime, Math.min(conf, this._poseConfidenceTarget), this._frozen);
+      const displayed = this._frameClock.displayTime(this.video, now);
+      const age = displayed !== null && this._lastPoseMediaTime != null
+        ? (displayed - this._lastPoseMediaTime) * 1000 : now - this._lastDetectionTime;
+      const confidence = Math.min(conf, this._poseConfidenceTarget);
+      const prediction = predictionSeconds(age, confidence, this._frozen || this._photoMode);
       const offsetX = this._velPx * prediction;
       const offsetY = this._velPy * prediction;
-      const limit = this.worldUnitsPerPixelAtZ() * 6;
+      const unitsPerPixel = this.worldUnitsPerPixelAtZ();
+      const motion = smoothstep(20, 100, Math.hypot(this._velPx, this._velPy) / unitsPerPixel) * confidence;
+      const limit = unitsPerPixel * (6 + 6 * motion);
       const weight = Math.min(1, limit / Math.max(1e-8, Math.hypot(offsetX, offsetY)));
       this._predTgtPos.set(this._tgtPos.x + offsetX * weight, this._tgtPos.y + offsetY * weight, this._tgtPos.z);
       const predScale = this._tgtScale;
-      this.ring.position.lerp(this._predTgtPos, alpha);
+      // The measurement is already filtered. An extra long display ease makes a
+      // moving mount trail its skin, especially when inference skips a frame.
+      const positionAlpha = 1 - Math.exp(-dt / (followTau * (1 - 0.78 * motion)));
+      this.ring.position.lerp(this._predTgtPos, positionAlpha);
+      this.alignWithVideoFrame(displayed, unitsPerPixel);
       this.ring.quaternion.slerp(this._tgtQuat, alpha);
       const cs = this.ring.scale.x;
       this.ring.scale.setScalar(cs + (predScale - cs) * alpha);
     }
+    this.updatePresence(dt);
     this._lastRafTime = now;
     this.syncHandContactDisplay();
     this._wearable?.updateOpticalScale();
@@ -2029,7 +2122,13 @@ export class ARTryOn {
     this.sampleVideoLighting(now);
     this.updateCameraRealism(now, dt);
     this._glints?.update(dt, this.camera, this._appearanceLighting?.gain, this.ring?.visible && this._hasTarget);
-    if (this._hairOcclusion) { this.updateHairRegions(dt); this.updateLimbOccluders(dt); }
+    if (this._hairOcclusion) {
+      if (!this._photoMode && !this._frozen && this._hasTarget && this.ring.visible) {
+        this._hairOcclusion.followFrame(this._imageMotion, this._frameClock.displayTime(this.video, now));
+      }
+      this.updateHairRegions(now);
+      this.updateLimbOccluders(dt);
+    }
     const renderStart = performance.now();
     if (this._matcher && this._cameraTexture) {
       const metrics = this.videoMetrics();
@@ -2108,13 +2207,16 @@ export class ARTryOn {
     }
   }
 
-  updateHairRegions(dt) {
+  updateHairRegions(now) {
     const hair = this._hairOcclusion;
     const metrics = this.videoMetrics();
     if (!hair.mask || !this.ring?.visible || !this._hasTarget) { hair.setRegions([], metrics); return; }
+    const center = this._vTmpA.copy(this.ring.position).project(this.camera);
+    const rootX = (center.x + 1) * metrics.width / 2, rootY = (1 - center.y) * metrics.height / 2;
     this._hairRegionTick = (this._hairRegionTick || 0) + 1;
     if (this._hairRegionTick % 3 !== 0 && this._hairRegionCache) {
-      hair.setRegions(this._hairRegionCache, metrics);
+      const dx = rootX - this._hairRegionX, dy = rootY - this._hairRegionY;
+      hair.setRegions(this._hairRegionCache.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })), metrics);
       return;
     }
     const v = this._vTmpA;
@@ -2136,7 +2238,8 @@ export class ARTryOn {
     };
     const regions = [];
     this._hairStrength ||= {};
-    const ease = 1 - Math.exp(-(dt * 3) / 0.25);
+    const elapsed = Math.max(0, (now - (this._hairRegionAt ?? now)) / 1000);
+    this._hairRegionAt = now;
     if (this.pieceType === "Necklace") {
       const rect = rectOf(this.ring);
       if (rect) regions.push({ ...rect, rx: rect.rx * 1.12 + 10, ry: rect.ry * 1.15 + 10, strength: 1 });
@@ -2149,10 +2252,14 @@ export class ARTryOn {
         const anchor = toVideo(toStage(ear.getWorldPosition(this._vTmpB)));
         const covered = hair.coverageAt(anchor.u, anchor.v, 0.018);
         const target = smoothstep(0.32, 0.6, covered);
-        this._hairStrength[side] = (this._hairStrength[side] ?? target) + (target - (this._hairStrength[side] ?? target)) * ease;
+        const previous = this._hairStrength[side] ?? target;
+        const ease = this._frozen || this._photoMode ? 1 : 1 - Math.exp(-elapsed / (target > previous ? 0.05 : 0.1));
+        this._hairStrength[side] = lerp(previous, target, ease);
         regions.push({ ...rect, rx: rect.rx * 1.4 + 8, ry: rect.ry * 1.3 + 8, strength: this._hairStrength[side] });
       }
     }
+    this._hairRegionX = rootX;
+    this._hairRegionY = rootY;
     this._hairRegionCache = regions;
     hair.setRegions(regions, metrics);
   }
@@ -2240,7 +2347,12 @@ export class ARTryOn {
     if (Math.abs(target - next) < 0.01) next = target;
     this._presence = next;
     if (next === 0 && target === 0) this.ring.visible = false;
-    const opacity = this.ring.visible ? next : 0;
+    let opacity = this.ring.visible ? next : 0;
+    if (!this._frozen && !this._photoMode && this._poseConfidenceTarget === 0 && this._lastPoseMediaTime != null) {
+      const displayed = this._frameClock.displayTime(this.video, performance.now());
+      const lastEvidence = Math.max(this._lastPoseMediaTime, this._lastImageMatch ?? -Infinity);
+      if (displayed != null) opacity *= 1 - smoothstep(0.05, 0.14, displayed - lastEvidence);
+    }
     if (Math.abs(opacity - (this._appliedOpacity ?? -1)) > 0.01 || (opacity === 0) !== (this._appliedOpacity === 0)) {
       this.canvas.style.opacity = opacity.toFixed(3);
       this._appliedOpacity = opacity;
@@ -2452,7 +2564,7 @@ export class ARTryOn {
     const tipY = tipPoint.y;
     // Ring sits near the base of the proximal phalanx, closer to MCP than
     // PIP. That is where real rings rest once contact/fit is solved.
-    const tParam = FINGER_RING_SEAT_T[this.activeFinger] || FINGER_RING_SEAT_T.ring;
+    const tParam = this.ringSeat();
     let rawPx = baseX + (tipX - baseX) * tParam;
     let rawPy = baseY + (tipY - baseY) * tParam;
 
@@ -2633,7 +2745,7 @@ export class ARTryOn {
     // the One-Euro denoising) rather than raw landmark velocity. Light EMA
     // (α=0.45) on the velocity itself keeps it from whipping around when a
     // single detection happens to land slightly off.
-    this.updatePoseVelocity(now);
+    this.updatePoseVelocity(now, { x: lerp(baseImg.x, tipImg.x, tParam), y: lerp(baseImg.y, tipImg.y, tParam) }, [baseImg]);
 
     if (!this._hasTarget) {
       this.ring.position.copy(this._tgtPos);
@@ -2868,7 +2980,17 @@ export class ARTryOn {
       { x: bodyPx, y: bodyPy, radiusPx: wristRadiusPx, pixelsPerMeter: pxPerMeter, depth: seatDepth });
 
     // Predictor velocity (drives forward extrapolation in loop()).
-    this.updatePoseVelocity(now);
+    // The bangle sits on the forearm; a flexing palm can move in the
+    // opposite direction. Sample the skin under the solved band first.
+    const imageX = (this.isMirrored ? -1 : 1) / metrics.drawWidth;
+    const imageY = -1 / metrics.drawHeight;
+    const band = { x: landmarks[0].x + fx * seatOffset * imageX, y: landmarks[0].y + fy * seatOffset * imageY };
+    const acrossX = sideX * wristRadiusPx * 0.6 * imageX;
+    const acrossY = sideY * wristRadiusPx * 0.6 * imageY;
+    this.updatePoseVelocity(now, band, [
+      { x: band.x + acrossX, y: band.y + acrossY },
+      { x: band.x - acrossX, y: band.y - acrossY }
+    ]);
 
     if (!this._hasTarget) {
       this.ring.position.copy(this._tgtPos);
@@ -3089,7 +3211,7 @@ export class ARTryOn {
     this._earAnchorTime = now;
     this._stoneNormalZ = this._vFwd.z;
 
-    this.updatePoseVelocity(now);
+    this.updatePoseVelocity(now, landmarks[168], [landmarks[6]]);
 
     if (!this._hasTarget) {
       this.ring.position.copy(this._tgtPos);
@@ -3360,7 +3482,7 @@ export class ARTryOn {
     this._targetNeckShadowScaleX = clamp(0.88 + Math.abs(rawRightDotUp) * 0.22 + Math.abs(yaw) * 0.18, 0.82, 1.18);
     this._targetNeckShadowScaleY = clamp(0.74 + (1 - sizeScore) * 0.18, 0.72, 1.04);
 
-    this.updatePoseVelocity(now);
+    this.updatePoseVelocity(now, { x: (landmarks[11].x + landmarks[12].x) / 2, y: (landmarks[11].y + landmarks[12].y) / 2 }, [landmarks[11], landmarks[12]]);
 
     if (!this._hasTarget) {
       this.ring.position.copy(this._tgtPos);
@@ -3374,6 +3496,8 @@ export class ARTryOn {
   close() {
     if (this._closed) return;
     this._closed = true;
+    this._imageMotion.reset();
+    this._imageMotion.context = null;
     this.cancelNeckPlacement();
     this._neckPlacementReference = null;
     this._frameGate.reset();
@@ -3475,26 +3599,23 @@ export class ARTryOn {
   }
 }
 
-// Wire up the trigger button(s) on the page.
+export async function openTryOn(context = {}) {
+  if (window.__arTryOn) return;
+  const state = readDesignState();
+  if (state?.piece && !["Ring", "Bracelet", "Earrings", "Necklace"].includes(state.piece)) {
+    throw new Error("Try-on is unavailable for this piece.");
+  }
+  const app = new ARTryOn();
+  window.__arTryOn = app;
+  try { await app.open(context); }
+  catch (error) { app.close(); throw error; }
+}
+
+// Archived pages load this module themselves. The current studio uses its API.
 function init() {
-  const triggers = document.querySelectorAll(TRIGGER_SELECTOR);
-  triggers.forEach(btn => {
-    btn.addEventListener("click", async () => {
-      if (window.__arTryOn) return;
-      const state = readDesignState();
-
-      if (state?.piece && state.piece !== "Ring" && state.piece !== "Bracelet" && state.piece !== "Earrings" && state.piece !== "Necklace") {
-        btn.hidden = true;
-        return;
-      }
-
-      const app = new ARTryOn();
-      window.__arTryOn = app;
-      // Pages can describe what is being tried on (product name, allowed
-      // metals/stones, callbacks) through window.__arContext.
-      await app.open(window.__arContext || {});
-
-    });
+  if (document.querySelector("[data-studio-shell]")) return;
+  document.querySelectorAll(TRIGGER_SELECTOR).forEach((button) => {
+    button.addEventListener("click", () => openTryOn(window.__arContext || {}).catch(() => { button.hidden = true; }));
   });
 }
 

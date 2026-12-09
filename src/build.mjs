@@ -9,7 +9,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, BuildError, writeFile, linkTree, hash, createMoney, absoluteUrl, ensureDir, h } from "./lib/util.mjs";
+import { ROOT, BuildError, buildDirectory, writeFile, linkTree, hash, createMoney, absoluteUrl, ensureDir, h } from "./lib/util.mjs";
 import { loadStore } from "./lib/load.mjs";
 import { createImagePipeline } from "./lib/images.mjs";
 import { buildStudioCss } from "./lib/legacy-css.mjs";
@@ -20,41 +20,78 @@ import { browserProduct, renderProduct } from "./templates/product.mjs";
 import { renderStudio } from "./templates/studio.mjs";
 import { renderPage, renderWishlist, renderNotFound, renderOrderSuccess } from "./templates/pages.mjs";
 
-const DIST = path.join(ROOT, "dist");
 const STATIC_SRC = path.join(ROOT, "src", "static");
 
-export async function build({ quiet = false } = {}) {
+function pageFile(directory, route) {
+  if (!/^\/(?!\/)/.test(route) || /[?#\\]/.test(route) || route.split("/").some((s) => s === ".." || s === ".")) {
+    throw new BuildError(`Invalid public route: ${route}`);
+  }
+  return path.join(directory, route, route.endsWith(".html") ? "" : "index.html");
+}
+
+export async function build({ quiet = false, studioPreview = false } = {}) {
+  const DIST = buildDirectory(studioPreview);
   const started = Date.now();
   const log = quiet ? () => {} : (...a) => console.log(...a);
   const warnings = [];
 
   const store = loadStore();
+  if (studioPreview) {
+    Object.assign(store.site.studio, {
+      enabled: true, editorEnabled: true,
+      title: "3D Design Studio", seoTitle: "3D Design Studio and AR Try-On",
+      intro: "Choose a piece, change the metal and stone, and try your design on with your camera or a photo."
+    });
+  }
   warnings.push(...store.warnings);
 
   fs.rmSync(DIST, { recursive: true, force: true });
   ensureDir(DIST);
 
   // 1. Static files: legacy assets (fonts, videos, studio JS), product-folder photos, storefront CSS/JS.
-  const assetCount = linkTree(path.join(ROOT, "assets"), path.join(DIST, "assets"), {
-    skip: (file) => file.includes(`${path.sep}images${path.sep}responsive`)
-  });
+  const editor = store.site.studio?.enabled && store.site.studio.editorEnabled !== false;
+  const assetDirs = ["fonts", "images", "videos"];
+  if (editor) assetDirs.push("js", "models", "textures", "vendor");
+  let assetCount = 0;
+  for (const dir of assetDirs) {
+    assetCount += linkTree(path.join(ROOT, "assets", dir), path.join(DIST, "assets", dir), {
+      skip: (file) => file.includes(`${path.sep}images${path.sep}responsive`)
+    });
+  }
   linkTree(path.join(ROOT, "store", "products"), path.join(DIST, "store", "products"), {
     skip: (file, entry) => entry.isFile() && !/\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i.test(file)
   });
-  linkTree(STATIC_SRC, path.join(DIST, "static"), { skip: (file) => file.endsWith("studio-overrides.css") });
+  linkTree(STATIC_SRC, path.join(DIST, "static"), { skip: (file) => file.endsWith("studio-overrides.css") || (!editor && file.endsWith("studio-page.js")) });
   for (const file of ["robots.txt"]) if (fs.existsSync(path.join(ROOT, "store", file))) fs.copyFileSync(path.join(ROOT, "store", file), path.join(DIST, file));
 
+  const comparisons = {};
+  if (studioPreview) {
+    const motion = path.join(ROOT, "src", "studio", "ar-motion");
+    comparisons.motion = JSON.parse(fs.readFileSync(path.join(motion, "comparison.json"), "utf8"));
+    linkTree(motion, path.join(DIST, "static", "ar-motion"), { skip: file => !/\.(mp4|webp)$/.test(file) });
+    const optics = path.join(ROOT, "src", "studio", "optical-comparison");
+    comparisons.optics = JSON.parse(fs.readFileSync(path.join(optics, "measurements.json"), "utf8"));
+    linkTree(optics, path.join(DIST, "static", "optical-comparison"), { skip: file => !file.endsWith(".webp") });
+    for (const directory of ["realism-comparison", "setting-comparison", "photo-calibration"]) {
+      const source = path.join(ROOT, "src", "studio", directory);
+      comparisons[directory] = JSON.parse(fs.readFileSync(path.join(source, "designs.json"), "utf8"));
+      linkTree(source, path.join(DIST, "static", directory), { skip: (file) => !file.endsWith(".webp") });
+    }
+  }
+
   // 2. Studio stylesheet (generated from the original CSS).
-  const legacy = (name) => path.join(ROOT, "assets", "css", name);
-  const studioCss = buildStudioCss({
-    markupFile: path.join(ROOT, "src", "studio", "studio-markup.html"),
-    scriptFiles: ["designer.js", "ar-tryon.js", "material-study.js"].map((f) => path.join(ROOT, "assets", "js", f)).filter((f) => fs.existsSync(f)),
-    cssFiles: ["styles.css", "generator-v2.css", "experience.css", "photography.css"].map(legacy).filter((f) => fs.existsSync(f)),
-    varsSelector: "body[data-page=\"customs\"]",
-    scope: ".legacy-studio",
-    overrides: fs.readFileSync(path.join(STATIC_SRC, "studio-overrides.css"), "utf8")
-  });
-  writeFile(path.join(DIST, "static", "studio.css"), studioCss);
+  if (editor) {
+    const legacy = (name) => path.join(ROOT, "assets", "css", name);
+    const studioCss = buildStudioCss({
+      markupFile: path.join(ROOT, "src", "studio", "studio-markup.html"),
+      scriptFiles: ["designer.js", "ar-tryon.js", "material-study.js"].map((f) => path.join(ROOT, "assets", "js", f)).filter((f) => fs.existsSync(f)),
+      cssFiles: ["styles.css", "generator-v2.css", "experience.css", "photography.css"].map(legacy).filter((f) => fs.existsSync(f)),
+      varsSelector: "body[data-page=\"customs\"]",
+      scope: ".legacy-studio",
+      overrides: fs.readFileSync(path.join(STATIC_SRC, "studio-overrides.css"), "utf8")
+    });
+    writeFile(path.join(DIST, "static", "studio.css"), studioCss);
+  }
 
   // 3. Render context shared by every template.
   const versions = new Map();
@@ -62,8 +99,19 @@ export async function build({ quiet = false } = {}) {
   const ctx = {
     ...store,
     images,
+    studioComparison: comparisons["realism-comparison"],
+    settingComparison: comparisons["setting-comparison"],
+    photoCalibration: comparisons["photo-calibration"],
+    opticalMeasurements: comparisons.optics,
+    arMotion: comparisons.motion,
+    photoMeasurements: studioPreview
+      ? JSON.parse(fs.readFileSync(path.join(ROOT, "src", "studio", "photo-calibration", "measurements.json"), "utf8"))
+      : null,
+    studioAssets: editor ? Object.fromEntries(["designer", "ar-tryon"].map((name) => {
+      const file = `assets/js/${name}.js`;
+      return [name, `/${file}?v=${hash(fs.readFileSync(path.join(DIST, file)))}`];
+    })) : undefined,
     money: createMoney(store.site.brand.locale, store.site.brand.currency),
-    version: hash(Date.now()),
     warn: (msg) => warnings.push(msg),
     assetVersion(file) {
       if (!versions.has(file)) {
@@ -84,9 +132,12 @@ export async function build({ quiet = false } = {}) {
   }
 
   const pages = [];
+  const routes = new Set();
   const emit = (page) => {
+    const file = pageFile(DIST, page.path);
+    if (routes.has(file) || fs.existsSync(file)) throw new BuildError(`Duplicate public route: ${page.path}`);
+    routes.add(file);
     const html = layout(ctx, page);
-    const file = page.path.endsWith(".html") ? path.join(DIST, page.path) : path.join(DIST, page.path, "index.html");
     writeFile(file, html);
     pages.push(page);
   };
@@ -105,16 +156,8 @@ export async function build({ quiet = false } = {}) {
     emit({
       ...studioPage,
       path: "/customs",
-      title: "Book a Custom Jewellery Consultation in Toronto",
-      canonical: absoluteUrl(store.site.brand.url, "/customs"),
-      body: studioPage.body.replace(
-        `<h1 class="collection-title">${h(store.site.studio.title)}</h1>`,
-        '<h1 class="collection-title">Custom Jewellery Design in Toronto</h1>'
-      ),
-      jsonLd: {
-        ...studioPage.jsonLd,
-        url: absoluteUrl(store.site.brand.url, "/customs")
-      }
+      canonical: absoluteUrl(store.site.brand.url, studioPage.path),
+      noindex: true
     });
   }
   for (const page of store.pages) emit(renderPage(page, ctx));
@@ -132,14 +175,16 @@ export async function build({ quiet = false } = {}) {
     currency: store.site.brand.currency,
     checkoutMode: store.site.checkout?.mode || "request",
     shippingCountries: store.site.checkout?.shippingCountries || ["CA", "US"],
-    products: Object.fromEntries(store.products.map((p) => [p.slug, {
+    products: Object.fromEntries(catalog.map((p) => [p.slug, {
+      slug: p.slug,
+      inventoryId: p.inventoryId,
       name: p.name,
       price: p.price,
       currency: p.currency,
       purchasable: p.purchasable,
       maxQuantity: p.maxQuantity,
-      image: absoluteUrl(store.site.brand.url, images.url(p.images[0].src, 720)),
-      options: p.options.map((o) => ({ name: o.name, type: o.type, required: o.required, maxLength: o.maxLength, values: o.type === "text" ? undefined : o.values.map((v) => ({ value: v.value, add: v.add || 0, inquire: Boolean(v.inquire) })) }))
+      image: absoluteUrl(store.site.brand.url, p.image),
+      options: p.options.map((o) => ({ id: o.id, name: o.name, type: o.type, required: o.required, maxLength: o.maxLength, values: o.type === "text" ? undefined : o.values.map((v) => ({ value: v.value, label: v.label, add: v.add || 0, inquire: Boolean(v.inquire) })) }))
     }]))
   };
   // Only rewrite when prices/options actually changed, so a rebuild doesn't
@@ -148,7 +193,7 @@ export async function build({ quiet = false } = {}) {
   const withoutStamp = (catalog) => JSON.stringify({ ...catalog, generatedAt: undefined });
   let previousCatalog = null;
   try { previousCatalog = JSON.parse(fs.readFileSync(serverCatalogPath, "utf8")); } catch { /* first build */ }
-  if (!previousCatalog || withoutStamp(previousCatalog) !== withoutStamp(serverCatalog)) {
+  if (!studioPreview && (!previousCatalog || withoutStamp(previousCatalog) !== withoutStamp(serverCatalog))) {
     writeFile(serverCatalogPath, JSON.stringify(serverCatalog, null, 2) + "\n");
   }
 
@@ -180,17 +225,26 @@ ${indexable.map((p) => {
   // 8. Images.
   const imageStats = await images.flush();
   warnings.push(...images.warnings);
+  const rules = store.site.redirects || [];
+  for (const rule of rules) {
+    const local = rule.to.split(/[?#]/)[0];
+    if (!/^\/(?!\/)/.test(local) || local.startsWith("/.netlify/") || /[:*]/.test(local)) continue;
+    if (routes.has(pageFile(DIST, local)) || rules.some((r) => r.from === local)) continue;
+    if (!fs.statSync(path.join(DIST, local), { throwIfNoEntry: false })?.isFile()) {
+      throw new BuildError(`Redirect ${rule.from} has an unknown destination ${rule.to}.`);
+    }
+  }
 
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   log(`\n  ✓ Built ${pages.length} pages · ${store.products.length} products · ${store.collections.length} collections in ${seconds}s`);
   log(`    images: ${imageStats.generated} generated, ${imageStats.cached} from cache · ${assetCount} asset files linked`);
   if (warnings.length) log(`\n  Notes:\n    - ${warnings.join("\n    - ")}`);
-  log(`\n  Output: dist/\n`);
+  log(`\n  Output: ${path.relative(ROOT, DIST)}/\n`);
   return { pages, warnings };
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("build.mjs")) {
-  build().catch((error) => {
+  build({ studioPreview: process.argv.includes("--studio-preview") }).catch((error) => {
     if (error instanceof BuildError) {
       console.error(`\n  ✗ ${error.message}\n`);
     } else {

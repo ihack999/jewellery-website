@@ -1,4 +1,4 @@
-export const GENERATOR_VERSION = "3.2.0";
+export const GENERATOR_VERSION = "3.3.0";
 export const MATERIAL_VERSION = "3.2.0";
 
 export function normalizeSeed(value) {

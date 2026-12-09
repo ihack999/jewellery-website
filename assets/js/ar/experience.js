@@ -62,6 +62,8 @@ export function injectExperienceStyles() {
   /* top bar */
   .arx-top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 48px 1fr 48px;
     align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
+  .is-preparing .arx-top { z-index: 8; pointer-events: none; }
+  .is-preparing [data-ar-close] { pointer-events: auto; }
   .arx-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0;
     background: rgba(0,0,0,.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .2s, opacity .2s; }
   .arx-icon:hover { background: rgba(255,255,255,.16); }
@@ -411,10 +413,12 @@ export function createExperience(app, context) {
     progress?.style.setProperty("--p", `${Math.round(Math.max(0.06, Math.min(1, fraction)) * 100)}%`);
     if (label && progressLabel) progressLabel.textContent = label;
   }
+  let cancelStart;
   function waitForStart() {
     return new Promise((resolve) => {
       const start = $("[data-arx-start]"), photo = $("[data-arx-photo]");
       const done = (choice) => {
+        cancelStart = undefined;
         start.removeEventListener("click", onStart);
         photo.removeEventListener("change", onPhoto);
         resolve(choice);
@@ -424,6 +428,7 @@ export function createExperience(app, context) {
         const file = event.target.files?.[0];
         if (file) done({ mode: "photo", file });
       };
+      cancelStart = () => done({ mode: "closed" });
       start.addEventListener("click", onStart);
       photo.addEventListener("change", onPhoto);
       requestAnimationFrame(() => start.focus());
@@ -458,6 +463,7 @@ export function createExperience(app, context) {
     setProgress, waitForStart, dismissOnboarding, reopenOnboarding, onTargetState,
     get compareActive() { return !compare.hidden; },
     dispose() {
+      cancelStart?.();
       clearTimeout(guideTimer);
       const img = $("[data-arx-shot]");
       if (img?.dataset.url) URL.revokeObjectURL(img.dataset.url);

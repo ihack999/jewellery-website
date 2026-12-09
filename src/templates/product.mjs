@@ -1,60 +1,8 @@
 // Product detail page.
 import { h, cx, paragraphs, absoluteUrl, jsonForScript } from "../lib/util.mjs";
-import { icon, priceHtml, priceText, badgeHtml, breadcrumbs, productCard, productSearchText, carousel } from "./components.mjs";
+import { icon, priceHtml, priceText, badgeHtml, breadcrumbs, productCard, cardSwatches, productSearchText, carousel } from "./components.mjs";
 
-/** Options can carry a `step` title ("Choose your stone") — they are then shown as
- *  numbered steps, the simple bridal flow: stone → carat → ring size. */
-export function optionFields(p, ctx) {
-  let stepNo = 0;
-  return p.options.map((o) => {
-    const html = optionField(p, o, ctx);
-    if (!o.step) return html;
-    stepNo += 1;
-    return `<div class="option-step"><p class="option-step__head"><span class="option-step__num">${String(stepNo).padStart(2, "0")}</span>${h(o.step)}</p>${html}</div>`;
-  }).join("\n");
-}
-
-function optionField(p, o, ctx) {
-  {
-    const id = `opt-${p.slug}-${o.id}`;
-    if (o.type === "text") {
-      return `<div class="option">
-  <label class="option__label" for="${id}">${h(o.name)}${o.required ? "" : ' <span class="optional">(optional)</span>'}</label>
-  <input class="option__input" id="${id}" name="${h(o.name)}" type="text" ${o.maxLength ? `maxlength="${o.maxLength}"` : ""} placeholder="${h(o.placeholder || "")}"${o.required ? " required" : ""} data-option data-option-text${o.uppercase ? " data-uppercase" : ""} autocomplete="off">
-  ${o.help ? `<p class="option__help">${h(o.help)}</p>` : ""}
-</div>`;
-    }
-    if (o.type === "size" || o.type === "select") {
-      return `<div class="option">
-  <div class="option__row"><label class="option__label" for="${id}">${h(o.name)}</label>${o.type === "size" && p.category === "rings" ? `<a class="option__aside" href="/pages/contact/?topic=sizing&amp;product=${encodeURIComponent(p.name)}">Sizing help</a>` : ""}</div>
-  <div class="select"><select id="${id}" name="${h(o.name)}"${o.required ? " required" : ""} data-option>
-    ${o.type === "size" ? `<option value="">Select ${h(o.name.toLowerCase())}</option>` : ""}
-    ${o.values.map((v) => `<option value="${h(v.value)}">${h(v.label)}${o.showPrices ? ` — ${h(ctx.money(p.price + (v.add || 0), p.currency))}` : ""}</option>`).join("")}
-  </select>${icon("chevronDown", { size: 14 })}</div>
-  ${o.help ? `<p class="option__help">${h(o.help)}</p>` : ""}
-</div>`;
-    }
-    const swatch = o.type === "swatch";
-    return `<fieldset class="option" data-option-group>
-  <legend class="option__label">${h(o.name)}: <span class="option__value" data-option-value>${h(o.values[0].label)}</span></legend>
-  <div class="${swatch ? "option__swatches" : "option__buttons"}">
-    ${o.values.map((v, i) => {
-      const data = [
-        v.add ? `data-add="${v.add}"` : "",
-        v.inquire ? "data-inquire" : "",
-        v.image !== undefined ? `data-image="${v.image}"` : "",
-        STUDIO_METALS[v.metal] ? `data-studio-metal="${h(STUDIO_METALS[v.metal])}"` : ""
-      ].filter(Boolean).join(" ");
-      return `<label class="${swatch ? "swatch-choice" : "pill"}"${swatch ? ` title="${h(v.label)}"` : ""}>
-        <input type="radio" name="${h(o.name)}" value="${h(v.value)}"${i === 0 ? " checked" : ""} data-option ${data}>
-        ${swatch ? `<span class="swatch swatch--lg" style="--swatch:${h(ctx.vocab.metals[v.metal]?.swatch || v.swatch || "#ddd")}"></span><span class="visually-hidden">${h(v.label)}</span>` : `<span>${h(v.label)}${o.showPrices ? ` <small>${h(ctx.money(p.price + (v.add || 0), p.currency))}${v.salePercent ? ` · ${h(v.salePercent)}% off` : ""}</small>` : v.add ? ` <small>+${h(ctx.money(v.add, p.currency))}</small>` : ""}</span>`}
-      </label>`;
-    }).join("")}
-  </div>
-  ${o.help ? `<p class="option__help">${h(o.help)}</p>` : ""}
-</fieldset>`;
-  }
-}
+import { optionFields } from "../static/option-fields.mjs";
 
 /** "Our Promise To You" (store/site.json → promise), shown on the categories it lists. */
 function promiseBlock(p, ctx) {
@@ -98,7 +46,7 @@ export function tryOnMetals(p) {
   return [...new Set(list)];
 }
 
-export function browserProduct(p, ctx, { imageLimit = 6 } = {}) {
+export function browserProduct(p, ctx, { imageLimit = p.images.length } = {}) {
   return {
     slug: p.slug,
     name: p.name,
@@ -113,6 +61,7 @@ export function browserProduct(p, ctx, { imageLimit = 6 } = {}) {
     availability: p.availability,
     purchasable: p.purchasable,
     maxQuantity: p.maxQuantity,
+    inventoryId: p.inventoryId,
     category: p.category,
     categoryLabel: ctx.vocab.categories[p.category],
     tags: [...p.tags, ...p.collections],
@@ -125,6 +74,7 @@ export function browserProduct(p, ctx, { imageLimit = 6 } = {}) {
     searchText: productSearchText(p, ctx),
     image: ctx.images.url(p.images[0].src, 720),
     cardFit: p.cardFit,
+    swatches: cardSwatches(p, ctx),
     hover: p.images[p.hoverImage] && p.hoverImage ? ctx.images.url(p.images[p.hoverImage].src, 720) : "",
     images: p.images.slice(0, imageLimit).map((img) => ({ src: ctx.images.url(img.src, 960), alt: img.alt, fit: img.fit, note: img.note })),
     options: p.options.map((o) => ({
@@ -181,6 +131,7 @@ export function renderProduct(p, ctx) {
   const availabilityLabel = ctx.vocab.availability[p.availability] || "";
   const sourcingHref = `/pages/contact/?topic=sourcing&amp;product=${encodeURIComponent(p.name)}`;
 
+  const config = browserProduct(p, ctx);
   const primaryAction = sold
     ? `<a class="btn btn--solid btn--block" href="${sourcingHref}">Find me something similar</a>`
     : `<button type="submit" class="btn btn--solid btn--block" data-add-to-bag${inquireOnly ? " hidden" : ""}>Add to bag</button>
@@ -188,7 +139,7 @@ export function renderProduct(p, ctx) {
 
   const body = `<div class="wrap">${breadcrumbs(crumbs)}</div>
 <article class="wrap pdp" data-pdp data-slug="${h(p.slug)}">
-  <script type="application/json" data-product-config>${jsonForScript(browserProduct(p, ctx, { imageLimit: p.images.length }))}</script>
+  <script type="application/json" data-product-config>${jsonForScript(config)}</script>
   <div class="pdp__gallery">${gallery(p, ctx)}</div>
   <div class="pdp__info">
     <div class="pdp__sticky">
@@ -198,7 +149,7 @@ export function renderProduct(p, ctx) {
       ${priceHtml(p, ctx, { className: "pdp__price" })}
       ${p.summary ? `<p class="pdp__summary">${h(p.summary)}</p>` : ""}
       <form class="pdp__form" data-product-form novalidate>
-        ${optionFields(p, ctx)}
+        ${optionFields(config, { h, money: ctx.money, chevron: icon("chevronDown", { size: 14 }), prefix: "opt" })}
         <p class="pdp__inquire-note" data-inquire-note hidden>${icon("info", { size: 16 })} This option is quoted personally — send an enquiry and we'll reply with pricing.</p>
         <div class="pdp__actions">
           ${primaryAction}
@@ -269,30 +220,6 @@ ${p.collections.length ? `<section class="section section--tight">
   </div>
 </section>` : ""}
 
-<div class="modal modal--form" data-enquire-modal hidden>
-  <div class="modal__scrim" data-modal-close></div>
-  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="enq-title" tabindex="-1">
-    <button type="button" class="icon-btn modal__close" data-modal-close aria-label="Close">${icon("close")}</button>
-    <div class="modal__body enquire">
-      <div class="enquire__product">${ctx.images.tag(p.images[0].src, { alt: `${p.name} — enquiry`, sizes: "96px", widths: [360] })}<div><p class="eyebrow">Enquiry</p><h2 id="enq-title">${h(p.name)}</h2></div></div>
-      <form name="product-inquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="Thank you — we'll be in touch personally, usually within one business day.">
-        <input type="hidden" name="form-name" value="product-inquiry">
-        <input type="hidden" name="product" value="${h(p.name)}">
-        <input type="hidden" name="product-url" value="${h(absoluteUrl(ctx.site.brand.url, p.url))}">
-        <input type="hidden" name="selected-options" data-enquire-options>
-        <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
-        <div class="field"><label for="enq-name">Full name</label><input id="enq-name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="enq-email">Email</label><input id="enq-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="enq-phone">Phone <span class="optional">(optional)</span></label><input id="enq-phone" name="phone" type="tel" autocomplete="tel"></div>
-        <div class="field"><label for="enq-msg">Message</label><textarea id="enq-msg" name="message" rows="4" placeholder="Sizing, timing, viewing an estate piece, natural vs lab-grown…"></textarea></div>
-        <label class="check"><input type="checkbox" name="wants-appointment" value="yes"><span>I'd like to book a private appointment</span></label>
-        <button class="btn btn--solid btn--block" type="submit">Send enquiry</button>
-        <p class="form-status" data-form-status role="status"></p>
-      </form>
-    </div>
-  </div>
-</div>
-
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="Product photos" tabindex="-1" data-lightbox hidden>
   <button type="button" class="icon-btn lightbox__close" data-lightbox-close aria-label="Close">${icon("close", { size: 24 })}</button>
   <button type="button" class="icon-btn lightbox__nav lightbox__nav--prev" data-lightbox-prev aria-label="Previous image">${icon("chevronLeft", { size: 28 })}</button>
@@ -308,8 +235,8 @@ ${p.collections.length ? `<section class="section section--tight">
     url: absoluteUrl(b.url, p.url),
     priceCurrency: p.currency || b.currency || "CAD",
     price: p.price,
-    priceValidUntil: "2027-12-31",
-    availability: sold ? "https://schema.org/SoldOut" : p.availability === "ready" ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+    priceValidUntil: p.priceValidUntil || undefined,
+    availability: sold ? "https://schema.org/SoldOut" : p.availability === "one-of-a-kind" ? "https://schema.org/LimitedAvailability" : p.availability === "ready" ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
     itemCondition: p.tags.includes("estate") ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition",
     seller: {
       "@type": "Organization",
@@ -320,7 +247,6 @@ ${p.collections.length ? `<section class="section section--tight">
     path: p.url,
     title: p.seo?.title || `${p.name}${p.subtitle ? ` — ${p.subtitle}` : ""}`,
     description: p.seo?.description || p.summary,
-    preloadImage: p.images[0]?.src,
     ogImage: p.images[0].src,
     ogType: "product",
     bodyClass: "page--product",

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "ring",
+    "label": "Ring",
+    "description": "Six-prong round diamond solitaire in 18K yellow gold",
+    "design": {
+      "seed": "studio-realism-pilot",
+      "karat": "18K",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "piece": "Ring",
+      "shape": "Round",
+      "stone": "Clear Diamond",
+      "metal": "Yellow Gold",
+      "size": "1.5",
+      "band": "Solitaire",
+      "setting": "Prong",
+      "prongCount": "6",
+      "view": "Three-Quarter"
+    }
+  },
+  {
+    "id": "necklace",
+    "label": "Necklace",
+    "description": "Pear sapphire pendant with a white gold bezel",
+    "design": {
+      "seed": "studio-realism-pilot",
+      "karat": "18K",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "piece": "Necklace",
+      "silhouette": "Pendant",
+      "shape": "Pear",
+      "stone": "Blue Sapphire",
+      "setting": "Bezel",
+      "metal": "White Gold",
+      "size": "1.5",
+      "view": "Macro"
+    }
+  },
+  {
+    "id": "bracelet",
+    "label": "Bracelet",
+    "description": "5 mm brushed yellow gold bangle",
+    "design": {
+      "seed": "studio-realism-pilot",
+      "karat": "18K",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "piece": "Bracelet",
+      "silhouette": "Bangle",
+      "metal": "Yellow Gold",
+      "finish": "Brushed",
+      "view": "Three-Quarter",
+      "braceletWidthMm": "5"
+    }
+  },
+  {
+    "id": "earrings",
+    "label": "Earrings",
+    "description": "Emerald-cut diamond studs in platinum",
+    "design": {
+      "seed": "studio-realism-pilot",
+      "karat": "18K",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "piece": "Earrings",
+      "silhouette": "Stud",
+      "shape": "Emerald",
+      "stone": "Clear Diamond",
+      "metal": "Platinum",
+      "size": "1.2",
+      "view": "Three-Quarter"
+    }
+  }
+]

@@ -3,8 +3,10 @@
   "version": "2.0.0",
   "private": true,
   "description": "White-label static jewellery storefront with a real-time 3D design studio. Products live in /store; `npm run build` generates /dist.",
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=22" },
   "scripts": {
+    "verify": "node scripts/check_journeys.mjs && node scripts/check_journeys.mjs --studio-preview",
+    "verify:build": "npm run build && python3 scripts/check_static.py && node --test scripts/*.test.cjs",
     "build": "node src/build.mjs",
     "dev": "node src/dev.mjs",
     "new": "node src/new-product.mjs",

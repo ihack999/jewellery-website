@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / "dist"
 
 
 class Page(HTMLParser):
@@ -50,6 +50,9 @@ class Page(HTMLParser):
 
 def check(root=ROOT):
     root = root.resolve()
+    if not (root / "index.html").is_file():
+        print(f"No built storefront in {root}. Run npm run build first.", file=sys.stderr)
+        return True
     paths = sorted(path for path in root.rglob("*.html")
                    if not any(part.startswith(".") or part in {"node_modules", "vendor"}
                               for part in path.relative_to(root).parts))
@@ -78,4 +81,4 @@ def check(root=ROOT):
 
 
 if __name__ == "__main__":
-    sys.exit(check())
+    sys.exit(check(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT))

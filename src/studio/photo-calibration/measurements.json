@@ -1,0 +1,118 @@
+{
+  "ring": {
+    "reference": {
+      "metalA": 1.93,
+      "metalB": 37.09,
+      "stoneL25": 80.19,
+      "stoneL50": 89.51,
+      "stoneL90": 97.83,
+      "metalPixels": 7559,
+      "stonePixels": 29664
+    },
+    "before": {
+      "metalA": 1.83,
+      "metalB": 11.66,
+      "stoneL25": 35.7,
+      "stoneL50": 56.32,
+      "stoneL90": 87.11,
+      "metalPixels": 9764,
+      "stonePixels": 35080
+    },
+    "after": {
+      "metalA": 2.7,
+      "metalB": 27.91,
+      "stoneL25": 47.99,
+      "stoneL50": 71.24,
+      "stoneL90": 95.07,
+      "metalPixels": 8932,
+      "stonePixels": 35080
+    }
+  },
+  "necklace": {
+    "reference": {
+      "metalA": 6.69,
+      "metalB": 42.51,
+      "stoneL25": 72,
+      "stoneL50": 84.99,
+      "stoneL90": 98.27,
+      "metalPixels": 1473,
+      "stonePixels": 45848
+    },
+    "before": {
+      "metalA": 3.4,
+      "metalB": 17.06,
+      "stoneL25": 40.99,
+      "stoneL50": 56.9,
+      "stoneL90": 84.59,
+      "metalPixels": 1339,
+      "stonePixels": 46160
+    },
+    "after": {
+      "metalA": 5.67,
+      "metalB": 31.2,
+      "stoneL25": 61.63,
+      "stoneL50": 76.18,
+      "stoneL90": 96.02,
+      "metalPixels": 1290,
+      "stonePixels": 46160
+    }
+  },
+  "bracelet": {
+    "reference": {
+      "metalA": 0.67,
+      "metalB": 4.93,
+      "stoneL25": 73.33,
+      "stoneL50": 86.01,
+      "stoneL90": 98.1,
+      "metalPixels": 684,
+      "stonePixels": 17984
+    },
+    "before": {
+      "metalA": 0.03,
+      "metalB": -1.18,
+      "stoneL25": 58.56,
+      "stoneL50": 63.58,
+      "stoneL90": 80.97,
+      "metalPixels": 2204,
+      "stonePixels": 7844
+    },
+    "after": {
+      "metalA": -0.92,
+      "metalB": 3.8,
+      "stoneL25": 73.97,
+      "stoneL50": 80.51,
+      "stoneL90": 95.46,
+      "metalPixels": 2175,
+      "stonePixels": 7844
+    }
+  },
+  "earrings": {
+    "reference": {
+      "metalA": 5.52,
+      "metalB": 25.4,
+      "stoneL25": 61.65,
+      "stoneL50": 75.17,
+      "stoneL90": 97.51,
+      "metalPixels": 4556,
+      "stonePixels": 30156
+    },
+    "before": {
+      "metalA": 3.94,
+      "metalB": 17.94,
+      "stoneL25": 45.6,
+      "stoneL50": 62.64,
+      "stoneL90": 91.25,
+      "metalPixels": 1407,
+      "stonePixels": 38004
+    },
+    "after": {
+      "metalA": 5.62,
+      "metalB": 31.22,
+      "stoneL25": 70.65,
+      "stoneL50": 81.44,
+      "stoneL90": 98.13,
+      "metalPixels": 1362,
+      "stonePixels": 38004
+    }
+  }
+}

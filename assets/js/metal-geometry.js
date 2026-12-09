@@ -2,12 +2,12 @@ import { capSweepEnds } from "./sweep-geometry.js?v=20260911-construction-v32";
 
 // Duplicate only the UV boundary. Copy the already averaged normals and
 // positions exactly, so neither the surface nor its highlight gains a seam.
-export function unwrapMetalBand(THREE, geometry, columns, rows, uRepeats, vRepeats) {
+export function unwrapMetalBand(THREE, geometry, columns, rows, uRepeats, vRepeats, closed = true) {
   const stride = rows + 1;
   for (const [name, source] of Object.entries(geometry.attributes)) {
     const values = new source.array.constructor((columns + 1) * stride * source.itemSize);
     for (let i = 0; i <= columns; i++) for (let j = 0; j <= rows; j++) {
-      const from = ((i % columns) * rows + j % rows) * source.itemSize;
+      const from = ((closed ? i % columns : i) * rows + j % rows) * source.itemSize;
       values.set(source.array.subarray(from, from + source.itemSize), (i * stride + j) * source.itemSize);
     }
     geometry.setAttribute(name, new THREE.BufferAttribute(values, source.itemSize, source.normalized));
@@ -76,4 +76,36 @@ export function createCathedralShoulders(THREE, shanks, G, state, material) {
     group.add(shoulder);
   }
   return group;
+}
+
+// A section supplies the centre and two axes for a profile in its local frame.
+// Both the closed shank and open bracelet reuse the indexed surface, UV seam,
+// normal calculation and end treatments.
+export function createProfileSweep(THREE, { columns, profile, closed, section, relief, uRepeats, vRepeats }) {
+  const rows = profile.length, sections = closed ? columns : columns + 1;
+  const positions = new Float32Array(sections * rows * 3);
+  const point = new THREE.Vector3();
+  for (let i = 0; i < sections; i++) {
+    const { center, radial, axial } = section(i / columns);
+    for (let j = 0; j < rows; j++) {
+      const [r, z] = profile[j];
+      const vertex = i * rows + j;
+      point.copy(center).addScaledVector(radial, r).addScaledVector(axial, z);
+      if (relief) relief(point, vertex);
+      point.toArray(positions, vertex * 3);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(sections * rows * 2), 2));
+  const faces = [];
+  for (let i = 0; i < columns; i++) for (let j = 0; j < rows; j++) {
+    const next = (i + 1) % sections, k = (j + 1) % rows;
+    faces.push(i*rows+j, next*rows+j, next*rows+k, i*rows+j, next*rows+k, i*rows+k);
+  }
+  geometry.setIndex(faces);
+  geometry.computeVertexNormals();
+  unwrapMetalBand(THREE, geometry, columns, rows, uRepeats, vRepeats, closed);
+  if (!closed) capSweepEnds(THREE, geometry, columns, rows, true);
+  return geometry;
 }

@@ -21,7 +21,7 @@ try {
  await navigate('/shop.html'); await evaluate('localStorage.clear(); location.reload()'); await wait(600);
  await check(`document.querySelector('[data-product-card="rise-ring"] h3').textContent === 'The Rise Ring'`, 'Short card title');
  await check(`document.querySelector('[data-product-card="rise-ring"] .product-card__materials').textContent === '14K gold · 1 ct lab-grown diamond'`, 'Grounded card materials');
- await evaluate(`document.querySelector('[data-card-add="rise-ring"]').click();document.querySelector('[data-card-add="signature-monogram-ring"]').click();document.querySelector('.cart-icon').click()`); await wait(50);
+ await evaluate(`document.querySelector('[data-card-add="rise-ring"]').click();document.querySelector('[data-card-add="signature-monogram-ring"]').click();document.querySelector('.cart-icon').click()`); await evaluate('new Promise(requestAnimationFrame)');
  await check(`document.querySelector('.page-shell').inert && document.activeElement.matches('.cart-modal__panel [data-cart-close]')`, 'Bag background inert and visible close focused');
  await evaluate(`document.querySelector('[data-cart-checkout]').focus()`); await key('Tab');
  await check(`document.activeElement.matches('.cart-modal__panel [data-cart-close]')`, 'Bag forward Tab wraps');

@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.js";
 import { GEM_APPEARANCES } from "../gem-appearance.js?v=20260911-construction-v32";
-import { installGemRayMaterial } from "../gem-ray-material.js?v=20260911-ar-live2";
+import { installGemRayMaterial } from "../gem-ray-material.js?v=20261209-local-metal";
 
 export function configureWearableGemOptics(wearable, state) {
   if (wearable.pose.userData.arOptics) return wearable.pose.userData.arOptics;
@@ -16,6 +16,7 @@ export function configureWearableGemOptics(wearable, state) {
   const worldToPhysical = wearable.pose.matrixWorld.clone().invert();
   const originals = new Set();
   let count = 0;
+  let mounted = 0;
   const budget = state.opticsMode === "Fast" ? 0 : 64;
   for (const { mesh, width } of candidates.sort((first, second) => second.width - first.width).slice(0, budget)) {
     const smallGem = width < 4 || state.piece === "Bracelet";
@@ -31,6 +32,7 @@ export function configureWearableGemOptics(wearable, state) {
       wearable.registerPhysicalOptics(mesh.material, original);
       originals.add(original);
       count += 1;
+      if (mesh.userData.optics.settingTriangles) mounted += 1;
     } catch (error) {
       console.warn("[AR] gemstone uses physical raster fallback:", error);
     }
@@ -42,7 +44,7 @@ export function configureWearableGemOptics(wearable, state) {
     wearable.releaseOpticalMaterial(material);
     material.dispose();
   }
-  const report = { traced: count, fallback: candidates.length - count, budget, scope: "gem-internal rays; environment exits only" };
+  const report = { traced: count, fallback: candidates.length - count, budget, mounted, scope: "internal rays with local metal and environment lighting" };
   wearable.pose.userData.arOptics = report;
   return report;
 }

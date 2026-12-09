@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { VideoFrameClock, TrackingTiming, frameIsFresh } from '../assets/js/ar/frame-timing.js';
+import { ImageMotion, trackPatch } from '../assets/js/ar/image-motion.js';
 import { OneEuro } from '../assets/js/ar/pose-filter.js';
+import { HairOcclusion } from '../assets/js/ar/hair-occlusion.js';
 
 let now = 1000;
 let cameraCalls = 0;
@@ -65,6 +67,66 @@ try {
   };
   const frameFor = (app, metadata = {}) => ({ ...app._frameClock.next(app.video, now, metadata), mirrored: app.isMirrored });
   const workingApp = async () => { const app = makeApp(); await app.startTrackingWorker(); return app; };
+
+  await test('Local image matching follows reversals and rejects untextured or out-of-frame anchors', () => {
+    const w = 90, h = 66;
+    const image = (dx, dy) => Uint8Array.from({length: w * h}, (_, i) => {
+      const x = i % w - dx, y = Math.floor(i / w) - dy;
+      return 120 + 40 * Math.sin(x * 0.33 + y * 0.24) + 55 * Math.cos(y * 0.43 - x * 0.12);
+    });
+    const a = image(0, 0), b = image(6, -4);
+    for (const [from, to, x, y, dx, dy] of [[a,b,40,32,6,-4], [b,a,46,28,-6,4]]) {
+      const shift = trackPatch(from, to, w, h, x, y, 12);
+      assert.ok(shift && Math.hypot(shift.dx - dx, shift.dy - dy) < 0.6);
+    }
+    assert.deepEqual(trackPatch(a,a,w,h,40,32,12), {dx:0,dy:0});
+    assert.equal(trackPatch(a,b,w,h,1,32,12), null);
+    assert.equal(trackPatch(new Uint8Array(w*h),b,w,h,40,32,12), null);
+  });
+
+  await test('Thumbnail history deduplicates video frames and clears on rewind, resize and session reset', () => {
+    const m = new ImageMotion(), v = {videoWidth:80, videoHeight:60};
+    let reads = 0;
+    m.context = {canvas:{}, drawImage(){}, getImageData(x,y,w,h){ reads++; return {data:new Uint8Array(w*h*4)}; }};
+    for (const t of [0,0,0.04,0.08]) m.observe(v,t);
+    assert.equal(reads,3); assert.ok(m.hasPair(0,0.08)); assert.ok(!m.hasPair(0.08,0.04));
+    m.observe(v,0.01); assert.ok(!m.hasPair(0,0.08)); assert.equal(m.frames.length,1);
+    v.videoWidth = 100; m.observe(v,0.01); assert.equal(m.frames[0].luma.length,6000);
+    for (let i=1;i<=12;i++) m.observe(v,i/24);
+    assert.equal(m.frames.length,8); assert.ok(!m.hasPair(0.01,0.5));
+    const app=makeApp(); app._imageMotion=m; app.resetFrameSession(); assert.equal(m.frames.length,0);
+  });
+
+  await test('A measured displacement respects mirrored cover coordinates and the stored mounting offset', () => {
+    const app=makeApp();
+    app.canvas={clientWidth:400,clientHeight:600}; app._imageStageWidth=400; app._imageStageHeight=600;
+    app.videoMetrics=()=>({width:400,height:600,drawWidth:800,drawHeight:600,offsetX:-200,offsetY:0});
+    app._imageMotion={hasPair:()=>true,translation:()=>({x:0.02,y:0.02})};
+    app._imageAnchor={x:0.5,y:0.5}; app._imageSupport=[]; app._poseConfidenceTarget=1;
+    app._lastPoseMediaTime=1; app._lastVelocityTime=1000;
+    app.filtPx.filter(12,1000); app.filtPy.filter(4,1000); app._tgtPos.set(40,7,3);
+    for (const mode of ['user','environment']) {
+      app.facingMode=mode; app._imageMirrored=app.isMirrored; app.ring.position=app._tgtPos.clone();
+      app.alignWithVideoFrame(1.04,1); near(app.ring.position.x,40+(app.isMirrored?-1:1)*16*0.98);
+      near(app.ring.position.y,7-12*0.98); near(app.ring.position.z,3);
+    }
+    app._frozen=true; const position=app.ring.position.clone(); app.alignWithVideoFrame(1.08,1);
+    assert.ok(app.ring.position.equals(position));
+  });
+
+  await test('Hair texture coordinates and lobe coverage follow the same verified displacement', () => {
+    const hair = new HairOcclusion(), w=32, data=new Uint8Array(w*w);
+    for (let y=4;y<24;y++) for (let x=5;x<14;x++) data[y*w+x]=255;
+    const frame={sampledAt:0,sourceTime:0,mediaTime:0};
+    hair.updateMask({timestamp:0,width:w,height:w,data},frame);
+    const flow={hasPair:()=>true, translation:()=>({x:0.25,y:0})};
+    hair.followFrame(flow,0.04); hair.followFrame(flow,0.04);
+    assert.equal(hair.coverageAt(0.55,0.3,0),1); assert.equal(hair.coverageAt(0.27,0.3,0),0);
+    near(hair.uniforms.uMaskShift.value.x,0.25); hair.followFrame(flow,0.6); near(hair.uniforms.uMaskShift.value.x,0.25);
+    hair.freeze(40,0.04,false); near(hair.weight(42,0.04),0);
+    hair.updateMask({timestamp:0,width:w,height:w,data},frame); near(hair.uniforms.uMaskShift.value.x,0);
+    hair.clearMask(); near(hair.coverageAt(0.3,0.3),0); hair.dispose();
+  });
 
   await test('Source-media smoothing is invariant to callback delays over 180 frames', () => {
     const steadyClock = new VideoFrameClock(), jitterClock = new VideoFrameClock();
@@ -155,6 +217,52 @@ try {
     app.applyTrackingResult({ x: 50 }, 10, frame.sampledAt, frame);
     assert.equal(app._tgtPos.x, 50);
     assert.equal(app._velPx, 0);
+  });
+
+  await test('Presentation time advances even when inference is busy and holds between video frames', async () => {
+    const app = await workingApp(); now = 1000;
+    app.processVideoFrame(now, { mediaTime: 1, expectedDisplayTime: now }); await flush();
+    now += 30;
+    app.processVideoFrame(now, { mediaTime: 1.03, expectedDisplayTime: now + 5 });
+    near(app._frameClock.displayTime(app.video, now), 1);
+    near(app._frameClock.displayTime(app.video, now + 5), 1.03);
+    near(app._frameClock.displayTime(app.video, now + 150), 1.03);
+    assert.equal(app._trackingWorker.messages.length, 1);
+    app.resetFrameSession();
+    near(app._frameClock.displayTime(app.video, now), app.video.currentTime);
+  });
+
+  await test('Hair masks share the pose gates and expire from the sampled frame', async () => {
+    for (const reason of ['valid', 'late', 'capture-age', 'generation', 'freeze', 'mirror', 'resolution', 'wrong mask time']) {
+      const app = await workingApp(); now = 1000;
+      app.pieceType = 'Earrings';
+      const hair = app._hairOcclusion = new HairOcclusion();
+      app.processVideoFrame(now, { mediaTime: 2, captureTime: 960 }); await flush();
+      const job = app._trackingWorker.messages[0];
+      const mask = { timestamp: job.timestamp, width: 2, height: 2, data: new Uint8Array(4).fill(255) };
+      if (reason === 'generation') app.resetFrameSession();
+      if (reason === 'freeze') app._frozen = true;
+      if (reason === 'mirror') app.facingMode = app.isMirrored ? 'environment' : 'user';
+      if (reason === 'resolution') app.video.videoHeight++;
+      if (reason === 'wrong mask time') mask.timestamp--;
+      now += reason === 'late' ? 550 : reason === 'capture-age' ? 420 : 20;
+      app._trackingWorker.reply({ ...job, type: 'result', result: { x: 1 }, hairMask: mask });
+      assert.equal(hair.mask === mask, reason === 'valid', reason);
+      assert.equal(app.applied.length, ['valid', 'wrong mask time'].includes(reason) ? 1 : 0, reason);
+      if (reason === 'valid') {
+        assert.equal(hair.maskTime, 960);
+        near(hair.weight(1260, 2.3), .75);
+        near(hair.weight(1410, 2.45), 0);
+        hair.freeze(now, 2.1, false);
+        assert.equal(hair.weight(10000, 2.1), 0);
+        hair.updateMask(mask, job.frame);
+        hair.freeze(now, 2, false);
+        assert.equal(hair.weight(10000, 2), 1);
+        app.resetFrameSession();
+        assert.equal(hair.mask, null);
+      }
+      hair.dispose();
+    }
   });
 
   await test('Main-thread fallback uses the same timing envelope and deduplication', () => {

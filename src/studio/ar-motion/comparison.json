@@ -1,0 +1,136 @@
+{
+  "source": "Deaf culture intro",
+  "author": "Tyler Hetu",
+  "url": "https://commons.wikimedia.org/wiki/File:Deaf_culture_intro.webm",
+  "license": "https://creativecommons.org/licenses/by/3.0/",
+  "clipStartSeconds": 5.25,
+  "frames": 125,
+  "fps": 24,
+  "stage": [
+    640,
+    576
+  ],
+  "delayFrames": 1,
+  "pieces": {
+    "ring": {
+      "label": "Ring",
+      "scored": 122,
+      "before": {
+        "median": 8.64,
+        "p95": 31.72
+      },
+      "after": {
+        "median": 1.23,
+        "p95": 21.11
+      },
+      "medianMotionMs": 1.3,
+      "p95MotionMs": 2.8
+    },
+    "bracelet": {
+      "label": "Bracelet",
+      "scored": 122,
+      "before": {
+        "median": 7.73,
+        "p95": 21.97
+      },
+      "after": {
+        "median": 2.45,
+        "p95": 17.47
+      },
+      "medianMotionMs": 1.6,
+      "p95MotionMs": 2.3
+    },
+    "earrings": {
+      "label": "Earrings",
+      "scored": 125,
+      "before": {
+        "median": 3.25,
+        "p95": 9.31
+      },
+      "after": {
+        "median": 0.95,
+        "p95": 2.19
+      },
+      "medianMotionMs": 1.4,
+      "p95MotionMs": 1.8
+    },
+    "necklace": {
+      "label": "Necklace",
+      "scored": 125,
+      "before": {
+        "median": 3.47,
+        "p95": 7.88
+      },
+      "after": {
+        "median": 1.93,
+        "p95": 4.77
+      },
+      "medianMotionMs": 1.6,
+      "p95MotionMs": 2.3
+    }
+  },
+  "physicalRing": {
+    "calibrationFrame": 4,
+    "seat": 0.94,
+    "framesScored": [
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "source": "/assets/videos/client-cushion-diamond-ring-worn-2026-10.mp4",
+    "centresPx": [
+      [
+        398,
+        298
+      ],
+      [
+        404,
+        288
+      ],
+      [
+        384,
+        289
+      ],
+      [
+        349,
+        308
+      ],
+      [
+        321,
+        316
+      ],
+      [
+        300,
+        319
+      ],
+      [
+        294,
+        329
+      ]
+    ],
+    "scores": {
+      "before": {
+        "median": 129.3,
+        "max": 153.03
+      },
+      "after": {
+        "median": 130.6,
+        "max": 143.51
+      },
+      "placed": {
+        "median": 8.6,
+        "max": 11.7
+      }
+    }
+  },
+  "hair": {
+    "source": "/assets/videos/diamond-hoop-earrings.mp4",
+    "frames": 11,
+    "before": 71.2,
+    "after": 79.0
+  }
+}

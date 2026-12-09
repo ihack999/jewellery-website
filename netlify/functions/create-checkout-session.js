@@ -11,33 +11,7 @@ function json(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(body) };
 }
 
-function priceLine(item) {
-  const product = catalog.products[item?.slug];
-  if (!product) return { error: `Unknown product: ${item?.slug}` };
-  if (!product.purchasable || product.price === null) return { error: `${product.name} is available by enquiry only.` };
-  const quantity = Math.max(1, Math.min(product.maxQuantity || 1, Number.parseInt(item.quantity, 10) || 1));
-  const chosen = item.options && typeof item.options === "object" ? item.options : {};
-  let unit = product.price;
-  const described = [];
-  for (const option of product.options) {
-    const value = typeof chosen[option.name] === "string" ? chosen[option.name].trim() : "";
-    if (!value) {
-      if (option.required) return { error: `Please choose ${option.name} for ${product.name}.` };
-      continue;
-    }
-    if (option.type === "text") {
-      if (option.maxLength && value.length > option.maxLength) return { error: `${option.name} is too long.` };
-      described.push(`${option.name}: ${value}`);
-      continue;
-    }
-    const match = option.values.find((v) => v.value === value);
-    if (!match) return { error: `${value} is not a valid ${option.name} for ${product.name}.` };
-    if (match.inquire) return { error: `${product.name} (${value}) is quoted personally — please send an enquiry.` };
-    unit += match.add || 0;
-    described.push(`${option.name}: ${value}`);
-  }
-  return { product, quantity, unit, described };
-}
+const rules = import("../../src/static/selection.mjs");
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { message: "Method not allowed." });
@@ -53,14 +27,26 @@ exports.handler = async (event) => {
 
   let body;
   try { body = JSON.parse(event.body || "{}"); } catch { return json(400, { message: "Invalid request." }); }
-  const items = Array.isArray(body.items) ? body.items.slice(0, 25) : [];
+  const items = Array.isArray(body?.items) ? body.items : [];
+  if (items.length > 25) return json(400, { message: "Card checkout supports up to 25 lines. Send your complete bag as an order request." });
   if (!items.length) return json(400, { message: "Your bag is empty." });
 
   const lines = [];
+  const { resolveSelection, quantityGroup } = await rules;
+  const quantities = new Map();
   for (const item of items) {
-    const line = priceLine(item);
-    if (line.error) return json(400, { message: line.error });
-    lines.push(line);
+    const product = item && Object.hasOwn(catalog.products, item.slug) && catalog.products[item.slug];
+    if (!product) return json(400, { message: "Unknown product." });
+    const quantity = typeof item.quantity === "string" ? Number(item.quantity) : item.quantity ?? 1;
+    const chosen = item.options ?? {};
+    if (!chosen || typeof chosen !== "object" || Array.isArray(chosen)) return json(400, { message: "Invalid options." });
+    const selection = resolveSelection(product, chosen, quantity);
+    if (selection.enquiry || selection.errors.length) return json(400, { message: selection.errors[0] || `${product.name} is available by enquiry.` });
+    const group = quantityGroup(product, selection.entries);
+    const combined = (quantities.get(group) || 0) + quantity;
+    if (combined > product.maxQuantity) return json(400, { message: `Please check the combined quantity for ${product.name}.` });
+    quantities.set(group, combined);
+    lines.push({ product, quantity, unit: selection.unit, described: selection.entries.map((e) => `${e.name}: ${e.label}`) });
   }
   const currencies = new Set(lines.map((l) => l.product.currency));
   if (currencies.size > 1) return json(400, { message: "Your bag mixes currencies — please send an order request so we can confirm it with you." });

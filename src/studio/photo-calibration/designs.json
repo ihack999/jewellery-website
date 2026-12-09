@@ -1,0 +1,276 @@
+[
+  {
+    "id": "ring",
+    "label": "Ring",
+    "title": "The Rise Ring",
+    "url": "/products/the-rise-ring/",
+    "description": "14K yellow gold and an oval diamond. The photograph shows a wide sculpted bezel. The studio design uses a slimmer solitaire band.",
+    "credit": "Original catalogue photograph",
+    "original": "/assets/images/products/rise-ring/rise-ring-polished.jpeg",
+    "design": {
+      "seed": "atelier-photographic-calibration",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "opticsMode": "Ray Traced",
+      "gemBounces": "8",
+      "stone": "Clear Diamond",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "finish": "High Polish",
+      "piece": "Ring",
+      "metal": "Yellow Gold",
+      "karat": "14K",
+      "shape": "Oval",
+      "size": "1",
+      "band": "Solitaire",
+      "setting": "Bezel",
+      "view": "Top-Down"
+    },
+    "samples": {
+      "reference": {
+        "metal": [
+          [68, 122, 15, 17],
+          [244, 123, 16, 18],
+          [158, 154, 40, 5],
+          [167, 48, 20, 3]
+        ],
+        "diamond": [
+          [159, 101, 59, 40]
+        ]
+      },
+      "render": {
+        "metal": [
+          [67, 135, 30, 13],
+          [253, 134, 30, 13],
+          [159, 194, 10, 2]
+        ],
+        "diamond": [
+          [160, 120, 45, 62]
+        ]
+      }
+    },
+    "crops": {
+      "reference": {
+        "left": 37,
+        "top": 68,
+        "width": 326,
+        "coordinateWidth": 400
+      },
+      "render": {
+        "left": 48,
+        "top": 62,
+        "width": 304,
+        "coordinateWidth": 400
+      }
+    }
+  },
+  {
+    "id": "necklace",
+    "label": "Necklace",
+    "title": "Her Y Necklace",
+    "url": "/products/her-y-necklace/",
+    "description": "18K yellow gold and an oval diamond. The crops isolate the terminal drop and its prongs.",
+    "credit": "Original catalogue photograph",
+    "original": "/store/products/her-y-necklace/her-y-yellow-gold-front.jpeg",
+    "design": {
+      "seed": "atelier-photographic-calibration",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "opticsMode": "Ray Traced",
+      "gemBounces": "8",
+      "stone": "Clear Diamond",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "finish": "High Polish",
+      "piece": "Necklace",
+      "silhouette": "Y-Drop",
+      "shape": "Oval",
+      "size": "1",
+      "metal": "Yellow Gold",
+      "karat": "18K",
+      "setting": "Prong",
+      "view": "Macro"
+    },
+    "samples": {
+      "reference": {
+        "metal": [
+          [116, 56, 6.5, 6.5],
+          [208, 57, 6.5, 6.5],
+          [115, 182, 6.5, 6.5],
+          [208, 182, 6.5, 6.5]
+        ],
+        "diamond": [
+          [162, 121, 48, 76]
+        ]
+      },
+      "render": {
+        "metal": [
+          [100, 101, 4, 4],
+          [207, 108, 4, 4],
+          [103, 192, 3.5, 3.5],
+          [203, 198, 3.5, 3.5],
+          [144, 26, 2, 13],
+          [171, 28, 2, 13]
+        ],
+        "diamond": [
+          [158, 143, 51, 72]
+        ]
+      }
+    },
+    "crops": {
+      "reference": {
+        "left": 159,
+        "top": 368,
+        "width": 80,
+        "coordinateWidth": 400
+      },
+      "render": {
+        "left": 37,
+        "top": 0,
+        "width": 326,
+        "coordinateWidth": 400
+      }
+    }
+  },
+  {
+    "id": "bracelet",
+    "label": "Bracelet",
+    "title": "Oval Bezel Diamond Bracelet",
+    "url": "/products/oval-bezel-diamond-bracelet/",
+    "description": "14K white gold with repeating diamonds. The reference uses oval bezels. The studio tennis bracelet uses round stones and a box clasp.",
+    "credit": "Original catalogue photograph",
+    "original": "/assets/images/products/oval-bezel-diamond-bracelet/white-gold-angled.jpeg",
+    "design": {
+      "seed": "atelier-photographic-calibration",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "opticsMode": "Ray Traced",
+      "gemBounces": "8",
+      "stone": "Clear Diamond",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "finish": "High Polish",
+      "piece": "Bracelet",
+      "silhouette": "Tennis",
+      "metal": "White Gold",
+      "karat": "14K",
+      "view": "Macro"
+    },
+    "samples": {
+      "reference": {
+        "metal": [
+          [161, 84, 7, 1.6],
+          [234, 84, 7, 1.5],
+          [97, 74, 6, 1.6],
+          [132, 115, 2.2, 6],
+          [198, 120, 2.5, 6],
+          [267, 110, 2, 5]
+        ],
+        "diamond": [
+          [163, 122, 20, 26],
+          [233, 123, 20, 26],
+          [98, 112, 17, 23]
+        ]
+      },
+      "render": {
+        "metal": [
+          [220, 120, 19, 8],
+          [235, 113, 7, 3],
+          [213, 139, 6, 1.6]
+        ],
+        "diamond": [
+          [83, 139, 13, 12],
+          [125, 127, 13, 12],
+          [164, 116, 13, 12],
+          [286, 97, 14, 11]
+        ]
+      }
+    },
+    "crops": {
+      "reference": {
+        "left": 78,
+        "top": 219,
+        "width": 196,
+        "coordinateWidth": 400
+      },
+      "render": {
+        "left": 91,
+        "top": 10,
+        "width": 155,
+        "coordinateWidth": 400
+      }
+    }
+  },
+  {
+    "id": "earrings",
+    "label": "Earrings",
+    "title": "Pair of Earrings with Snap-on Covers",
+    "url": "https://www.metmuseum.org/art/collection/search/16828",
+    "description": "The Met’s gold drops hold old mine cut diamonds. The studio uses a modern round cut and an 18K yellow-gold proxy. The museum record leaves the karat unspecified.",
+    "credit": "The Metropolitan Museum of Art, Open Access. Purchase, Susan and Jon Rotenstreich Gift, 2001.",
+    "original": "https://images.metmuseum.org/CRDImages/ad/original/DT4969.jpg",
+    "design": {
+      "seed": "atelier-photographic-calibration",
+      "lighting": "Softbox",
+      "appearance": "Photographic",
+      "opticsMode": "Ray Traced",
+      "gemBounces": "8",
+      "stone": "Clear Diamond",
+      "halo": "0",
+      "accent": "0",
+      "hiddenHalo": "0",
+      "finish": "High Polish",
+      "piece": "Earrings",
+      "silhouette": "Drop",
+      "metal": "Yellow Gold",
+      "karat": "18K",
+      "size": "1.5",
+      "shape": "Round",
+      "setting": "Bezel",
+      "view": "Three-Quarter"
+    },
+    "samples": {
+      "reference": {
+        "metal": [
+          [156, 46, 6, 17],
+          [90, 150, 8, 15],
+          [243, 150, 6, 14],
+          [138, 230, 7, 4],
+          [106, 96, 7, 7]
+        ],
+        "diamond": [
+          [161, 151, 48, 50]
+        ]
+      },
+      "render": {
+        "metal": [
+          [155, 30, 2.1, 28],
+          [153, 71, 16, 1.8],
+          [103, 100, 4, 2.2],
+          [145, 89, 12, 2.6],
+          [166, 225, 9, 2.3]
+        ],
+        "diamond": [
+          [152, 159, 54, 56]
+        ]
+      }
+    },
+    "crops": {
+      "reference": {
+        "left": 281,
+        "top": 207,
+        "width": 107,
+        "coordinateWidth": 540
+      },
+      "render": {
+        "left": 211,
+        "top": 213,
+        "width": 173,
+        "coordinateWidth": 400
+      }
+    }
+  }
+]

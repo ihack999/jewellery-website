@@ -1,3 +1,5 @@
+import { validate, submitForm } from "./forms.mjs";
+
 // Custom request form: Netlify multipart submission (keeps the attached design image).
 const form = document.querySelector("[data-custom-request]");
 if (form) {
@@ -5,18 +7,22 @@ if (form) {
   const input = picker?.querySelector("input[type=file]");
   const fileLabel = picker?.querySelector("[data-file-name]");
   const defaultFileLabel = fileLabel?.textContent;
+  let studioFile;
   input?.addEventListener("change", () => {
-    if (fileLabel && !input.dataset.generatedDesignFile) fileLabel.textContent = input.files?.[0]?.name || defaultFileLabel;
+    studioFile = undefined;
+    if (fileLabel) fileLabel.textContent = input.files?.[0]?.name || defaultFileLabel;
+  });
+  form.addEventListener("studio:design-attached", ({ detail }) => {
+    studioFile = detail.file;
+    if (fileLabel) fileLabel.textContent = studioFile.name;
   });
   ["dragenter", "dragover"].forEach((t) => picker?.addEventListener(t, () => picker.classList.add("is-drag")));
   ["dragleave", "drop"].forEach((t) => picker?.addEventListener(t, () => picker.classList.remove("is-drag")));
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!window.storeValidate?.(form)) return;
-    // The editor keeps the PNG on the form when the browser won't let it set input.files.
-    const generatedDesign = input?.files?.length ? null : form.__tjGeneratedDesignFile;
-    if (await window.storeSubmitForm?.(form, generatedDesign)) done();
+    if (!validate(form)) return;
+    if (await submitForm(form, studioFile)) done();
   });
 
   function done() {
@@ -28,6 +34,9 @@ if (form) {
       <h3 class="section-title" style="font-size:32px">Request received.</h3>
       <p class="muted">Thank you — we review every design personally and will reply with next steps, usually within one business day.</p>
       <a class="btn btn--ghost" href="/shop/">Browse the collection</a>`;
+    const reference = document.createElement("p");
+    reference.textContent = "Request reference " + form.elements["request-reference"].value;
+    box.append(reference);
     form.after(box);
     box.focus();
   }

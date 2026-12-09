@@ -8,9 +8,10 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { ROOT } from "./lib/util.mjs";
+import { ROOT, buildDirectory } from "./lib/util.mjs";
 
-const DIST = path.join(ROOT, "dist");
+const studioPreview = process.argv.includes("--studio-preview");
+const DIST = buildDirectory(studioPreview);
 const PORT = Number(process.env.PORT) || 8000;
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
@@ -35,7 +36,9 @@ let queued = false;
 function rebuild() {
   if (running) { queued = true; return running; }
   running = new Promise((resolve) => {
-    const child = spawn(process.execPath, [path.join(ROOT, "src", "build.mjs")], { stdio: "inherit", env: process.env });
+    const args = [path.join(ROOT, "src", "build.mjs")];
+    if (studioPreview) args.push("--studio-preview");
+    const child = spawn(process.execPath, args, { stdio: "inherit", env: process.env });
     child.on("exit", () => {
       loadRedirects();
       running = null;
@@ -46,25 +49,48 @@ function rebuild() {
   return running;
 }
 
-function serveFile(res, file, status = 200) {
+function serveFile(req, res, file, status = 200) {
   const ext = path.extname(file).toLowerCase();
-  const stat = fs.statSync(file);
-  res.writeHead(status, { "Content-Type": TYPES[ext] || "application/octet-stream", "Content-Length": stat.size, "Cache-Control": "no-cache" });
-  fs.createReadStream(file).pipe(res);
+  const { size } = fs.statSync(file);
+  const headers = { "Content-Type": TYPES[ext] || "application/octet-stream", "Content-Length": size, "Cache-Control": "no-cache" };
+  let range;
+  if (status === 200 && [".mp4", ".webm"].includes(ext)) {
+    headers["Accept-Ranges"] = "bytes";
+    const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (match && (match[1] || match[2])) {
+      const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+      if (start > end || start >= size) {
+        res.writeHead(416, { "Content-Range": `bytes */${size}` });
+        return res.end();
+      }
+      range = { start, end };
+      headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+      headers["Content-Length"] = end - start + 1;
+      status = 206;
+    }
+  }
+  res.writeHead(status, headers);
+  if (req.method === "HEAD") return res.end();
+  const stream = fs.createReadStream(file, range);
+  res.on("close", () => stream.destroy());
+  stream.pipe(res);
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   if (req.method === "POST") {
     // Netlify Forms / functions are only available when deployed. Pretend success locally.
     req.resume();
     req.on("end", () => {
       console.log(`  (dev) form/function POST ${url.pathname} — accepted locally, not sent.`);
-      res.writeHead(url.pathname.includes("/.netlify/functions/") ? 409 : 200, { "Content-Type": "application/json" });
+      res.writeHead(url.pathname.includes("/.netlify/functions/") ? 409 : 200, { "Content-Type": "application/json", "X-Store-Preview": "1" });
       res.end(JSON.stringify({ ok: true, message: "Local preview — functions run on Netlify only." }));
     });
     return;
   }
+  // The builder replaces the output directory. Serve assets once any queued build finishes.
+  while (running) await running;
   const hit = redirects.find((r) => r.from === url.pathname || (r.from.endsWith("*") && url.pathname.startsWith(r.from.slice(0, -1))));
   if (hit) { res.writeHead(hit.status, { Location: hit.to }); res.end(); return; }
   let pathname = decodeURIComponent(url.pathname);
@@ -72,15 +98,16 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(DIST)) { res.writeHead(403); res.end(); return; }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
   if (!fs.existsSync(file) && !path.extname(file)) file = path.join(DIST, pathname, "index.html");
-  if (fs.existsSync(file)) return serveFile(res, file);
+  if (fs.existsSync(file)) return serveFile(req, res, file);
   const notFound = path.join(DIST, "404.html");
-  if (fs.existsSync(notFound)) return serveFile(res, notFound, 404);
+  if (fs.existsSync(notFound)) return serveFile(req, res, notFound, 404);
   res.writeHead(404); res.end("Not found");
 });
 
 const serveOnly = process.argv.includes("--serve-only") && fs.existsSync(path.join(DIST, "index.html"));
 if (serveOnly) loadRedirects(); else await rebuild();
-server.listen(PORT, () => console.log(`  → Preview: http://localhost:${PORT}\n  Watching /store, /src and /assets for changes…\n`));
+const host = studioPreview ? "127.0.0.1" : undefined;
+server.listen(PORT, host, () => console.log(`  → Preview: http://${host || "localhost"}:${PORT}${studioPreview ? "/design-studio/" : "/"}\n  Watching /store, /src and /assets for changes…\n`));
 
 let timer;
 const seen = new Map();

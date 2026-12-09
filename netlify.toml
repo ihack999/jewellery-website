@@ -1,14 +1,15 @@
 # Netlify builds the storefront from /store on every deploy.
 # Simple redirects live in store/site.json → "redirects" (written to dist/_redirects).
 [build]
-  command = "npm run build"
+  command = "npm run verify:build"
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
 
 [functions]
   directory = "netlify/functions"
+  node_bundler = "esbuild"
   included_files = ["netlify/functions/lib/catalog.json"]
 
 # Old product.html?slug=… links from the first version of the site.
@@ -77,7 +78,7 @@
 [[headers]]
   for = "/static/*"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/assets/*"

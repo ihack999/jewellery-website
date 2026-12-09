@@ -20,17 +20,6 @@ export function cx(...names) {
   return names.flat().filter(Boolean).join(" ");
 }
 
-/** Turn "Emerald Drop Earrings!" into "emerald-drop-earrings". */
-export function slugify(value) {
-  return String(value || "")
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export function hash(value, length = 8) {
   return crypto.createHash("sha1").update(String(value)).digest("hex").slice(0, length);
 }
@@ -74,6 +63,10 @@ function stripMeta(value) {
 export class BuildError extends Error {}
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+export function buildDirectory(studioPreview) {
+  return path.join(ROOT, studioPreview ? ".cache/studio-preview" : "dist");
+}
+
 export function rel(file) {
   return path.relative(ROOT, file) || ".";
 }
@@ -115,18 +108,7 @@ export function listDirs(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 }
 
-/** Format a price in the store currency, e.g. 2200 -> "$2,200". */
-export function createMoney(locale, defaultCurrency) {
-  const cache = new Map();
-  return function money(amount, currency = defaultCurrency) {
-    const key = currency;
-    if (!cache.has(key)) {
-      cache.set(key, new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0, currencyDisplay: "narrowSymbol" }));
-    }
-    const text = cache.get(key).format(amount);
-    return currency !== defaultCurrency ? `${text} ${currency}` : text;
-  };
-}
+export { createMoney, slugify } from "../static/selection.mjs";
 
 /** Plain text paragraphs ("\n\n" separated) -> <p> tags. Allows **bold** and [links](/url). */
 export function paragraphs(text) {

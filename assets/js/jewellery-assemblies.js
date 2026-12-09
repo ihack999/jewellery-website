@@ -1,3 +1,5 @@
+import { createProfileSweep } from "./metal-geometry.js?v=20261209-sweep";
+import { createBezelWallGeometry, offsetOutline } from "./bezel-geometry.js";
 import { createGemstoneGeometry, gemstoneOutline } from "./gemstone-geometry.js?v=20260911-construction-v32";
 import { solveGemstoneCut } from "./gemstone-cut.js?v=20260911-construction-v32";
 import { CUT_DEFAULTS, WORLD_UNITS_PER_MM } from "./jewellery-spec.js?v=20260911-construction-v32";
@@ -10,24 +12,6 @@ const TAU = Math.PI * 2;
 export function resolveAccentSetting(state) {
   return ["Prong", "Bezel", "Channel"].includes(state.accentSetting)
     ? state.accentSetting : state.band === "Channel" ? "Channel" : "Prong";
-}
-
-function offsetAccentOutline(outline, distance) {
-  const area = outline.reduce((sum, point, index) => {
-    const next = outline[(index + 1) % outline.length];
-    return sum + point[0] * next[1] - next[0] * point[1];
-  }, 0);
-  const direction = Math.sign(area);
-  const normal = (start, end) => {
-    const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
-    return [direction * (end[1] - start[1]) / length, direction * (start[0] - end[0]) / length];
-  };
-  return outline.map((point, index) => {
-    const before = normal(outline[(index + outline.length - 1) % outline.length], point);
-    const after = normal(point, outline[(index + 1) % outline.length]);
-    const divisor = 1 + before[0] * after[0] + before[1] * after[1];
-    return point.map((value, axis) => value + distance * (before[axis] + after[axis]) / divisor);
-  });
 }
 
 export function calibratedAccentStone(reference, diameter, shape = "Round", material = "Clear Diamond") {
@@ -152,8 +136,15 @@ export function createJewelleryAssemblies(THREE, { spec, state, metal, stoneMate
     }
     const ring = (factor, height, wireRadius, name) => wire(outline.map(([horizontal, vertical]) => vector(horizontal * factor, vertical * factor, height)), wireRadius, true, name, false, outline.length <= 8);
     group.add(ring(0.50, -solution.pavilionHeightMm * 0.72, radius, "lower-gallery"));
-    group.add(ring(1 + (radius * 2.2 + 0.035) / stone.widthMm, -solution.girdleThicknessMm / 2 - radius, radius, "girdle-gallery"));
-    if (bezel) group.add(ring(1 + (radius * 2.2 + 0.035) / stone.widthMm, solution.girdleThicknessMm / 2, radius, "bezel-lip"));
+    if (bezel) {
+      const wall = createBezelWallGeometry(THREE, outline, {
+        thickness: radius * 1.8, bottom: -solution.girdleThicknessMm / 2 - radius * 1.3,
+        top: solution.girdleThicknessMm / 2 + radius * 0.55
+      });
+      group.add(mesh(wall, metal, "bezel-wall"));
+    } else {
+      group.add(ring(1 + (radius * 2.2 + 0.035) / stone.widthMm, -solution.girdleThicknessMm / 2 - radius, radius, "girdle-gallery"));
+    }
     const cornerCount = stone.shape === "Trillion" ? 3 : 4;
     for (let index = 0; index < cornerCount; index += 1) {
       const angle = TAU * (index + 0.5) / cornerCount;
@@ -483,27 +474,21 @@ export function createJewelleryAssemblies(THREE, { spec, state, metal, stoneMate
         const signedPower = (value) => Math.sign(value) * Math.pow(Math.abs(value), 0.38);
         profile.push([signedPower(Math.cos(angle)) * thickness / 2, signedPower(Math.sin(angle)) * width / 2]);
       }
-      const positions = [], indices = [], uvs = [];
-      const segments = 220;
-      for (let row = 0; row <= segments; row += 1) {
-        const distance = start + (end - start) * row / segments;
-        const point = path.point(distance), normal = outward(distance);
-        const taper = style === "Cuff" ? 0.70 + Math.sin(row / segments * Math.PI) * 0.30 : 1;
-        for (const [radial, axial] of profile) {
-          const vertex = point.clone().addScaledVector(normal, radial);
-          vertex.z = axial * taper;
-          positions.push(...vertex.toArray()); uvs.push(distance, axial);
+      const finishScale = Number(state.finishScaleMm) || 1;
+      const perimeter = profile.reduce((sum, point, i) => {
+        const next = profile[(i + 1) % profile.length];
+        return sum + Math.hypot(next[0] - point[0], next[1] - point[1]);
+      }, 0);
+      const geometry = createProfileSweep(THREE, {
+        columns: 220, profile, closed: false, uRepeats: (end - start) / finishScale, vRepeats: perimeter / finishScale,
+        section(fraction) {
+          const distance = start + (end - start) * fraction;
+          const center = path.point(distance), radial = outward(distance);
+          const taper = style === "Cuff" ? 0.70 + Math.sin(fraction * Math.PI) * 0.30 : 1;
+          const axial = radial.clone().cross(path.tangent(distance)).normalize().multiplyScalar(taper);
+          return { center, radial, axial };
         }
-        if (row < segments) for (let corner = 0; corner < profile.length; corner += 1) {
-          const first = row * profile.length + corner, second = row * profile.length + (corner + 1) % profile.length;
-          indices.push(first, first + profile.length, second, second, first + profile.length, second + profile.length);
-        }
-      }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-      geometry.setIndex(indices); geometry.computeVertexNormals();
-      capSweepEnds(THREE, geometry, segments, profile.length);
+      });
       group.add(mesh(geometry, metal, style === "Cuff" ? "tapered-oval-cuff" : "oval-comfort-bangle"));
       if (style !== "Cuff") {
         const closure = clasp(group, path.point(end - 2), path.point(start + 2), "Hidden", width * 0.55);
@@ -580,16 +565,12 @@ export function createJewelleryAssemblies(THREE, { spec, state, metal, stoneMate
       }
       if (accentSetting === "Bezel") {
         const outline = stone.outlinePointsMm || gemstoneOutline(stone.shape, stone.widthMm, stone.lengthMm);
-        const inner = offsetAccentOutline(outline, 0.025);
-        const outer = offsetAccentOutline(outline, 0.025 + wallThickness);
-        const sleeve = new THREE.Shape(outer.map((point) => new THREE.Vector2(...point)));
-        sleeve.holes.push(new THREE.Path([...inner].reverse().map((point) => new THREE.Vector2(...point))));
-        const bottom = setting.userData.baseZ - 0.12;
         const top = stone.cutSolution.girdleThicknessMm / 2;
-        const sleeveGeometry = new THREE.ExtrudeGeometry(sleeve, { depth: top - bottom, bevelEnabled: false, steps: 1 });
-        sleeveGeometry.translate(0, 0, bottom);
+        const sleeveGeometry = createBezelWallGeometry(THREE, outline, {
+          bottom: setting.userData.baseZ - 0.12, top, thickness: wallThickness
+        });
         setting.add(mesh(sleeveGeometry, metal, "enclosing-bezel-wall"));
-        const lip = offsetAccentOutline(outline, 0.025 + wallThickness / 2);
+        const lip = offsetOutline(outline, 0.025 + wallThickness / 2);
         setting.add(wire(lip.map((point) => vector(...point, top)), wallThickness / 2, true, "bezel-lip", false, outline.length <= 8));
       } else seatFeet(setting, stone);
       setting.userData.accentSetting = accentSetting;

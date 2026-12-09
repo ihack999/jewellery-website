@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as THREE from '../assets/js/three.module.js';
-import { unwrapMetalBand } from '../assets/js/metal-geometry.js';
+import { createProfileSweep } from '../assets/js/metal-geometry.js';
 import { FINISH_PROFILES, METAL_REFLECTANCE, metalReflectanceColor, metalFinishParameters } from '../assets/js/jewellery-materials.js';
 import { mmToWorld } from '../assets/js/jewellery-spec.js';
 const source = await readFile(new URL('../assets/js/designer.js', import.meta.url), 'utf8');
 const bandSource = source.slice(source.indexOf('  function makeBandGeometry('), source.indexOf('  function makeEllipticalTubeAlongCurve('));
 let bands = 0;
 for (const finish of Object.keys(FINISH_PROFILES)) for (const style of ['Solitaire','Knife-Edge','Twist']) for (const scale of [.25,1.5,6]) {
-  const build = vm.runInNewContext(bandSource + '\nmakeBandGeometry;', {THREE, mmToWorld, unwrapMetalBand, currentState:{finish,finishStrength:1,finishScaleMm:scale}});
+  const build = vm.runInNewContext(bandSource + '\nmakeBandGeometry;', {THREE, mmToWorld, createProfileSweep, currentState:{finish,finishStrength:1,finishScaleMm:scale}});
   const geometry = build(.8,.15,.24,style);
   const {position,normal,uv}=geometry.attributes, {columns,rows}=geometry.userData.metalSweep;
   const stride=rows+1;

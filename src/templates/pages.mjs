@@ -5,6 +5,7 @@ import { icon, breadcrumbs, productCard } from "./components.mjs";
 /** Expand simple shortcodes inside page bodies. */
 function shortcodes(body, ctx) {
   return body
+    .replace(/\{\{returns-policy\}\}/g, () => h(ctx.site.returnsPolicy?.text || ""))
     // {{products collection="tennis" limit="4"}}
     .replace(/\{\{\s*products\s+([^}]*)\}\}/g, (_, args) => {
       const a = Object.fromEntries([...args.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
@@ -42,8 +43,9 @@ function contactBlock(ctx) {
 }
 
 function contactForm() {
-  const topics = [["general", "General question"], ["appointment", "Book an appointment"], ["custom", "Custom design"], ["sourcing", "Estate & private sourcing"], ["engagement", "Engagement ring"], ["wedding-band", "Wedding band"], ["sizing", "Sizing help"], ["order", "An existing order"]];
+  const topics = [["general", "General question"], ["first-piece", "Claim my first-piece 5% offer"], ["appointment", "Book an appointment"], ["custom", "Custom design"], ["sourcing", "Estate & private sourcing"], ["engagement", "Engagement ring"], ["wedding-band", "Wedding band"], ["sizing", "Sizing help"], ["order", "An existing order"]];
   return `<form class="contact-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-contact-form data-success="Thank you — we'll reply personally, usually within one business day.">
+  <input type="hidden" name="request-reference">
   <input type="hidden" name="form-name" value="contact">
   <input type="hidden" name="product" data-prefill="product">
   <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
@@ -173,7 +175,6 @@ ${shortcodes(page.body, ctx)}
     path: page.path,
     title: page.seoTitle || page.title,
     description: page.description || page.intro,
-    preloadImage: page.image,
     ogImage: page.image,
     bodyClass: `page--content page--${page.slug}`,
     body,
@@ -223,13 +224,14 @@ export function renderNotFound(ctx) {
 export function renderOrderSuccess(ctx) {
   return {
     path: "/order/success/",
-    title: "Thank you",
+    title: "Order status",
     noindex: true,
     bodyClass: "page--success",
     body: `<section class="section wrap wrap--narrow notfound" data-checkout-result>
-  <p class="eyebrow">${icon("check", { size: 18 })} Received</p>
-  <h1 class="collection-title" data-checkout-title>Thank you.</h1>
-  <p class="collection-desc" data-checkout-message>We've received your request and will reply personally — usually within one business day — to confirm every detail in writing.</p>
+  <p class="eyebrow">Order status</p>
+  <h1 class="collection-title" data-checkout-title>Checkout status</h1>
+  <p class="collection-desc" data-checkout-message aria-live="polite">Use the confirmation link from your checkout to check your payment, or contact the atelier for help.</p>
+  <button type="button" class="btn btn--ghost" data-checkout-retry hidden>Check payment again</button>
   <div class="grid-empty__actions"><a class="btn btn--solid" href="/shop/">Continue shopping</a><a class="btn btn--ghost" href="/pages/contact/">Contact us</a></div>
 </section>`
   };

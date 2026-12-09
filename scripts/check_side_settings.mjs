@@ -5,6 +5,20 @@ import { createJewelleryAssemblies, resolveAccentSetting } from "../assets/js/je
 import { auditMesh } from "../assets/js/mesh-audit.js";
 import { createDesignDocument, readDesignDocument, createDesignVariation } from "../assets/js/design-session.js";
 
+import { gemstoneOutline } from "../assets/js/gemstone-geometry.js";
+import { createBezelWallGeometry } from "../assets/js/bezel-geometry.js";
+
+// In particular, offsetting the heart's cleft used to leave open edges.
+for (const shape of ["Heart", "Pear", "Princess", "Trillion", "Emerald", "Round"]) {
+  for (const width of [1.2, 5.9, 12]) {
+    const outline = gemstoneOutline(shape, width, width * 1.4);
+    const wall = createBezelWallGeometry(THREE, outline, { bottom: -0.4, top: 0.15, thickness: 0.32 });
+    const report = auditMesh({ positions: wall.attributes.position.array, indices: wall.index?.array, name: shape });
+    assert.ok(report.closed && report.signedVolumeMm3 > 0 && !report.degenerateTriangles && !report.inconsistentEdges, shape);
+    wall.dispose();
+  }
+}
+
 const metal = new THREE.MeshStandardMaterial();
 const crystal = new THREE.MeshPhysicalMaterial({ transmission: 1 });
 const base = { piece: "Ring", band: "Solitaire", shape: "Round", stone: "Blue Sapphire", size: "1.2", accent: true, halo: false, accentDensity: "Auto", accentStone: "Clear Diamond", setting: "Prong" };

@@ -1,0 +1,182 @@
+{
+  "ring": {
+    "reference": {
+      "metalA": 1.93,
+      "metalB": 37.09,
+      "stoneL25": 80.19,
+      "stoneL50": 89.51,
+      "stoneL90": 97.83,
+      "metalPixels": 7559,
+      "stonePixels": 29664
+    },
+    "before": {
+      "metalA": 2.7,
+      "metalB": 27.91,
+      "stoneL25": 47.99,
+      "stoneL50": 71.24,
+      "stoneL90": 95.07,
+      "metalPixels": 8932,
+      "stonePixels": 35080
+    },
+    "after": {
+      "metalA": 2.7,
+      "metalB": 27.9,
+      "stoneL25": 75.57,
+      "stoneL50": 87.46,
+      "stoneL90": 95.82,
+      "metalPixels": 8932,
+      "stonePixels": 35080
+    },
+    "catalogue": {
+      "metalA": 2.7,
+      "metalB": 27.95,
+      "stoneL25": 75.6,
+      "stoneL50": 87.51,
+      "stoneL90": 95.84,
+      "metalPixels": 8906,
+      "stonePixels": 35080
+    },
+    "tiles": {
+      "tileSize": 8,
+      "columns": 80,
+      "rows": 60,
+      "count": 729,
+      "path": "M38 12h5v1h-5zM35 13h11v1h-11zM34 14h13v1h-13zM32 15h16v1h-16zM31 16h18v1h-18zM30 17h20v1h-20zM30 18h20v1h-20zM29 19h22v1h-22zM29 20h22v1h-22zM28 21h24v1h-24zM28 22h24v1h-24zM27 23h26v1h-26zM27 24h26v1h-26zM27 25h27v1h-27zM27 26h26v1h-26zM27 27h26v1h-26zM27 28h26v1h-26zM27 29h7v1h-7zM36 29h1v1h-1zM38 29h3v1h-3zM43 29h1v1h-1zM46 29h7v1h-7zM27 30h6v1h-6zM38 30h3v1h-3zM47 30h6v1h-6zM27 31h6v1h-6zM37 31h4v1h-4zM42 31h1v1h-1zM47 31h6v1h-6zM27 32h7v1h-7zM35 32h9v1h-9zM46 32h7v1h-7zM27 33h26v1h-26zM28 34h25v1h-25zM28 35h24v1h-24zM28 36h24v1h-24zM27 37h12v1h-12zM40 37h12v1h-12zM28 38h11v1h-11zM41 38h11v1h-11zM28 39h24v1h-24zM29 40h22v1h-22zM30 41h20v1h-20zM30 42h21v1h-21zM30 43h19v1h-19zM32 44h16v1h-16zM33 45h14v1h-14zM49 45h1v1h-1zM34 46h12v1h-12zM33 47h1v1h-1zM37 47h6v1h-6zM33 48h1v1h-1zM41 48h1v1h-1z"
+    }
+  },
+  "necklace": {
+    "reference": {
+      "metalA": 6.69,
+      "metalB": 42.51,
+      "stoneL25": 72,
+      "stoneL50": 84.99,
+      "stoneL90": 98.27,
+      "metalPixels": 1473,
+      "stonePixels": 45848
+    },
+    "before": {
+      "metalA": 5.67,
+      "metalB": 31.2,
+      "stoneL25": 61.63,
+      "stoneL50": 76.18,
+      "stoneL90": 96.02,
+      "metalPixels": 1290,
+      "stonePixels": 46160
+    },
+    "after": {
+      "metalA": 5.66,
+      "metalB": 31.19,
+      "stoneL25": 79.65,
+      "stoneL50": 87.2,
+      "stoneL90": 96.49,
+      "metalPixels": 1290,
+      "stonePixels": 46160
+    },
+    "catalogue": {
+      "metalA": 5.7,
+      "metalB": 31.32,
+      "stoneL25": 79.89,
+      "stoneL50": 87.51,
+      "stoneL90": 96.54,
+      "metalPixels": 1294,
+      "stonePixels": 46160
+    },
+    "tiles": {
+      "tileSize": 8,
+      "columns": 80,
+      "rows": 60,
+      "count": 1079,
+      "path": "M34 15h10v1h-10zM31 16h15v1h-15zM30 17h17v1h-17zM29 18h20v1h-20zM28 19h22v1h-22zM27 20h24v1h-24zM27 21h24v1h-24zM26 22h26v1h-26zM26 23h26v1h-26zM25 24h28v1h-28zM26 25h11v1h-11zM38 25h14v1h-14zM26 26h25v1h-25zM24 27h27v1h-27zM52 27h2v1h-2zM24 28h31v1h-31zM24 29h31v1h-31zM24 30h31v1h-31zM23 31h32v1h-32zM23 32h32v1h-32zM23 33h33v1h-33zM24 34h20v1h-20zM45 34h10v1h-10zM23 35h33v1h-33zM23 36h18v1h-18zM42 36h3v1h-3zM46 36h9v1h-9zM23 37h21v1h-21zM45 37h11v1h-11zM24 38h26v1h-26zM51 38h4v1h-4zM24 39h31v1h-31zM24 40h31v1h-31zM23 41h32v1h-32zM24 42h31v1h-31zM24 43h31v1h-31zM25 44h30v1h-30zM25 45h29v1h-29zM25 46h29v1h-29zM27 47h26v1h-26zM27 48h26v1h-26zM28 49h23v1h-23zM28 50h22v1h-22zM28 51h23v1h-23zM29 52h21v1h-21zM29 53h1v1h-1zM31 53h18v1h-18zM32 54h16v1h-16zM33 55h13v1h-13zM50 55h1v1h-1zM36 56h9v1h-9z"
+    }
+  },
+  "bracelet": {
+    "reference": {
+      "metalA": 0.67,
+      "metalB": 4.93,
+      "stoneL25": 73.33,
+      "stoneL50": 86.01,
+      "stoneL90": 98.1,
+      "metalPixels": 684,
+      "stonePixels": 17984
+    },
+    "before": {
+      "metalA": -0.92,
+      "metalB": 3.8,
+      "stoneL25": 73.97,
+      "stoneL50": 80.51,
+      "stoneL90": 95.45,
+      "metalPixels": 2175,
+      "stonePixels": 7844
+    },
+    "after": {
+      "metalA": -0.92,
+      "metalB": 3.8,
+      "stoneL25": 75.62,
+      "stoneL50": 83.13,
+      "stoneL90": 95.74,
+      "metalPixels": 2173,
+      "stonePixels": 7844
+    },
+    "catalogue": {
+      "metalA": -0.92,
+      "metalB": 3.8,
+      "stoneL25": 76.58,
+      "stoneL50": 84.12,
+      "stoneL90": 95.87,
+      "metalPixels": 2165,
+      "stonePixels": 7844
+    },
+    "tiles": {
+      "tileSize": 8,
+      "columns": 80,
+      "rows": 60,
+      "count": 446,
+      "path": "M68 20h4v1h-4zM73 20h1v1h-1zM77 20h1v1h-1zM79 20h1v1h-1zM66 21h9v1h-9zM77 21h3v1h-3zM66 22h10v1h-10zM77 22h3v1h-3zM47 23h2v1h-2zM66 23h14v1h-14zM40 24h1v1h-1zM44 24h1v1h-1zM48 24h1v1h-1zM54 24h1v1h-1zM66 24h10v1h-10zM77 24h3v1h-3zM38 25h6v1h-6zM49 25h1v1h-1zM51 25h1v1h-1zM66 25h11v1h-11zM78 25h2v1h-2zM36 26h11v1h-11zM52 26h1v1h-1zM54 26h1v1h-1zM67 26h9v1h-9zM78 26h2v1h-2zM28 27h5v1h-5zM36 27h11v1h-11zM68 27h1v1h-1zM70 27h5v1h-5zM77 27h1v1h-1zM26 28h1v1h-1zM28 28h13v1h-13zM42 28h4v1h-4zM74 28h1v1h-1zM26 29h20v1h-20zM19 30h5v1h-5zM25 30h11v1h-11zM37 30h9v1h-9zM17 31h19v1h-19zM37 31h7v1h-7zM45 31h1v1h-1zM62 31h1v1h-1zM15 32h21v1h-21zM39 32h1v1h-1zM41 32h1v1h-1zM44 32h1v1h-1zM48 32h2v1h-2zM62 32h1v1h-1zM16 33h19v1h-19zM49 33h1v1h-1zM60 33h1v1h-1zM7 34h13v1h-13zM21 34h4v1h-4zM26 34h9v1h-9zM50 34h1v1h-1zM52 34h1v1h-1zM58 34h1v1h-1zM7 35h20v1h-20zM28 35h2v1h-2zM32 35h1v1h-1zM52 35h1v1h-1zM6 36h19v1h-19zM29 36h1v1h-1zM1 37h1v1h-1zM5 37h10v1h-10zM16 37h8v1h-8zM1 38h3v1h-3zM5 38h10v1h-10zM17 38h3v1h-3zM21 38h1v1h-1zM0 39h4v1h-4zM5 39h11v1h-11zM0 40h4v1h-4zM5 40h7v1h-7zM13 40h1v1h-1zM0 41h12v1h-12zM14 41h1v1h-1zM0 42h5v1h-5zM6 42h5v1h-5zM0 43h5v1h-5zM6 43h1v1h-1zM0 44h2v1h-2zM3 44h2v1h-2zM0 45h3v1h-3zM0 46h1v1h-1z"
+    }
+  },
+  "earrings": {
+    "reference": {
+      "metalA": 5.52,
+      "metalB": 25.4,
+      "stoneL25": 61.65,
+      "stoneL50": 75.17,
+      "stoneL90": 97.51,
+      "metalPixels": 4556,
+      "stonePixels": 30156
+    },
+    "before": {
+      "metalA": 5.62,
+      "metalB": 31.22,
+      "stoneL25": 70.65,
+      "stoneL50": 81.44,
+      "stoneL90": 98.14,
+      "metalPixels": 1362,
+      "stonePixels": 38004
+    },
+    "after": {
+      "metalA": 5.6,
+      "metalB": 31.22,
+      "stoneL25": 76.98,
+      "stoneL50": 87.59,
+      "stoneL90": 98.18,
+      "metalPixels": 1362,
+      "stonePixels": 38004
+    },
+    "catalogue": {
+      "metalA": 5.64,
+      "metalB": 31.18,
+      "stoneL25": 78.35,
+      "stoneL50": 88.5,
+      "stoneL90": 98.25,
+      "metalPixels": 1358,
+      "stonePixels": 38004
+    },
+    "tiles": {
+      "tileSize": 8,
+      "columns": 80,
+      "rows": 60,
+      "count": 844,
+      "path": "M30 24h7v1h-7zM38 24h3v1h-3zM27 25h9v1h-9zM37 25h1v1h-1zM40 25h5v1h-5zM26 26h12v1h-12zM39 26h7v1h-7zM25 27h13v1h-13zM40 27h8v1h-8zM24 28h5v1h-5zM31 28h18v1h-18zM23 29h7v1h-7zM31 29h1v1h-1zM33 29h13v1h-13zM48 29h2v1h-2zM23 30h18v1h-18zM42 30h4v1h-4zM49 30h2v1h-2zM22 31h26v1h-26zM51 31h1v1h-1zM22 32h23v1h-23zM46 32h1v1h-1zM49 32h1v1h-1zM51 32h2v1h-2zM21 33h10v1h-10zM32 33h18v1h-18zM51 33h2v1h-2zM21 34h21v1h-21zM43 34h12v1h-12zM21 35h25v1h-25zM47 35h7v1h-7zM21 36h28v1h-28zM50 36h4v1h-4zM20 37h35v1h-35zM20 38h35v1h-35zM18 39h1v1h-1zM20 39h21v1h-21zM42 39h4v1h-4zM48 39h7v1h-7zM20 40h21v1h-21zM42 40h4v1h-4zM48 40h7v1h-7zM20 41h19v1h-19zM40 41h2v1h-2zM43 41h12v1h-12zM21 42h23v1h-23zM45 42h10v1h-10zM21 43h34v1h-34zM22 44h33v1h-33zM22 45h32v1h-32zM23 46h31v1h-31zM24 47h30v1h-30zM24 48h3v1h-3zM28 48h25v1h-25zM25 49h6v1h-6zM32 49h21v1h-21zM26 50h7v1h-7zM34 50h18v1h-18zM24 51h1v1h-1zM27 51h24v1h-24zM29 52h20v1h-20zM30 53h19v1h-19zM32 54h15v1h-15zM35 55h5v1h-5zM41 55h3v1h-3z"
+    }
+  }
+}

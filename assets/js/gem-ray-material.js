@@ -1,6 +1,28 @@
+import { buildSettingAtlas, settingMeanReturn } from "./setting-reflections.js";
 import { buildTriangleBvh, gemstoneIors } from "./gem-ray-kernel.js?v=20260911-construction-v32";
 
 const installations = new WeakMap();
+const settingTextures = new WeakMap();
+
+function acquireSettingTexture(THREE, atlas) {
+  let entry = settingTextures.get(atlas);
+  if (!entry) {
+    const texture = new THREE.DataTexture(atlas.data, atlas.width, atlas.height, THREE.RGBAFormat, THREE.FloatType);
+    texture.needsUpdate = true;
+    entry = { texture, users: 0 };
+    settingTextures.set(atlas, entry);
+  }
+  entry.users++;
+  return entry.texture;
+}
+
+function releaseSettingTexture(atlas) {
+  const entry = settingTextures.get(atlas);
+  if (entry && --entry.users === 0) {
+    entry.texture.dispose();
+    settingTextures.delete(atlas);
+  }
+}
 const shaderFunctions = `
 uniform sampler2D gemBvh;
 uniform sampler2D gemTriangles;
@@ -14,6 +36,9 @@ uniform int gemInclusionCount;
 uniform vec3 gemIors;
 uniform float gemEpsilon;
 uniform int gemBounces;
+#ifdef USE_STUDIO_TAIL
+uniform vec3 gemTailLight;
+#endif
 varying vec3 gemLocalPosition;
 varying vec3 gemLocalNormal;
 vec4 gemFetch(sampler2D buffer, int index) {
@@ -93,6 +118,98 @@ vec3 gemEnvironment(vec3 direction, float roughness) {
     return vec3(0.0);
   #endif
 }
+#ifdef USE_SETTING_REFLECTIONS
+uniform sampler2D settingAtlas;
+uniform int settingTriangleOffset;
+uniform bool settingEnabled;
+uniform vec3 settingAlloyDelta;
+
+vec3 settingNormal(float packedNormal) {
+  vec2 xy = vec2(mod(packedNormal, 4096.0), floor(packedNormal / 4096.0)) / 4095.0 * 2.0 - 1.0;
+  vec3 n = vec3(xy, 1.0 - abs(xy.x) - abs(xy.y));
+  n.xy += mix(vec2(1.0), vec2(-1.0), greaterThanEqual(n.xy, vec2(0.0))) * max(-n.z, 0.0);
+  return normalize(n);
+}
+
+float settingBox(vec3 origin, vec3 invDirection, vec3 lo, vec3 hi, float limit) {
+  vec3 a = (lo - origin) * invDirection, b = (hi - origin) * invDirection;
+  vec3 low = min(a, b), high = max(a, b);
+  float nearHit = max(0.0, max(max(low.x, low.y), low.z));
+  float farHit = min(limit, min(min(high.x, high.y), high.z));
+  return nearHit <= farHit ? nearHit : -1.0;
+}
+
+bool settingLight(vec3 origin, vec3 worldDirection, float roughness, out vec3 radiance) {
+  if (!settingEnabled) return false;
+  vec3 direction = normalize((gemWorldToLocal * vec4(worldDirection, 0.0)).xyz);
+  origin += direction * gemEpsilon * 4.0;
+  vec3 invDirection = mix(vec3(-1.0), vec3(1.0), greaterThanEqual(direction, vec3(0.0))) / max(abs(direction), vec3(1e-15));
+  int stack[20];
+  int size = 1;
+  stack[0] = 0;
+  int hit = -1;
+  vec2 weights = vec2(0.0);
+  float nearest = 1e20;
+  for (int visited = 0; visited < 256; visited++) {
+    if (size == 0) break;
+    int index = stack[--size];
+    vec4 lo = gemFetch(settingAtlas, index * 2);
+    vec4 hi = gemFetch(settingAtlas, index * 2 + 1);
+    if (settingBox(origin, invDirection, lo.xyz, hi.xyz, nearest) < 0.0) continue;
+    if (lo.w >= 0.0) {
+      int left = int(lo.w), right = int(hi.w);
+      // Visit the closer box first to prune distant metal behind the first hit.
+      float a = settingBox(origin, invDirection, gemFetch(settingAtlas, 2*left).xyz, gemFetch(settingAtlas, 2*left+1).xyz, nearest);
+      float b = settingBox(origin, invDirection, gemFetch(settingAtlas, 2*right).xyz, gemFetch(settingAtlas, 2*right+1).xyz, nearest);
+      if (a >= 0.0 && b >= 0.0) {
+        stack[size++] = a < b ? right : left;
+        stack[size++] = a < b ? left : right;
+      } else if (a >= 0.0) stack[size++] = left;
+      else if (b >= 0.0) stack[size++] = right;
+      continue;
+    }
+    for (int i = 0; i < 6; i++) {
+      if (i >= int(hi.w)) break;
+      int t = settingTriangleOffset + 4 * (int(-lo.w - 1.0) + i);
+      vec3 edge1 = gemFetch(settingAtlas, t+1).xyz, edge2 = gemFetch(settingAtlas, t+2).xyz;
+      vec3 p = cross(direction, edge2);
+      float det = dot(edge1, p);
+      if (abs(det) < 1e-12) continue;
+      vec3 v = origin - gemFetch(settingAtlas, t).xyz;
+      float u = dot(v, p) / det;
+      if (u < 0.0 || u > 1.0) continue;
+      vec3 q = cross(v, edge1);
+      float w = dot(direction, q) / det;
+      float distance = dot(edge2, q) / det;
+      if (w < 0.0 || u+w > 1.0 || distance <= gemEpsilon || distance >= nearest) continue;
+      nearest = distance;
+      hit = t;
+      weights = vec2(u, w);
+    }
+  }
+  if (hit < 0 || size > 0) return false;
+  vec3 normal = settingNormal(gemFetch(settingAtlas, hit).w) * (1.0 - weights.x - weights.y)
+    + settingNormal(gemFetch(settingAtlas, hit+1).w) * weights.x
+    + settingNormal(gemFetch(settingAtlas, hit+2).w) * weights.y;
+  normal = normalize(gemNormalToWorld * normal);
+  normal = faceforward(normal, worldDirection, normal);
+  vec4 alloy = gemFetch(settingAtlas, hit+3);
+  vec3 reflected = reflect(worldDirection, normal);
+  reflected = normalize(mix(reflected, normal, alloy.a * alloy.a));
+  float combinedRoughness = min(1.0, sqrt(roughness*roughness + alloy.a*alloy.a));
+  radiance = gemEnvironment(reflected, combinedRoughness)
+    * EnvironmentBRDF(normal, -worldDirection, alloy.rgb + settingAlloyDelta, 1.0, alloy.a);
+  return true;
+}
+#endif
+
+vec3 gemExitLight(vec3 point, vec3 direction, float roughness) {
+  #ifdef USE_SETTING_REFLECTIONS
+    vec3 localLight;
+    if (settingLight(point, direction, roughness, localLight)) return localLight;
+  #endif
+  return gemEnvironment(direction, roughness);
+}
 float gemInclusionTransmission(vec3 origin, vec3 direction, float segmentLength) {
   float visibility = 1.0;
   for (int index = 0; index < 32; index++) {
@@ -127,9 +244,16 @@ vec3 gemTransport(float indexOfRefraction, vec3 incidentWorld, vec3 normalWorld,
     throughput *= gemInclusionTransmission(origin, direction, distance);
     vec3 outward = refract(directionWorld, -surfaceNormal, indexOfRefraction);
     float reflectance = gemFresnel(dot(directionWorld, surfaceNormal), indexOfRefraction);
-    if (dot(outward, outward) > 0.01) radiance += throughput * (1.0 - reflectance) * gemEnvironment(outward, roughness);
+    if (dot(outward, outward) > 0.01) radiance += throughput * (1.0 - reflectance) * gemExitLight(point, outward, roughness);
     throughput *= reflectance;
     if (max(max(throughput.r, throughput.g), throughput.b) < 1e-4) break;
+    #if defined(USE_STUDIO_TAIL) && defined(ENVMAP_TYPE_CUBE_UV)
+    if (bounce + 1 == gemBounces) {
+      // Only close paths at their budget. A miss or absorbed path must not glow.
+      radiance += throughput * gemTailLight * envMapIntensity;
+      break;
+    }
+    #endif
     directionWorld = normalize(reflect(directionWorld, surfaceNormal));
     direction = normalize((gemWorldToLocal * vec4(directionWorld, 0.0)).xyz);
     origin = point + direction * gemEpsilon * 4.0;
@@ -144,6 +268,14 @@ const transmissionShader = `
   material.transmissionAlpha = 1.0;
   vec3 incidentWorld = normalize(vWorldPosition - cameraPosition);
   vec3 normalWorld = normalize(gemNormalToWorld * gemLocalNormal);
+  #ifdef USE_SETTING_REFLECTIONS
+    vec3 frontLight;
+    vec3 frontDirection = normalize(mix(reflect(incidentWorld, normalWorld), normalWorld, material.roughness * material.roughness));
+    if (settingLight(gemLocalPosition, frontDirection, material.roughness, frontLight)) {
+      vec3 response = EnvironmentBRDF(normalWorld, -incidentWorld, material.specularColor, material.specularF90, material.roughness);
+      totalSpecular = max(vec3(0.0), totalSpecular + response * (frontLight - gemEnvironment(frontDirection, material.roughness)));
+    }
+  #endif
   vec3 traced;
   if (abs(gemIors.z - gemIors.x) < 0.00001) {
     traced = gemTransport(gemIors.y, incidentWorld, normalWorld, material.roughness, attenuationColor, attenuationDistance);
@@ -156,7 +288,7 @@ const transmissionShader = `
 #endif
 `;
 
-export function installGemRayMaterial(THREE, mesh, { dispersion = 0.044, strength = 1, bounces = 12, physicalMatrix } = {}) {
+export function installGemRayMaterial(THREE, mesh, { dispersion = 0.044, strength = 1, bounces = 12, physicalMatrix, studioMean } = {}) {
   if (!mesh.isMesh || !mesh.material?.isMeshPhysicalMaterial || mesh.material.transmission <= 0) return false;
   const geometry = mesh.geometry;
   const bvh = buildTriangleBvh(geometry.attributes.position.array, geometry.index?.array);
@@ -171,6 +303,13 @@ export function installGemRayMaterial(THREE, mesh, { dispersion = 0.044, strengt
   };
   geometry.computeBoundingBox();
   const size = geometry.boundingBox.getSize(new THREE.Vector3());
+  let atlas;
+  try {
+    atlas = buildSettingAtlas(THREE, mesh);
+  } catch (error) {
+    // The existing crystal tracer still works with an unsupported setting mesh.
+    console.warn("Gemstone is using the studio environment for this setting.", error);
+  }
   const originalMaterial = mesh.material;
   mesh.updateWorldMatrix(true, false);
   const material = originalMaterial.clone();
@@ -195,6 +334,18 @@ export function installGemRayMaterial(THREE, mesh, { dispersion = 0.044, strengt
     gemEpsilon: { value: Math.max(size.x, size.y, size.z) * 1e-5 },
     gemBounces: { value: Math.max(1, Math.min(20, Math.round(bounces))) }
   };
+  if (studioMean) {
+    uniforms.gemTailLight = { value: studioMean.clone() };
+    material.defines = { ...material.defines, USE_STUDIO_TAIL: 1 };
+    if (atlas) uniforms.gemTailLight.value.multiply(settingMeanReturn(THREE, atlas, geometry.boundingBox).factor);
+  }
+  if (atlas) {
+    uniforms.settingAlloyDelta = { value: new THREE.Vector3() };
+    uniforms.settingAtlas = { value: acquireSettingTexture(THREE, atlas) };
+    uniforms.settingTriangleOffset = { value: atlas.triangleOffset };
+    uniforms.settingEnabled = { value: true };
+    material.defines = { ...material.defines, USE_SETTING_REFLECTIONS: 1 };
+  }
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = `varying vec3 gemLocalPosition;\nvarying vec3 gemLocalNormal;\n${shader.vertexShader}`
@@ -203,7 +354,7 @@ export function installGemRayMaterial(THREE, mesh, { dispersion = 0.044, strengt
       .replace("#include <transmission_pars_fragment>", `#include <transmission_pars_fragment>\n${shaderFunctions}`)
       .replace("#include <transmission_fragment>", transmissionShader);
   };
-  material.customProgramCacheKey = () => "tjc-gem-bvh-rgb-v3.2";
+  material.customProgramCacheKey = () => `gem-bvh-v2-${Boolean(atlas)}-${Boolean(studioMean)}`;
   const originalBeforeRender = mesh.onBeforeRender;
   mesh.onBeforeRender = function (...args) {
     originalBeforeRender.apply(this, args);
@@ -212,8 +363,8 @@ export function installGemRayMaterial(THREE, mesh, { dispersion = 0.044, strengt
     uniforms.gemLocalToWorld.value.setFromMatrix4(this.matrixWorld);
   };
   mesh.material = material;
-  mesh.userData.optics = { engine: "triangle-bvh-rgb.v3.1", bounces: uniforms.gemBounces.value, iors: uniforms.gemIors.value.toArray(), triangles: bvh.triangles.length, inclusionSpheres: inclusions.length, scope: "gem-internal transport with environment exits and approximate inclusion occlusion" };
-  installations.set(mesh, { uniforms, originalBeforeRender, inclusions });
+  mesh.userData.optics = { engine: "triangle-bvh-rgb.v3.1", bounces: uniforms.gemBounces.value, iors: uniforms.gemIors.value.toArray(), triangles: bvh.triangles.length, inclusionSpheres: inclusions.length, settingTriangles: atlas?.triangleCount || 0, scope: atlas ? "internal paths and one local metal reflection" : "internal paths and environment exits" };
+  installations.set(mesh, { uniforms, originalBeforeRender, inclusions, atlas, studioMean });
   return originalMaterial;
 }
 
@@ -222,9 +373,44 @@ export function setGemRayBounces(mesh, bounces) {
   if (entry) entry.uniforms.gemBounces.value = Math.max(1, Math.min(20, Math.round(bounces)));
 }
 
+export function enableSettingReflections(mesh, enabled) {
+  const entry = installations.get(mesh);
+  if (!entry?.atlas) return;
+  entry.uniforms.settingEnabled.value = enabled;
+  updateTailLight(entry);
+}
+
+function updateTailLight({ uniforms, atlas, studioMean }) {
+  if (!studioMean) return;
+  const light = uniforms.gemTailLight.value.copy(studioMean);
+  if (uniforms.settingEnabled.value) {
+    const { factor, slope } = atlas.meanReturn;
+    const delta = uniforms.settingAlloyDelta.value;
+    light.set(light.x * (factor.x + slope * delta.x), light.y * (factor.y + slope * delta.y),
+      light.z * (factor.z + slope * delta.z));
+  }
+}
+
+// Leave multi-alloy settings on the normal rebuild path.
+export function supportsSettingAlloy(mesh, previous) {
+  const entry = installations.get(mesh);
+  if (!entry?.atlas) return true;
+  const base = entry.atlas.baseAlloy, delta = entry.uniforms.settingAlloyDelta.value;
+  return Boolean(base && Math.abs(base.x + delta.x - previous.r) < 1e-6
+    && Math.abs(base.y + delta.y - previous.g) < 1e-6 && Math.abs(base.z + delta.z - previous.b) < 1e-6);
+}
+
+export function setSettingAlloy(mesh, colour) {
+  const entry = installations.get(mesh);
+  if (!entry?.atlas?.baseAlloy) return;
+  entry.uniforms.settingAlloyDelta.value.set(colour.r, colour.g, colour.b).sub(entry.atlas.baseAlloy);
+  updateTailLight(entry);
+}
+
 export function disposeGemRayMaterial(mesh) {
   const entry = installations.get(mesh);
   if (!entry) return;
+  if (entry.atlas) releaseSettingTexture(entry.atlas);
   entry.uniforms.gemBvh.value.dispose();
   entry.uniforms.gemTriangles.value.dispose();
   entry.inclusions.forEach((inclusion) => { inclusion.visible = true; });

@@ -12,6 +12,23 @@ export class VideoFrameClock {
   reset() {
     this.lastMediaTime = -Infinity;
     this.mediaOffset = null;
+    this.displayFrame = null;
+    this.previousDisplayTime = null;
+  }
+
+  // Observe every presented video frame, including frames skipped by inference.
+  // A callback can describe the next display refresh while the older image is visible.
+  observeDisplay(video, metadata, now) {
+    const mediaTime = metadata?.mediaTime ?? video?.currentTime;
+    if (!nonnegative(mediaTime) || this.displayFrame?.mediaTime === mediaTime) return;
+    this.previousDisplayTime = this.displayFrame?.mediaTime ?? null;
+    this.displayFrame = { mediaTime, due: nonnegative(metadata?.expectedDisplayTime) ? metadata.expectedDisplayTime : now };
+  }
+
+  displayTime(video, now) {
+    if (!this.displayFrame) return nonnegative(video?.currentTime) ? video.currentTime : null;
+    if (now < this.displayFrame.due && this.previousDisplayTime !== null) return this.previousDisplayTime;
+    return this.displayFrame.mediaTime;
   }
 
   next(video, sampledAt, metadata = {}, callbackAt = sampledAt) {

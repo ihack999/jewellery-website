@@ -1,0 +1,132 @@
+// Exercises the generated storefront in two Chrome tabs. All submissions and payments are simulated.
+import assert from "node:assert/strict";
+
+import { openTab, errors } from "./storefront_browser.mjs";
+
+const first = await openTab();
+const second = await openTab();
+const bracelet = "/products/fancy-shape-diamond-tennis-bracelet/";
+const ring = "/products/estate-cushion-halo-diamond-ring/";
+try {
+  const card = '[data-product-card][data-slug="fancy-shape-diamond-tennis-bracelet"]';
+  await first.go("/shop/");
+  await first.click(card + ' [aria-label="14K Rose Gold"]');
+  await first.click(card + ' [data-quick-view]');
+  await first.until("!one('[data-quick-modal]').hidden");
+  assert.equal(await first.evaluate("one('[data-quick-body] [name=Metal]:checked').value"), "14K Rose Gold");
+  const productLink = await first.evaluate("one('.quick__more').getAttribute('href')");
+  await first.go(productLink);
+  assert.equal(await first.evaluate("one('[data-pdp] [name=Metal]:checked').value"), "14K Rose Gold");
+  await first.click('[data-pdp] [data-add-to-bag]');
+  await first.until("bag()[0]?.options.Metal === '14K Rose Gold'");
+  await first.click('[data-cart-checkout]');
+  await first.until("!one('[data-cart-request]').hidden");
+  assert.match(await first.evaluate("one('[data-cart-order-field]').value"), /14K Rose Gold/);
+  await first.evaluate("localStorage.clear()");
+
+  const estate = "/products/classic-tennis-necklace-estate-collection/";
+  await first.go(estate);
+  await first.click('[data-pdp] [data-add-to-bag]');
+  await first.until("bag().length === 1");
+  await first.go(estate);
+  await first.click('[data-pdp] [value="14K Yellow Gold"]');
+  await first.click('[data-pdp] [data-add-to-bag]');
+  await first.until("!one('[data-drawer=cart]').hidden");
+  assert.equal(await first.evaluate("bag().reduce((n,line)=>n+line.qty,0)"), 1);
+  await first.evaluate("localStorage.clear()");
+
+  await first.go("/shop/");
+  await first.evaluate("test.catalogFails = true");
+  const quick = '[data-quick-view="the-solara-serpentine-ring"]';
+  await first.click(quick);
+  await first.until("one('.toast')?.textContent.includes('couldn’t load')");
+  await first.evaluate("test.catalogFails = false");
+  await first.click(quick);
+  await first.until("!one('[data-quick-modal]').hidden");
+  await first.click('[data-quick-body] input[value="Platinum"]');
+  await first.click('[data-quick-body] [data-enquire]');
+  await first.until("!one('[data-enquire-modal]').hidden");
+  assert.match(await first.evaluate("one('[data-enquire-summary]').textContent"), /Metal: Platinum/);
+  await first.evaluate(`one('#enq-name').value = 'Local Test'; one('#enq-email').value = 'test@example.invalid'; one('form[name="product-inquiry"]').requestSubmit()`);
+  await first.until("test.posts.length === 1");
+  const enquiry = await first.evaluate("test.posts[0]");
+  assert.match(enquiry["selected-options"], /Metal: Platinum/);
+  assert.match(enquiry["product-url"], /\/products\/the-solara-serpentine-ring\/$/);
+  assert.equal(enquiry.product, "The Solara Serpentine Ring");
+
+  await first.go("/shop/");
+  await first.evaluate("test.catalogFails = true");
+  await first.click("[data-search-open]");
+  const search = async (value) => first.evaluate(`one('[data-search-input]').value = ${JSON.stringify(value)}; one('[data-search-input]').dispatchEvent(new Event('input'))`);
+  await search("Solara");
+  await first.until("one('[data-search-results]').textContent.includes('couldn’t load')");
+  await first.evaluate("test.catalogFails = false");
+  await search("Solara ring");
+  await first.until("one('[data-search-results] [data-slug=the-solara-serpentine-ring]')");
+
+  await Promise.all([first.go(bracelet), second.go(ring)]);
+  const add = "[data-pdp] [data-add-to-bag]";
+  await Promise.all([first.click(add), second.click(add)]);
+  await first.until("bag().length === 2 && one('[data-cart-count]').textContent === '2'");
+  await second.until("one('[data-cart-count]').textContent === '2'");
+  await first.until("!one('[data-drawer=cart]').hidden && !one('[data-cart-foot]').hidden");
+  await first.click("[data-cart-checkout]");
+  await first.until("!one('[data-cart-request]').hidden");
+  await first.evaluate("one('#cr-name').value = 'Local Test'; one('#cr-email').value = 'test@example.invalid'; test.formStatus = 503");
+  await first.click("[data-cart-submit]");
+  await first.until("one('[data-cart-request] .is-error')");
+  assert.equal(await first.evaluate("bag().length"), 2);
+  await first.evaluate("test.formStatus = 200");
+  await first.click("[data-cart-submit]");
+  await first.until("!one('[data-cart-done]').hidden && bag().length === 0");
+  const order = await first.evaluate("test.posts.at(-1)");
+  assert.match(order.order, /Fancy Shape/);
+  assert.ok(order.order.includes(ring));
+  assert.equal(order["order-total"], "$63,200");
+
+  await first.go(bracelet);
+  await first.click(add);
+  await first.until("!one('[data-drawer=cart]').hidden");
+  await first.evaluate("window.STORE.checkout.mode = 'stripe'");
+  await first.click("[data-cart-checkout]");
+  await first.until("!one('[data-cart-request]').hidden");
+  assert.match(await first.evaluate("one('[data-cart-order-field]').value"), /Fancy Shape/);
+  await first.click("[data-cart-back]");
+  await first.evaluate("test.checkoutStatus = 200");
+  await first.click("[data-cart-checkout]");
+  await first.until("one('[data-checkout-retry]') && !one('[data-checkout-retry]').hidden");
+  assert.match(await first.evaluate("one('[data-checkout-title]').textContent"), /couldn’t verify/);
+  assert.equal(await first.evaluate("bag().length"), 1);
+  await second.go(bracelet);
+  await second.click(add);
+  await second.until("bag()[0]?.qty === 2");
+  await second.go(ring);
+  await second.click(add);
+  await second.until("bag().length === 2");
+  await first.evaluate("test.paid = true");
+  await first.click("[data-checkout-retry]");
+  await first.until("one('[data-checkout-title]').textContent.includes('confirmed')");
+  const remaining = await first.evaluate("bag().map(line => [line.slug, line.qty])");
+  assert.deepEqual(remaining, [[bracelet.split("/")[2], 1], [ring.split("/")[2], 1]]);
+  await first.go("/order/success/?session_id=cs_test_sample");
+  await first.until("!one('[data-checkout-retry]').hidden");
+  await first.evaluate("test.paid = true");
+  await first.click("[data-checkout-retry]");
+  await first.until("one('[data-checkout-title]').textContent.includes('confirmed')");
+  assert.deepEqual(await first.evaluate("bag().map(line => [line.slug, line.qty])"), remaining);
+
+  await first.go("/order/success/");
+  assert.equal(await first.evaluate("one('[data-checkout-title]').textContent"), "Checkout status");
+  assert.deepEqual(await first.evaluate("bag().map(line => [line.slug, line.qty])"), remaining);
+  await first.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await first.go("/shop/");
+  await first.click("[data-filters-open]");
+  await first.click('input[name="category"][value="rings"]');
+  await first.click("[data-filters] [data-filters-close]");
+  assert.equal(await first.evaluate("new URL(location.href).searchParams.get('category')"), "rings");
+  assert.deepEqual(errors, []);
+  console.log("PASS: catalogue retry, Quick View enquiry, concurrent bag updates, order retry, Stripe fallback and payment reconciliation, mobile filters.");
+} finally {
+  first.close();
+  second.close();
+}

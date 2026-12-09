@@ -1,3 +1,7 @@
+import { validate, submitForm, sendingForms } from "./forms.mjs";
+import { optionFields, renderCardSwatches } from "./option-fields.mjs";
+import { resolveSelection, quantityGroup, createMoney, slugify } from "./selection.mjs";
+
 /* Storefront behaviour: header, menus, search, wishlist, bag, product options,
    filters, carousels, forms. No dependencies. Everything is progressive — the
    HTML works without it. */
@@ -9,12 +13,7 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const fmtCache = {};
-  function money(amount, currency = S.currency || "CAD") {
-    fmtCache[currency] ||= new Intl.NumberFormat(S.locale || "en-CA", { style: "currency", currency, maximumFractionDigits: 0, currencyDisplay: "narrowSymbol" });
-    const text = fmtCache[currency].format(amount);
-    return currency !== S.currency ? `${text} ${currency}` : text;
-  }
+  const money = createMoney(S.locale || "en-CA", S.currency || "CAD");
 
   const storage = {
     get(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
@@ -22,8 +21,21 @@
   };
 
   let catalogPromise;
-  const catalog = () => (catalogPromise ||= fetch(S.catalog || "/products.json").then((r) => r.json()).catch(() => []));
-  const findProduct = async (slug) => (await catalog()).find((p) => p.slug === slug);
+  function catalog() {
+    catalogPromise ||= fetch(S.catalog || "/products.json")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Catalogue unavailable");
+        const products = await response.json();
+        if (!Array.isArray(products)) throw new Error("Invalid catalogue");
+        return products;
+      })
+      .catch(() => {
+        catalogPromise = null;
+        return null;
+      });
+    return catalogPromise;
+  }
+  const findProduct = async (slug) => (await catalog())?.find((p) => p.slug === slug);
 
   const ICON = {
     heart: '<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20Z"/></svg>',
@@ -206,7 +218,7 @@
 
   function setupDrawers() {
     const menu = $('[data-drawer="menu"]');
-    const cart = $('[data-drawer="cart"]');
+    const cartDrawer = $('[data-drawer="cart"]');
     $$("[data-menu-open]").forEach((b) => b.addEventListener("click", () => {
       if (openLayer(menu, { returnFocus: b, onClose: () => b.setAttribute("aria-expanded", "false") })) b.setAttribute("aria-expanded", "true");
     }));
@@ -217,9 +229,11 @@
     }));
     window.openCart = openCart;
     function openCart(returnFocus) {
+      cart = readCart();
       renderCart();
       showCartStep("bag");
-      if (openLayer(cart, { returnFocus, onClose: () => cartButtons.forEach((button) => button.setAttribute("aria-expanded", "false")) })) {
+      if (cart.length) refreshEstimate();
+      if (openLayer(cartDrawer, { returnFocus, onClose: () => cartButtons.forEach((button) => button.setAttribute("aria-expanded", "false")) })) {
         cartButtons.forEach((button) => button.setAttribute("aria-expanded", "true"));
       }
     }
@@ -227,7 +241,6 @@
 
   // ------------------------------------------------------------ card markup
   function cardHtml(p) {
-    const swatches = (p.options.find((o) => o.type === "swatch")?.values || []);
     return `<article class="card${p.availability === "sold" ? " card--sold" : ""}" data-product-card data-slug="${esc(p.slug)}">
       <div class="card__frame">
         <a class="card__media" href="${esc(p.url)}" tabindex="-1" aria-hidden="true">
@@ -241,40 +254,61 @@
       <div class="card__body">
         <h3 class="card__title"><a href="${esc(p.url)}">${esc(p.name)}</a></h3>
         <p class="card__price${p.price === null || p.availability === "sold" ? " price--quiet" : ""}">${productPriceHtml(p)}</p>
-        ${swatches.length > 1 ? `<ul class="card__swatches">${swatches.map((s, i) => `<li><span class="swatch${i === 0 ? " is-active" : ""}" style="--swatch:${esc(s.swatch || "#ddd")}" title="${esc(s.label)}"></span></li>`).join("")}</ul>` : ""}
+        ${renderCardSwatches(p.swatches, esc)}
       </div>
     </article>`;
   }
 
   // --------------------------------------------------------------- wishlist
   const WISH_KEY = "store.wishlist";
-  const wishlist = new Set(storage.get(WISH_KEY, []));
+  let wishlist = new Set();
+  let wishInMemory = false;
+  function readWishlist() {
+    if (wishInMemory) return wishlist;
+    const saved = storage.get(WISH_KEY, []);
+    return new Set(Array.isArray(saved) ? saved.filter((slug) => typeof slug === "string") : []);
+  }
+  function refreshWishlist() {
+    wishlist = readWishlist();
+    syncWish();
+    renderWishlistPage();
+  }
   function syncWish() {
     $$("[data-wish]").forEach((b) => b.setAttribute("aria-pressed", String(wishlist.has(b.dataset.wish))));
     $$("[data-wish-count]").forEach((c) => { c.textContent = wishlist.size; c.hidden = wishlist.size === 0; });
   }
   function setupWishlist() {
-    syncWish();
+    refreshWishlist();
+    window.addEventListener("storage", (event) => { if (!event.key || event.key === WISH_KEY) refreshWishlist(); });
+    window.addEventListener("pageshow", refreshWishlist);
     document.addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-wish]");
       if (!btn) return;
       e.preventDefault();
       const slug = btn.dataset.wish;
-      const adding = !wishlist.has(slug);
-      adding ? wishlist.add(slug) : wishlist.delete(slug);
-      storage.set(WISH_KEY, [...wishlist]);
-      syncWish();
+      const adding = btn.getAttribute("aria-pressed") !== "true";
+      const commit = () => {
+        wishlist = readWishlist();
+        if (adding) wishlist.add(slug); else wishlist.delete(slug);
+        try { localStorage.setItem(WISH_KEY, JSON.stringify([...wishlist])); } catch { wishInMemory = true; }
+        syncWish();
+      };
+      if (navigator.locks) await navigator.locks.request(WISH_KEY, commit); else commit();
       btn.animate?.([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 280 });
       const p = await findProduct(slug);
       toast(adding ? `Saved ${p?.name || "piece"} to your wishlist` : "Removed from wishlist", { image: adding ? p?.image : "", action: adding ? { label: "View", href: "/wishlist/" } : null, timeout: 2600 });
       if ($("[data-wishlist-grid]")) renderWishlistPage();
     });
-    renderWishlistPage();
   }
   async function renderWishlistPage() {
     const grid = $("[data-wishlist-grid]");
     if (!grid) return;
-    const items = (await catalog()).filter((p) => wishlist.has(p.slug));
+    const products = await catalog();
+    if (!products) {
+      grid.textContent = "Your wishlist couldn’t load. Refresh the page to try again.";
+      return;
+    }
+    const items = products.filter((p) => wishlist.has(p.slug));
     grid.innerHTML = items.map(cardHtml).join("");
     $("[data-wishlist-empty]").hidden = items.length > 0;
     const share = $("[data-wishlist-share]");
@@ -288,8 +322,53 @@
 
   // -------------------------------------------------------------------- bag
   const CART_KEY = "store.bag";
-  let cart = storage.get(CART_KEY, []).filter((l) => l && l.slug);
-  const saveCart = () => { storage.set(CART_KEY, cart); syncCartCount(); };
+  let cart = [];
+  let requestedLines;
+  let requestedSignature;
+  let estimateError = "";
+  let estimateRefresh;
+  let reviewingRequest = false;
+  let persistCart = true;
+  function hasSavedEstimate(line) {
+    return Number.isFinite(line.unit) && line.unit >= 0 && typeof line.currency === "string" && /^[A-Z]{3}$/.test(line.currency);
+  }
+  function readCart() {
+    if (persistCart) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter((line) =>
+          typeof line?.slug === "string" && typeof line.key === "string" && Number.isSafeInteger(line.qty) && line.qty > 0
+        ).map((line) => ({ ...line, options: line.options && typeof line.options === "object" ? line.options : {} })) : [];
+      } catch { /* storage is unavailable */ }
+    }
+    return cart;
+  }
+  cart = readCart();
+  // Old saved bags used the option key as identity. New lines also distinguish
+  // an item that was removed and subsequently added again during checkout.
+  const lineId = (line) => line.id || line.key;
+  function changeCart(change) {
+    const commit = () => {
+      cart = readCart();
+      const before = JSON.stringify(cart);
+      change(cart);
+      if (persistCart && JSON.stringify(cart) !== before) {
+        try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+        catch { persistCart = false; }
+      }
+      renderCart();
+    };
+    return navigator.locks ? navigator.locks.request(CART_KEY, commit) : commit();
+  }
+  function snapshotCart() {
+    return new Map(cart.map((line) => [lineId(line), line.qty]));
+  }
+  function subtractQuantities(lines, quantityFor) {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      lines[i].qty -= quantityFor(lines[i]) || 0;
+      if (lines[i].qty <= 0) lines.splice(i, 1);
+    }
+  }
   function syncCartCount() {
     const n = cart.reduce((a, l) => a + l.qty, 0);
     $$("[data-cart-count]").forEach((c) => { c.textContent = n; c.hidden = n === 0; });
@@ -298,49 +377,137 @@
   }
   function lineKey(slug, options) { return `${slug}::${JSON.stringify(options)}`; }
   function addToCart(p, options, qty = 1) {
-    const unit = unitPrice(p, options);
+    const decision = resolveSelection(p, options, qty);
+    if (decision.enquiry || decision.errors.length) { toast(decision.errors[0] || "Please enquire about this piece."); return; }
+    const unit = decision.unit;
     const key = lineKey(p.slug, options);
-    const existing = cart.find((l) => l.key === key);
-    if (existing) existing.qty = Math.min(p.maxQuantity || 5, existing.qty + qty);
-    else cart.push({ key, slug: p.slug, name: p.name, url: p.url, image: p.image, currency: p.currency, unit, options, qty: Math.min(p.maxQuantity || 5, qty), max: p.maxQuantity || 5 });
-    saveCart();
-    renderCart();
+    return changeCart((lines) => {
+      const existing = lines.find((line) => line.key === key);
+      if (p.inventoryId && lines.some((line) => line.slug === p.slug || line.inventoryId === p.inventoryId)) {
+        toast("This one-of-a-kind piece is already in your bag. Remove it first to change the finish.");
+        return;
+      }
+      if (existing) {
+        existing.qty = Math.min(p.maxQuantity || 5, existing.qty + qty);
+        return;
+      }
+      const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+      lines.push({ id, key, slug: p.slug, inventoryId: p.inventoryId, choices: choiceIds(decision), name: p.name, url: selectionUrl(p, options), image: p.images[decision.imageIndex]?.src || p.image, currency: p.currency, unit, options, qty: Math.min(p.maxQuantity || 5, qty), max: p.maxQuantity || 5 });
+    });
   }
-  function unitPrice(p, options) {
-    let total = p.price || 0;
-    for (const o of p.options) {
-      const chosen = options[o.name];
-      const v = o.values?.find((x) => x.value === chosen);
-      if (v?.add) total += v.add;
-    }
-    return total;
+  function choiceIds(decision) {
+    return Object.fromEntries(decision.entries.map(({ id, value }) => [id, value]));
   }
   function productPriceHtml(p, options) {
     if (p.price === null || p.availability === "sold") return esc(p.priceText);
     const selected = p.options.flatMap((o) => o.values?.filter((v) => v.value === options?.[o.name]) || []);
     const sale = selected.find((v) => v.salePercent !== undefined)?.salePercent ?? p.salePercent;
     const text = options && p.options.some((o) => o.values?.some((v) => v.add))
-      ? (p.priceFrom ? "From " : "") + money(unitPrice(p, options), p.currency)
+      ? (p.priceFrom ? "From " : "") + money(resolveSelection(p, options).unit, p.currency)
       : p.priceText;
     const compare = p.compareAtPrice ? ` <s class="price__compare">${esc(money(p.compareAtPrice, p.currency))}</s>` : "";
     return `${esc(text)}${compare}${sale ? ` <span class="price__sale">${esc(sale)}% off</span>` : ""}`;
   }
+  function reconcileLine(line, product, quantities) {
+    if (!product) {
+      line.issue = "This piece is no longer listed.";
+      return;
+    }
+    const chosen = { ...line.options };
+    if (line.choices) {
+      for (const id of Object.keys(line.choices)) {
+        if (!product.options.some((o) => o.id === id)) {
+          line.issue = "An option on this piece has changed.";
+          return;
+        }
+      }
+      // The stored ids survive changes to option headings.
+      for (const key of Object.keys(chosen)) delete chosen[key];
+      for (const o of product.options) chosen[o.name] = line.choices[o.id] || "";
+    } else {
+      // Early bags stored headings. A heading-derived id can still identify the option after a rename.
+      for (const name of Object.keys(chosen)) {
+        const option = product.options.find((o) => o.id === slugify(name));
+        if (option && !Object.hasOwn(chosen, option.name) && !product.options.some((o) => o.name === name)) {
+          chosen[option.name] = chosen[name];
+          delete chosen[name];
+        }
+      }
+    }
+    const decision = resolveSelection(product, chosen, line.qty);
+    const group = quantityGroup(product, decision.entries);
+    const total = (quantities.get(group) || 0) + line.qty;
+    quantities.set(group, total);
+    line.max = product.maxQuantity;
+    line.inventoryId = product.inventoryId;
+    line.issue = decision.errors[0] || (decision.enquiry ? "This selection now needs a personal quote." : "");
+    if (total > product.maxQuantity) line.issue = `Choose up to ${product.maxQuantity} for this piece or configuration.`;
+    if (line.issue) return;
+    if (line.unit !== decision.unit || line.currency !== product.currency) {
+      const current = money(decision.unit, product.currency);
+      line.change = hasSavedEstimate(line) ? `Unit estimate changed from ${money(line.unit, line.currency)} to ${current}.` : `Please review the current unit estimate of ${current}.`;
+    }
+    line.unit = decision.unit;
+    line.currency = product.currency;
+    line.name = product.name;
+    line.url = selectionUrl(product, chosen);
+    line.image = product.images[decision.imageIndex]?.src || product.image;
+    line.choices = choiceIds(decision);
+    line.optionLabels = Object.fromEntries(decision.entries.map((e) => [e.name, e.label]));
+    // Preserve the original identity of bags created before line ids existed.
+    line.id ||= line.key;
+    line.options = chosen;
+    line.key = lineKey(product.slug, chosen);
+  }
+
+  function refreshEstimate() {
+    if (estimateRefresh) return estimateRefresh;
+    estimateRefresh = (async () => {
+      try {
+        const response = await fetch("/products.json", { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const products = new Map((await response.json()).map((p) => [p.slug, p]));
+        const quantities = new Map();
+        estimateError = "";
+        await changeCart((lines) => { for (const line of lines) reconcileLine(line, products.get(line.slug), quantities); });
+        return true;
+      } catch {
+        estimateError = "Current estimates could not be checked. Your bag is saved. Try again to continue.";
+        renderCart();
+        return false;
+      }
+    })().finally(() => { estimateRefresh = null; });
+    return estimateRefresh;
+  }
+
+  function requestSignature() {
+    return JSON.stringify(cart.map((l) => [lineId(l), l.qty, l.unit, l.currency, l.options, l.issue || "", l.change || ""]));
+  }
+
   function totals() {
     const byCurrency = {};
+    if (cart.some((l) => l.issue || !hasSavedEstimate(l))) return "Review your selections";
     cart.forEach((l) => { byCurrency[l.currency] = (byCurrency[l.currency] || 0) + l.unit * l.qty; });
     return Object.entries(byCurrency).map(([c, amt]) => money(amt, c)).join(" + ") || money(0);
   }
   function renderCart() {
     const list = $("[data-cart-lines]");
     if (!list) return;
-    const empty = !cart.length;
-    $("[data-cart-empty]").hidden = !empty;
-    $("[data-cart-foot]").hidden = empty;
+    const requesting = !$("[data-cart-request]").hidden;
+    const done = !$("[data-cart-done]").hidden;
+    if (requesting && !cart.length) showCartStep("bag");
+    $("[data-cart-empty]").hidden = done || cart.length > 0;
+    $("[data-cart-foot]").hidden = done || requesting || !cart.length;
+    const notice = $("[data-cart-notice]");
+    notice.textContent = cart.length ? estimateError : "";
+    $("[data-cart-accept]").hidden = !cart.some((l) => l.change && !l.issue);
     list.innerHTML = cart.map((l, i) => `<li class="cart-line">
       <span class="cart-line__img"><img src="${esc(l.image)}" alt=""></span>
       <div>
-        <div class="cart-line__top"><a class="cart-line__name" href="${esc(l.url)}">${esc(l.name)}</a><span class="cart-line__price">${money(l.unit * l.qty, l.currency)}</span></div>
-        <div class="cart-line__opts">${Object.entries(l.options).filter(([, v]) => v).map(([k, v]) => `<span>${esc(k)}: ${esc(v)}</span>`).join("")}</div>
+        <div class="cart-line__top"><a class="cart-line__name" href="${esc(/^\/(?!\/)[^\\]*$/.test(l.url) ? l.url : "/products/" + encodeURIComponent(l.slug) + "/")}">${esc(l.name)}</a><span class="cart-line__price">${l.issue || !hasSavedEstimate(l) ? "Needs review" : money(l.unit * l.qty, l.currency)}</span></div>
+        ${l.change ? `<p>${esc(l.change)}</p>` : ""}
+        ${l.issue ? `<p>${esc(l.issue)} <button type="button" class="btn btn--link" data-line-enquiry="${i}">Ask the atelier</button></p>` : ""}
+        <div class="cart-line__opts">${Object.entries(l.optionLabels || l.options).filter(([, v]) => v).map(([k, v]) => `<span>${esc(k)}: ${esc(v)}</span>`).join("")}</div>
         <div class="cart-line__bottom">
           <div class="qty" aria-label="Quantity">
             <button type="button" data-qty="${i}" data-delta="-1" aria-label="Decrease quantity"${l.qty <= 1 ? " disabled" : ""}>${ICON.minus}</button>
@@ -368,7 +535,15 @@
     $("[data-cart-empty]").hidden = requesting || confirmed || cart.length > 0;
     foot.hidden = requesting || confirmed || !cart.length;
     if (requesting) {
-      $("[data-cart-order-field]").value = cart.map((l) => `${l.qty} × ${l.name}${Object.keys(l.options).length ? ` (${Object.entries(l.options).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ")})` : ""} — ${money(l.unit * l.qty, l.currency)} — ${location.origin}${l.url}`).join("\n");
+      requestedLines = snapshotCart();
+      requestedSignature = requestSignature();
+      $("[name=order-items]", form).value = JSON.stringify(cart.map((l) => ({ slug: l.slug, inventoryId: l.inventoryId, options: l.choices, quantity: l.qty, unitEstimate: l.unit, currency: l.currency })));
+      $("[data-cart-order-field]").value = cart.map((line) => {
+        const options = Object.entries(line.optionLabels || line.options).filter(([, value]) => value)
+          .map(([name, value]) => `${name}: ${value}`).join(", ");
+        const label = options ? `${line.name} (${options})` : line.name;
+        return `${line.qty} × ${label} — ${money(line.unit * line.qty, line.currency)} — ${location.origin}${line.url}`;
+      }).join("\n");
       $("[data-cart-total-field]").value = totals();
       $("input[required]", form)?.focus();
     } else if (confirmed) {
@@ -381,22 +556,52 @@
     syncCartCount();
     const drawer = $('[data-drawer="cart"]');
     if (!drawer) return;
-    drawer.addEventListener("click", (e) => {
+    const refresh = () => {
+      cart = readCart();
+      if (drawer.hidden) syncCartCount(); else renderCart();
+    };
+    window.addEventListener("storage", (event) => {
+      if (event.key === CART_KEY || event.key === null) refresh();
+    });
+    window.addEventListener("pageshow", refresh);
+    drawer.addEventListener("click", async (e) => {
       const q = e.target.closest("[data-qty]");
       const r = e.target.closest("[data-remove]");
+      if (e.target.closest("[data-cart-accept]")) {
+        const reviewed = new Map(cart.map((l) => [lineId(l), l.change]));
+        if (!await refreshEstimate()) return;
+        await changeCart((lines) => {
+          for (const l of lines) if (!l.issue && l.change === reviewed.get(lineId(l))) delete l.change;
+        });
+        $("[data-cart-checkout]").focus();
+      }
+      const ask = e.target.closest("[data-line-enquiry]");
+      if (ask) {
+        const line = cart[Number(ask.dataset.lineEnquiry)];
+        if (line) openEnquiry(line, line.options, ask);
+      }
       if (q) {
-        const index = q.dataset.qty;
+        const line = cart[Number(q.dataset.qty)];
+        if (!line) return;
+        const id = lineId(line);
         const delta = q.dataset.delta;
-        const l = cart[Number(q.dataset.qty)];
-        l.qty = Math.max(1, Math.min(l.max, l.qty + Number(delta)));
-        saveCart(); renderCart();
+        await changeCart((lines) => {
+          const current = lines.find((item) => lineId(item) === id);
+          if (current) current.qty = Math.max(1, Math.min(current.max, current.qty + Number(delta)));
+        });
+        const index = String(cart.findIndex((item) => lineId(item) === id));
         const controls = $$('[data-qty]', drawer).filter((button) => button.dataset.qty === index && !button.disabled);
         (controls.find((button) => button.dataset.delta === delta) || controls[0])?.focus({ preventScroll: true });
       }
       if (r) {
         const index = Number(r.dataset.remove);
-        cart.splice(index, 1);
-        saveCart(); renderCart();
+        const line = cart[index];
+        if (!line) return;
+        const id = lineId(line);
+        await changeCart((lines) => {
+          const current = lines.findIndex((item) => lineId(item) === id);
+          if (current >= 0) lines.splice(current, 1);
+        });
         const removeButtons = $$("[data-remove]", drawer);
         (removeButtons[index] || removeButtons.at(-1) || $("[data-cart-empty] a", drawer))?.focus({ preventScroll: true });
       }
@@ -406,37 +611,68 @@
     const form = $("[data-cart-request]");
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!validate(form)) return;
-      const submitted = new Map(cart.map(({ key, qty }) => [key, qty]));
-      if (!await submitForm(form)) return;
-      for (const line of cart) line.qty -= submitted.get(line.key) || 0;
-      cart = cart.filter((line) => line.qty > 0);
-      form.reset();
-      const status = $("[data-form-status]", form);
-      if (status) status.textContent = "";
-      saveCart(); renderCart();
-      if (!drawer.hidden && !form.hidden) showCartStep("done");
-      else toast("Order request received");
+      if (!validate(form) || reviewingRequest) return;
+      reviewingRequest = true;
+      try {
+        const verified = await refreshEstimate();
+        cart = readCart();
+        const submitted = requestedLines;
+        if (!verified || !submitted || requestedSignature !== requestSignature() || cart.some((l) => l.issue || l.change)) {
+          renderCart();
+          showCartStep("bag", true);
+          toast("Your bag changed. Review the pieces before sending your request.");
+          return;
+        }
+        if (!await submitForm(form)) return;
+        const requestWasOpen = !form.hidden;
+        await changeCart((lines) => subtractQuantities(lines, (line) => submitted.get(lineId(line))));
+        $("[data-cart-reference]").textContent = "Request reference " + form.elements["request-reference"].value;
+        form.reset();
+        const status = $("[data-form-status]", form);
+        if (status) status.textContent = "";
+        if (!drawer.hidden && requestWasOpen) showCartStep("done");
+        else toast("Order request received");
+      } finally { reviewingRequest = false; }
     });
   }
   async function checkout() {
-    if (!cart.length) return;
-    if ((S.checkout?.mode || "request") !== "stripe") { showCartStep("request"); return; }
+    cart = readCart();
+    if (!cart.length) { renderCart(); return; }
     const btn = $("[data-cart-checkout]");
+    if (btn.disabled) return;
+    btn.disabled = true;
     btn.classList.add("is-busy");
     try {
+      if (!await refreshEstimate() || !cart.length) return;
+      if (cart.some((l) => l.issue || l.change)) {
+        toast("Review the changes in your bag before continuing.");
+        return;
+      }
+      if ((S.checkout?.mode || "request") !== "stripe") { showCartStep("request"); return; }
+      const submitted = snapshotCart();
       const res = await fetch("/.netlify/functions/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: cart.map((l) => ({ slug: l.slug, options: l.options, quantity: l.qty })) })
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) { location.href = data.url; return; }
+      if (res.ok && data.url && data.id) {
+        await changeCart((lines) => {
+          for (const line of lines) {
+            const qty = submitted.get(lineId(line));
+            if (qty) (line.checkouts ||= {})[data.id] = qty;
+          }
+        });
+        location.assign(data.url);
+        return;
+      }
       toast(data.message || "Checkout is unavailable right now — please send an order request instead.");
       showCartStep("request");
     } catch {
-      toast("Checkout could not be reached. Please try again.");
+      toast("Checkout could not be reached. You can send an order request.");
+      showCartStep("request");
     } finally {
+      btn.disabled = false;
       btn.classList.remove("is-busy");
     }
   }
@@ -450,42 +686,41 @@
     });
     return out;
   }
-  function validate(form) {
-    if (sendingForms.has(form)) return false;
-    let ok = true;
-    $$("[required]", form).forEach((el) => {
-      const bad = el.type === "radio" ? !$(`[name="${CSS.escape(el.name)}"]:checked`, form) : !el.value.trim() || (el.type === "email" && !/^\S+@\S+\.\S+$/.test(el.value));
-      el.classList.toggle("is-invalid", bad);
-      el.setAttribute("aria-invalid", String(bad));
-      if (bad && ok) { el.focus(); ok = false; }
-    });
-    const status = $("[data-form-status]", form);
-    if (status) { status.textContent = ok ? "" : "Please complete the highlighted fields."; status.className = `form-status${ok ? "" : " is-error"}`; }
-    return ok;
+  function selectionUrl(p, options) {
+    const url = new URL(p.url, location.origin);
+    for (const o of p.options) {
+      if (o.type !== "text" && options[o.name]) url.searchParams.set("option-" + o.id, options[o.name]);
+    }
+    return url.pathname + url.search;
   }
 
-  function bindProductForm(form, p, { onImage } = {}) {
+  function bindProductForm(form, p, { onImage, params = new URLSearchParams() } = {}) {
     const addBtn = $("[data-add-to-bag]", form);
     const enqBtn = $("[data-enquire]", form);
-    const enqLink = $("[data-enquire-link]", form);
     const note = $("[data-inquire-note]", form);
     const priceEls = $$("[data-price-display]", form.closest("[data-pdp], .quick") || document);
     const update = () => {
       const opts = selectedOptions(form);
-      let inquire = !p.purchasable;
-      for (const o of p.options) {
-        const v = o.values?.find((x) => x.value === opts[o.name]);
-        if (v?.inquire) inquire = true;
+      const inquire = resolveSelection(p, opts).enquiry;
+      const scope = form.closest("[data-pdp], .quick");
+      const more = scope?.querySelector(".quick__more");
+      if (more) more.href = selectionUrl(p, opts);
+      if (scope && p.tryon) {
+        const url = new URL(p.tryon, location.origin);
+        const selection = new URL(selectionUrl(p, opts), location.origin);
+        for (const [key, value] of selection.searchParams) url.searchParams.set(key, value);
+        const metal = form.querySelector("input[data-studio-metal]:checked")?.dataset.studioMetal;
+        if (metal) url.searchParams.set("metal", metal);
+        for (const link of $$("[data-tryon]", scope)) link.href = url.pathname + url.search + url.hash;
       }
       $$("[data-option-group]", form).forEach((fs) => {
         const checked = $("input:checked", fs);
         const label = $("[data-option-value]", fs);
-        if (checked && label) label.textContent = checked.value;
+        if (checked && label) label.textContent = checked.dataset.optionLabel || checked.value;
       });
       if (p.availability !== "sold") {
         if (addBtn) addBtn.hidden = inquire;
         if (enqBtn) { enqBtn.hidden = !inquire; enqBtn.classList.toggle("btn--solid", inquire); enqBtn.classList.toggle("btn--ghost", !inquire); }
-        if (enqLink) enqLink.hidden = !inquire;
         if (note) note.hidden = !(inquire && p.purchasable);
       }
       if (p.price !== null && p.availability !== "sold") {
@@ -510,31 +745,51 @@
     form.addEventListener("input", (e) => {
       if (e.target.matches("[data-option-text][data-uppercase]")) e.target.value = e.target.value.toUpperCase();
     });
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (form.dataset.inquire === "true") { enqBtn?.click(); return; }
       if (!validate(form)) return;
       const opts = selectedOptions(form);
-      addToCart(p, opts, 1);
+      await addToCart(p, opts, 1);
       if (form.closest("[data-quick-modal]")) closeLayer(form.closest("[data-quick-modal]"));
       window.openCart();
     });
     enqBtn?.addEventListener("click", () => openEnquiry(p, selectedOptions(form), enqBtn));
+    for (const option of p.options) {
+      const value = params.get("option-" + option.id);
+      const input = form.elements.namedItem(option.name);
+      if (!input || !option.values?.some((v) => v.value === value)) continue;
+      input.value = value;
+      const image = option.values.find((v) => v.value === value)?.image;
+      if (image !== undefined) onImage?.(image);
+    }
     update();
     return { update };
   }
 
   function openEnquiry(p, opts, trigger) {
     const modal = $("[data-enquire-modal]");
-    if (!modal) { location.href = `/pages/contact/?product=${encodeURIComponent(p.name)}`; return; }
     const form = $("form", modal);
+    if (sendingForms.has(form)) { toast("Your enquiry is being sent."); return; }
+    if (form.elements.product.value !== p.name) form.reset();
     if (form.hidden) {
       $(".form-done", modal)?.remove();
       $("[data-form-status]", form).textContent = "";
       form.hidden = false;
     }
-    const field = $("[data-enquire-options]", modal);
-    if (field) field.value = Object.entries(opts || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
+    $("#enq-title", modal).textContent = p.name;
+    $("[data-enquire-image]", modal).src = p.image;
+    form.elements.product.value = p.name;
+    form.elements["product-slug"].value = p.slug;
+    form.elements["product-url"].value = new URL(p.url, $('link[rel="canonical"]').href).href;
+    const labels = Array.isArray(p.options)
+      ? Object.fromEntries(resolveSelection(p, opts).entries.map((e) => [e.name, e.label]))
+      : p.optionLabels || opts;
+    const selection = Object.entries(labels).filter(([, value]) => value).map(([k, v]) => `${k}: ${v}`).join(", ");
+    form.elements["selected-options"].value = selection;
+    const summary = $("[data-enquire-summary]", modal);
+    summary.textContent = selection;
+    summary.hidden = !selection;
     openLayer(modal, { initialFocus: $("input[required]", form), returnFocus: trigger });
   }
 
@@ -606,7 +861,18 @@
     if (lead) { lead.dataset.origSrc = lead.src; lead.dataset.origSrcset = lead.srcset; }
 
     const form = $("[data-product-form]", pdp);
-    if (form) bindProductForm(form, p, { onImage: goToImage });
+    if (form) {
+      bindProductForm(form, p, { onImage: goToImage, params: new URLSearchParams(location.search) });
+      try {
+        const draft = JSON.parse(sessionStorage.getItem("store.quick-draft"));
+        if (draft?.url === location.pathname + location.search) {
+          for (const o of p.options.filter((o) => o.type === "text")) {
+            if (typeof draft.text[o.id] === "string") form.elements[o.name].value = draft.text[o.id];
+          }
+        }
+        sessionStorage.removeItem("store.quick-draft");
+      } catch { /* Private browsing can disable session storage. */ }
+    }
 
     // Lightbox
     const lb = $("[data-lightbox]");
@@ -650,15 +916,14 @@
       });
     }
 
-    // Modals on this page
-    $$("[data-enquire-modal], [data-quick-modal]").forEach((m) => m.addEventListener("click", (e) => { if (e.target.closest("[data-modal-close]")) closeLayer(m); }));
-
     // Recently viewed
     const RECENT_KEY = "store.recent";
-    const recent = storage.get(RECENT_KEY, []).filter((s) => s !== slug);
+    const savedRecent = storage.get(RECENT_KEY, []);
+    const recent = Array.isArray(savedRecent) ? savedRecent.filter((s) => typeof s === "string" && s !== slug) : [];
     storage.set(RECENT_KEY, [slug, ...recent].slice(0, 12));
     if (!recent.length) return;
     const all = await catalog();
+    if (!all) return;
     const recentProducts = recent.map((s) => all.find((x) => x.slug === s)).filter(Boolean).slice(0, 8);
     const section = $("[data-recent]");
     if (section && recentProducts.length) {
@@ -673,11 +938,12 @@
   // chosen metal on the product form rides along, and the heavy AR files are
   // warmed up on hover/touch so the camera starts sooner.
   function setupTryOn() {
+    if (!S.studioAssets) return;
     const warmed = new Set();
     const warm = (link) => {
       const url = new URL(link.href, location.href);
       const piece = url.searchParams.get("piece") || "Ring";
-      const files = ["/assets/js/ar-tryon.js?v=20260930-site", "/assets/js/designer.js?v=20260930-site", "/assets/vendor/mediapipe-0.10.14/vision_bundle.mjs",
+      const files = [S.studioAssets["ar-tryon"], S.studioAssets.designer, "/assets/vendor/mediapipe-0.10.14/vision_bundle.mjs",
         "/assets/vendor/mediapipe-0.10.14/wasm/vision_wasm_internal.js", "/assets/vendor/mediapipe-0.10.14/wasm/vision_wasm_internal.wasm",
         ...({ Ring: ["hand_landmarker.task"], Bracelet: ["hand_landmarker.task", "pose_landmarker_lite.task"], Earrings: ["face_landmarker.task", "hair_segmenter.tflite"], Necklace: ["pose_landmarker_full.task", "hair_segmenter.tflite"] }[piece] || []).map((f) => `/assets/models/${f}`)];
       for (const href of files) {
@@ -694,16 +960,6 @@
       const link = e.target instanceof Element && e.target.closest("[data-tryon]");
       if (link && !saveData) warm(link);
     }, { capture: true, passive: true }));
-    document.addEventListener("click", (e) => {
-      const link = e.target instanceof Element && e.target.closest("[data-tryon]");
-      if (!link) return;
-      const scope = link.closest("[data-pdp], .quick");
-      const metal = scope?.querySelector("input[data-studio-metal]:checked")?.dataset.studioMetal;
-      if (!metal) return;
-      const url = new URL(link.href, location.href);
-      url.searchParams.set("metal", metal);
-      link.href = url.pathname + url.search + url.hash;
-    }, true);
   }
 
   // ------------------------------------------------------------ quick view
@@ -716,28 +972,27 @@
       if (!btn) return;
       e.preventDefault();
       const p = await findProduct(btn.dataset.quickView);
-      if (!p) return;
+      if (!p) { toast("Quick view couldn’t load. Try again or open the product page."); return; }
       const body = $("[data-quick-body]", modal);
       body.innerHTML = quickHtml(p);
       openLayer(modal, { returnFocus: btn });
       const form = $("[data-product-form]", body);
       const track = $(".quick__track", body);
+      const link = btn.closest("[data-product-card]")?.querySelector(".card__title a");
       bindProductForm(form, p, {
+        params: new URL(link?.href || p.url, location.origin).searchParams,
         onImage: (i) => { const img = track.children[i]; if (img) track.scrollTo({ left: img.offsetLeft, behavior: "smooth" }); }
+      });
+      const more = $(".quick__more", body);
+      more.addEventListener("click", () => {
+        const text = Object.fromEntries(p.options.filter((o) => o.type === "text").map((o) => [o.id, form.elements[o.name].value]));
+        try { sessionStorage.setItem("store.quick-draft", JSON.stringify({ url: more.pathname + more.search, text })); } catch { /* optional */ }
       });
       syncWish();
     });
   }
   function quickHtml(p) {
-    let stepNo = 0;
-    const withStep = (o, html) => o.step ? `<div class="option-step"><p class="option-step__head"><span class="option-step__num">${String(++stepNo).padStart(2, "0")}</span>${esc(o.step)}</p>${html}</div>` : html;
-    const opts = p.options.map((o) => withStep(o, (() => {
-      const id = `q-${p.slug}-${o.id}`;
-      if (o.type === "text") return `<div class="option"><label class="option__label" for="${id}">${esc(o.name)}</label><input class="option__input" id="${id}" name="${esc(o.name)}" ${o.maxLength ? `maxlength="${o.maxLength}"` : ""} placeholder="${esc(o.placeholder || "")}" ${o.required ? "required" : ""} data-option data-option-text${o.uppercase ? " data-uppercase" : ""} autocomplete="off"></div>`;
-      if (o.type === "size" || o.type === "select") return `<div class="option"><label class="option__label" for="${id}">${esc(o.name)}</label><div class="select"><select id="${id}" name="${esc(o.name)}" ${o.required ? "required" : ""} data-option>${o.type === "size" ? `<option value="">Select ${esc(o.name.toLowerCase())}</option>` : ""}${o.values.map((v) => `<option value="${esc(v.value)}">${esc(v.label)}${o.showPrices ? ` — ${esc(money(p.price + (v.add || 0), p.currency))}` : ""}</option>`).join("")}</select>${ICON.chevron}</div>${o.help ? `<p class="option__help">${esc(o.help)}</p>` : ""}</div>`;
-      const sw = o.type === "swatch";
-      return `<fieldset class="option" data-option-group><legend class="option__label">${esc(o.name)}: <span class="option__value" data-option-value>${esc(o.values[0].label)}</span></legend><div class="${sw ? "option__swatches" : "option__buttons"}">${o.values.map((v, i) => `<label class="${sw ? "swatch-choice" : "pill"}"><input type="radio" name="${esc(o.name)}" value="${esc(v.value)}" ${i === 0 ? "checked" : ""} data-option ${v.add ? `data-add="${v.add}"` : ""} ${v.inquire ? "data-inquire" : ""} ${v.image !== undefined && v.image !== null ? `data-image="${v.image}"` : ""} ${v.studioMetal ? `data-studio-metal="${esc(v.studioMetal)}"` : ""}>${sw ? `<span class="swatch swatch--lg" style="--swatch:${esc(v.swatch || "#ddd")}"></span><span class="visually-hidden">${esc(v.label)}</span>` : `<span>${esc(v.label)}${o.showPrices ? ` <small>${esc(money(p.price + (v.add || 0), p.currency))}${v.salePercent ? ` · ${esc(v.salePercent)}% off` : ""}</small>` : ""}</span>`}</label>`).join("")}</div>${o.help ? `<p class="option__help">${esc(o.help)}</p>` : ""}</fieldset>`;
-    })())).join("");
+    const opts = optionFields(p, { h: esc, money, chevron: ICON.chevron, prefix: "q" });
     const sold = p.availability === "sold";
     return `<div class="quick">
       <div class="quick__media"><div class="quick__track">${p.images.map((img) => `<img src="${esc(img.src)}" alt="${esc(img.alt)}"${img.fit === "contain" ? ' style="object-fit:contain"' : ""}>`).join("")}</div></div>
@@ -751,7 +1006,7 @@
           <p class="pdp__inquire-note" data-inquire-note hidden>${ICON.info} This option is quoted personally — we'll reply with pricing.</p>
           <div class="pdp__actions">
             ${sold ? `<a class="btn btn--solid btn--block" href="${esc(p.url)}">View details</a>` : `<button type="submit" class="btn btn--solid btn--block" data-add-to-bag ${p.purchasable ? "" : "hidden"}>Add to bag</button>
-            <a class="btn btn--${p.purchasable ? "ghost" : "solid"} btn--block" href="${esc(p.url)}" data-enquire-link ${p.purchasable ? "hidden" : ""}>Enquire</a>`}
+            <button type="button" class="btn btn--${p.purchasable ? "ghost" : "solid"} btn--block" data-enquire ${p.purchasable ? "hidden" : ""}>Enquire</button>`}
             <button type="button" class="pdp__wish" data-wish="${esc(p.slug)}" aria-pressed="${wishlist.has(p.slug)}" aria-label="Save to wishlist">${ICON.heart}</button>
           </div>
           <p class="form-status" data-form-status role="status"></p>
@@ -1003,12 +1258,27 @@
       if (!sw) return;
       e.preventDefault();
       const card = sw.closest(".card");
-      $$(".swatch", card).forEach((s) => s.classList.toggle("is-active", s === sw));
+      $$(".swatch", card).forEach((s) => {
+        s.classList.toggle("is-active", s === sw);
+        if (s.dataset.choiceId) s.setAttribute("aria-pressed", String(s === sw));
+      });
+      if (sw.dataset.choiceId) {
+        for (const link of $$(".card__title a, .card__media", card)) {
+          const url = new URL(link.href);
+          url.searchParams.set("option-" + sw.dataset.choiceId, sw.dataset.choiceValue);
+          link.href = url.href;
+        }
+      }
       const img = $(".card__img:not(.card__img--hover)", card);
-      if (sw.dataset.swatchImage && img) {
+      if (img) {
         img.dataset.orig ||= img.src;
-        img.removeAttribute("srcset");
-        img.src = sw.dataset.swatchImage;
+        img.dataset.origAlt ??= img.alt;
+        img.dataset.origSrcset ??= img.srcset;
+        img.srcset = sw.dataset.swatchImage ? "" : img.dataset.origSrcset;
+        img.src = sw.dataset.swatchImage || img.dataset.orig;
+        img.alt = sw.dataset.swatchAlt || img.dataset.origAlt;
+        const hover = $(".card__img--hover", card);
+        if (hover) hover.hidden = true;
       }
     });
   }
@@ -1067,6 +1337,11 @@
         if (!terms.length) { results.innerHTML = ""; suggest.hidden = false; return; }
         const products = await catalog();
         if (current !== revision) return;
+        if (!products) {
+          results.textContent = "Search couldn’t load. Try typing again or press Enter for the search page.";
+          suggest.hidden = false;
+          return;
+        }
         const hits = products.filter((p) => matchesSearch(p.searchText || p.name, terms));
         suggest.hidden = hits.length > 0;
         results.innerHTML = hits.length
@@ -1078,41 +1353,6 @@
   }
 
   // ------------------------------------------------------------------ forms
-  const sendingForms = new WeakSet();
-  async function submitForm(form, generatedDesign) {
-    if (sendingForms.has(form)) return null;
-    sendingForms.add(form);
-    const status = $("[data-form-status]", form);
-    const btn = $('[type="submit"]', form);
-    btn?.classList.add("is-busy");
-    if (status) { status.textContent = "Sending…"; status.className = "form-status"; }
-    try {
-      const data = new FormData(form);
-      if (generatedDesign) data.set("inspiration-upload", generatedDesign);
-      const hasFile = [...data.values()].some((v) => v instanceof File && v.size);
-      const res = await fetch(form.getAttribute("action") || "/", hasFile
-        ? { method: "POST", body: data }
-        : { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() });
-      if (!res.ok) throw new Error(String(res.status));
-      if (status) { status.textContent = form.dataset.success || "Thank you — we'll be in touch shortly."; status.className = "form-status is-success"; }
-      return true;
-    } catch {
-      if (status) {
-        status.textContent = "Your submission could not be sent. Please try again.";
-        if (S.email) {
-          const email = document.createElement("a");
-          email.href = `mailto:${S.email}`;
-          email.textContent = "email the atelier";
-          status.append(" You can also ", email, ".");
-        }
-        status.className = "form-status is-error";
-      }
-      return false;
-    } finally {
-      sendingForms.delete(form);
-      btn?.classList.remove("is-busy");
-    }
-  }
   window.storeSubmitForm = submitForm;
   window.storeValidate = validate;
   function setupForms() {
@@ -1121,12 +1361,20 @@
         e.preventDefault();
         if (!validate(form)) return;
         if (await submitForm(form)) {
+          const reference = form.elements["request-reference"]?.value;
           form.reset();
+          if (form.dataset.offerContact) {
+            const link = document.createElement("a");
+            link.href = form.dataset.offerContact;
+            link.textContent = "Contact the atelier";
+            $("[data-form-status]", form)?.append(" ", link);
+          }
           if (!form.closest(".footer-news")) {
             const done = document.createElement("div");
             done.className = "form-done";
             done.tabIndex = -1;
             done.innerHTML = `${ICON.check}<p>${esc(form.dataset.success || "Thank you!")}</p>`;
+            if (reference) done.append("Request reference " + reference);
             form.hidden = true;
             form.after(done);
             done.focus();
@@ -1149,19 +1397,46 @@
   }
 
   // ---------------------------------------------------- Stripe order result
-  async function setupOrderResult() {
+  function setupOrderResult() {
     const box = $("[data-checkout-result]");
     const id = new URLSearchParams(location.search).get("session_id");
     if (!box || !id) return;
-    try {
-      const res = await fetch(`/.netlify/functions/checkout-session?id=${encodeURIComponent(id)}`);
-      const data = await res.json();
-      if (res.ok && data.paymentStatus === "paid") {
-        cart = []; saveCart();
-        $("[data-checkout-title]", box).textContent = "Thank you — your order is confirmed.";
-        $("[data-checkout-message]", box).textContent = `We've received your payment of ${data.amountLabel}${data.email ? ` and sent a receipt to ${data.email}` : ""}. We'll be in touch personally with next steps.`;
+    const title = $("[data-checkout-title]", box);
+    const message = $("[data-checkout-message]", box);
+    const retry = $("[data-checkout-retry]", box);
+    async function verify() {
+      retry.hidden = true;
+      title.textContent = "Checking your payment…";
+      message.textContent = "Please wait while we check your checkout status.";
+      try {
+        const res = await fetch(`/.netlify/functions/checkout-session?id=${encodeURIComponent(id)}`);
+        const data = await res.json();
+        if (!res.ok || data.id !== id) throw new Error("Verification unavailable");
+        if (data.paymentStatus === "paid" || (data.status === "complete" && data.paymentStatus === "no_payment_required")) {
+          await changeCart((lines) => subtractQuantities(lines, (line) => {
+            const paid = line.checkouts?.[id];
+            if (paid) delete line.checkouts[id];
+            return paid;
+          }));
+          title.textContent = "Thank you — your order is confirmed.";
+          message.textContent = data.paymentStatus === "paid"
+            ? `We've received your payment of ${data.amountLabel}. We'll be in touch with next steps.`
+            : "Your checkout is complete. No payment was due.";
+          return;
+        }
+        title.textContent = data.status === "expired" ? "Checkout expired." : "Payment is unconfirmed.";
+        message.textContent = data.status === "expired"
+          ? "Open your bag to start a new checkout or contact the atelier."
+          : "If you already submitted payment, check the status again before placing another order.";
+        retry.hidden = data.status === "expired";
+      } catch {
+        title.textContent = "We couldn’t verify your payment.";
+        message.textContent = "Check again or contact the atelier before placing another order.";
+        retry.hidden = false;
       }
-    } catch { /* keep the generic thank-you */ }
+    }
+    retry.addEventListener("click", verify);
+    verify();
   }
 
   // ------------------------------------------------------------------ reveal
@@ -1195,9 +1470,10 @@
     setupForms();
     setupOrderResult();
     setupReveal();
-    $$("[data-modal-close]").forEach((b) => b.closest(".modal") && !b.closest("[data-quick-modal]") && !b.closest("[data-enquire-modal]") && b.addEventListener("click", () => closeLayer(b.closest(".modal"))));
-    // Close the enquiry modal via its close buttons on non-product pages too.
-    $$("[data-enquire-modal]").forEach((m) => { if (!$("[data-pdp]")) m.addEventListener("click", (e) => { if (e.target.closest("[data-modal-close]")) closeLayer(m); }); });
+    const enquiry = $("[data-enquire-modal]");
+    enquiry.addEventListener("click", (e) => {
+      if (e.target.closest("[data-modal-close]")) closeLayer(enquiry);
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

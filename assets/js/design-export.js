@@ -23,7 +23,7 @@ export async function exportPieceGlb(piece, specification, { renderJob = null } 
   piece.userData = {
     schema: "tjc.preview-asset.v3", generatorVersion: GENERATOR_VERSION,
     physicalSpecification: specification, outputUnits: "metres",
-    prongClearance,
+    prongClearance, focalMount: piece.userData.focalMount,
     representation: "visual-preview", productionValidated: false,
     ...(renderJob ? { renderJob } : {}),
     limitations: ["Not a manufacturing solid", "Bump engraving requires EXT_materials_bump support; it is not carved geometry", "Appearance depends on viewer support for physical material extensions"]

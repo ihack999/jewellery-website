@@ -15,6 +15,8 @@ export function loadStore() {
   const collectionsFile = readJson(path.join(STORE, "collections.json"));
   const home = readJson(path.join(STORE, "home.json"));
 
+  if (!["request", "stripe"].includes(site.checkout?.mode || "request")) errors.push("Unknown checkout mode.");
+  if (site.checkout?.confirmationBeforePayment && site.checkout.mode === "stripe") errors.push("Written confirmation before payment requires request checkout.");
   const vocab = site.vocabulary || {};
   vocab.categories ||= {};
   vocab.metals ||= {};
@@ -70,14 +72,20 @@ export function loadStore() {
     };
   });
   const byHandle = Object.fromEntries(collections.map((c) => [c.handle, c]));
+  if (Object.keys(byHandle).length !== collections.length) errors.push("Collection handles must be unique.");
+  for (const section of home.sections || []) {
+    const handles = [...(section.collections || []), ...(section.tabs || []).map((t) => t.collection), section.collection].filter(Boolean);
+    for (const handle of handles) if (!byHandle[handle]) errors.push(`Homepage ${section.type} refers to unknown collection "${handle}".`);
+  }
   for (const c of collections) {
+    for (const slug of c.match.products || []) if (!seen.has(slug)) errors.push(`Collection "${c.handle}" refers to unknown product "${slug}".`);
     c.products = products.filter((p) => matches(p, c.match));
-    for (const t of c.tiles) if (!byHandle[t]) warnings.push(`Collection "${c.handle}" lists tile "${t}" but no collection has that handle.`);
+    for (const t of c.tiles) if (!byHandle[t]) errors.push(`Collection "${c.handle}" lists tile "${t}" but no collection has that handle.`);
     if (!c.products.length) warnings.push(`Collection "${c.handle}" currently has no products.`);
   }
   for (const p of products) {
     p.collections = collections.filter((c) => c.handle !== "all" && c.products.includes(p)).map((c) => c.handle);
-    for (const r of p.related || []) if (!seen.has(r)) warnings.push(`${p.where}: related product "${r}" does not exist.`);
+    for (const r of p.related || []) if (!seen.has(r)) errors.push(`${p.where}: related product "${r}" does not exist.`);
   }
 
   // ------------------------------------------------------------------- pages
@@ -105,6 +113,8 @@ export function loadStore() {
 }
 
 function normalizeProduct(raw, { folder, dir, where, site, errors, warnings }) {
+  if (!["request", "stripe"].includes(site.checkout?.mode || "request")) errors.push("Unknown checkout mode.");
+  if (site.checkout?.confirmationBeforePayment && site.checkout.mode === "stripe") errors.push("Written confirmation before payment requires request checkout.");
   const vocab = site.vocabulary;
   const fail = (msg) => errors.push(`${where}: ${msg}`);
   if (!raw.name) fail(`"name" is required.`);
@@ -148,7 +158,8 @@ function normalizeProduct(raw, { folder, dir, where, site, errors, warnings }) {
   const options = (raw.options || []).map((o, i) => {
     const opt = { type: "button", required: true, ...o };
     if (!opt.name) fail(`option #${i + 1} needs a "name".`);
-    opt.id = slugify(opt.name) || `option-${i + 1}`;
+    opt.id = opt.id || slugify(opt.name) || `option-${i + 1}`;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(opt.id)) fail(`Invalid option id "${opt.id}".`);
     if (opt.type === "size" && typeof opt.values === "string") opt.values = vocab[opt.values] || [];
     if (opt.type !== "text") {
       opt.values = (opt.values || []).map((v) => (typeof v === "string" ? { label: v } : v));
@@ -156,12 +167,15 @@ function normalizeProduct(raw, { folder, dir, where, site, errors, warnings }) {
       for (const v of opt.values) {
         if (v.salePercent !== undefined && !validSale(v.salePercent)) fail(`option "${opt.name}" has an invalid sale percentage.`);
         v.value ||= v.label;
+        if (typeof v.value !== "string" || !v.value.trim() || !v.label) fail(`Option "${opt.name}" needs a label and value.`);
+        if (v.add !== undefined && (!Number.isFinite(v.add) || v.add < 0)) fail(`Invalid price addition for "${opt.name}".`);
         if (v.metal && !vocab.metals[v.metal]) fail(`option "${opt.name}" uses metal "${v.metal}" which is not defined in site.json.`);
         if (v.image !== undefined && !images[v.image]) {
           warnings.push(`${where}: option "${v.label}" points to image ${v.image}, but there are only ${images.length} images (counting from 0) — ignoring it.`);
           delete v.image;
         }
       }
+      if (new Set(opt.values.map((v) => v.value)).size !== opt.values.length) fail(`Duplicate value in "${opt.name}".`);
     } else {
       opt.required = o.required ?? false;
     }
@@ -169,6 +183,9 @@ function normalizeProduct(raw, { folder, dir, where, site, errors, warnings }) {
   });
 
   const slug = slugify(raw.slug || folder);
+  if (new Set(options.map((o) => o.id)).size !== options.length || new Set(options.map((o) => o.name)).size !== options.length) fail("Option names and ids must be unique.");
+  if (raw.maxQuantity !== undefined && (!Number.isSafeInteger(raw.maxQuantity) || raw.maxQuantity < 1)) fail("maxQuantity must be a positive integer.");
+  if (availability === "one-of-a-kind" && (raw.maxQuantity ?? 1) !== 1) fail("One-of-a-kind pieces have a maximum quantity of one.");
   const tags = (raw.tags || []).map(slugify);
   return {
     ...raw,
@@ -190,6 +207,7 @@ function normalizeProduct(raw, { folder, dir, where, site, errors, warnings }) {
     options,
     details: raw.details || {},
     maxQuantity: raw.maxQuantity || (availability === "one-of-a-kind" ? 1 : 5),
+    inventoryId: availability === "one-of-a-kind" ? slug : undefined,
     purchasable: price !== null && availability !== "sold",
     sort: raw.sort ?? 999
   };

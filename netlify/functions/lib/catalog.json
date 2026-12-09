@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17T18:00:00.521Z",
+  "generatedAt": "2026-12-09T17:08:56.779Z",
   "currency": "CAD",
   "checkoutMode": "request",
   "shippingCountries": [
@@ -8,6 +8,7 @@
   ],
   "products": {
     "fancy-shape-diamond-tennis-bracelet": {
+      "slug": "fancy-shape-diamond-tennis-bracelet",
       "name": "Fancy Shape Diamond Tennis Bracelet",
       "price": 3200,
       "currency": "CAD",
@@ -16,22 +17,26 @@
       "image": "https://torontojewelscuration.com/media/white-gold-studio-40885278-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K Rose Gold",
+              "label": "14K Rose Gold",
               "add": 0,
               "inquire": false
             }
@@ -40,6 +45,7 @@
       ]
     },
     "the-linked-trio": {
+      "slug": "the-linked-trio",
       "name": "Trio",
       "price": 1200,
       "currency": "CAD",
@@ -48,82 +54,98 @@
       "image": "https://torontojewelscuration.com/media/stacked-studio-f2b86623-720.webp",
       "options": [
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 50,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 100,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 150,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 200,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 250,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 300,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 350,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 400,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 450,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 500,
               "inquire": false
             }
@@ -132,6 +154,7 @@
       ]
     },
     "the-solitaire-hand-chain": {
+      "slug": "the-solitaire-hand-chain",
       "name": "The Solitaire Hand Chain",
       "price": 598,
       "currency": "CAD",
@@ -140,44 +163,52 @@
       "image": "https://torontojewelscuration.com/media/solitaire-hand-chain-yellow-gold-studio-e9bb4ea3-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "centre-stone",
           "name": "Centre stone",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Round cubic zirconia",
+              "label": "Round cubic zirconia",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Diamond",
+              "label": "Diamond",
               "add": 0,
               "inquire": true
             },
             {
               "value": "Coloured gemstone",
+              "label": "Coloured gemstone",
               "add": 0,
               "inquire": true
             },
             {
               "value": "Birthstone",
+              "label": "Birthstone",
               "add": 0,
               "inquire": true
             }
@@ -186,6 +217,7 @@
       ]
     },
     "her-y-necklace": {
+      "slug": "her-y-necklace",
       "name": "HER Y Necklace",
       "price": 17900,
       "currency": "CAD",
@@ -194,17 +226,20 @@
       "image": "https://torontojewelscuration.com/media/her-y-necklace-yellow-gold-9e2f8ccd-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "18K Yellow Gold",
+              "label": "18K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "18K White Gold",
+              "label": "18K White Gold",
               "add": 0,
               "inquire": false
             }
@@ -213,6 +248,7 @@
       ]
     },
     "the-blush-halo-ring": {
+      "slug": "the-blush-halo-ring",
       "name": "The Blush Halo | Round Diamond & Pink Sapphire Ring",
       "price": 4500,
       "currency": "CAD",
@@ -221,109 +257,130 @@
       "image": "https://torontojewelscuration.com/media/blush-halo-studio-front-6f6d4135-720.webp",
       "options": [
         {
+          "id": "centre-diamond",
           "name": "Centre diamond",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Lab-grown round diamond",
+              "label": "Lab-grown round diamond",
               "add": 0,
               "inquire": false
             },
             {
               "value": "1.00 ct natural round diamond",
+              "label": "1.00 ct natural round diamond",
               "add": 4000,
               "inquire": false
             },
             {
               "value": "2.00 ct natural round diamond",
+              "label": "2.00 ct natural round diamond",
               "add": 12500,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -332,6 +389,7 @@
       ]
     },
     "classic-round-natural-diamond-split-shank-ring": {
+      "slug": "classic-round-natural-diamond-split-shank-ring",
       "name": "Classic Round Natural Diamond Split Shank Ring",
       "price": 10450,
       "currency": "CAD",
@@ -340,104 +398,124 @@
       "image": "https://torontojewelscuration.com/media/classic-round-natural-diamond-split-shank-ring-42ac18f3-720.webp",
       "options": [
         {
+          "id": "centre-diamond",
           "name": "Centre diamond",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "1.00 ct",
+              "label": "1.00 ct",
               "add": 0,
               "inquire": false
             },
             {
               "value": "2.00 ct",
+              "label": "2.00 ct",
               "add": 6550,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -446,6 +524,7 @@
       ]
     },
     "barbie-duet-pear-diamond-pink-sapphire-ring": {
+      "slug": "barbie-duet-pear-diamond-pink-sapphire-ring",
       "name": "Barbie Duet Pear Diamond & Pink Sapphire Ring",
       "price": 3495,
       "currency": "CAD",
@@ -454,104 +533,124 @@
       "image": "https://torontojewelscuration.com/media/barbie-duet-pear-diamond-pink-sapphire-ring-51311bc2-720.webp",
       "options": [
         {
+          "id": "stone-selection",
           "name": "Stone selection",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Lab diamond + lab-created pink sapphire",
+              "label": "Lab diamond + lab-created pink sapphire",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Natural white + natural pink diamonds",
+              "label": "Natural white + natural pink diamonds",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -560,6 +659,7 @@
       ]
     },
     "vintage-tulip-diamond-ring": {
+      "slug": "vintage-tulip-diamond-ring",
       "name": "Vintage Tulip Diamond Ring",
       "price": 1495,
       "currency": "CAD",
@@ -568,121 +668,144 @@
       "image": "https://torontojewelscuration.com/media/vintage-tulip-diamond-ring-1dfc9c6c-720.webp",
       "options": [
         {
+          "id": "gold-purity",
           "name": "Gold purity",
           "type": "select",
           "required": true,
           "values": [
             {
               "value": "10K solid gold",
+              "label": "10K solid gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K solid gold",
+              "label": "14K solid gold",
               "add": 255,
               "inquire": false
             }
           ]
         },
         {
+          "id": "gold-colour",
           "name": "Gold colour",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "Yellow Gold",
+              "label": "Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "White Gold",
+              "label": "White Gold",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -691,6 +814,7 @@
       ]
     },
     "moval-diamond-pink-sapphire-ring": {
+      "slug": "moval-diamond-pink-sapphire-ring",
       "name": "Moval Diamond Engagement Ring with Pink Sapphires",
       "price": 5900,
       "currency": "CAD",
@@ -699,87 +823,104 @@
       "image": "https://torontojewelscuration.com/media/moval-diamond-pink-sapphire-ring-6dcf11cd-720.webp",
       "options": [
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -788,6 +929,7 @@
       ]
     },
     "vintage-moval-diamond-ring": {
+      "slug": "vintage-moval-diamond-ring",
       "name": "Vintage Moval Diamond Ring",
       "price": 4900,
       "currency": "CAD",
@@ -796,109 +938,130 @@
       "image": "https://torontojewelscuration.com/media/vintage-moval-diamond-ring-d9eef750-720.webp",
       "options": [
         {
+          "id": "centre-diamond",
           "name": "Centre diamond",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "3.00 ct",
+              "label": "3.00 ct",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.00 ct",
+              "label": "4.00 ct",
               "add": 1000,
               "inquire": false
             },
             {
               "value": "5.00 ct",
+              "label": "5.00 ct",
               "add": 2300,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -907,6 +1070,7 @@
       ]
     },
     "oval-split-shank-diamond-ring": {
+      "slug": "oval-split-shank-diamond-ring",
       "name": "Elongated Oval Split-Shank Diamond Ring",
       "price": 5900,
       "currency": "CAD",
@@ -915,104 +1079,124 @@
       "image": "https://torontojewelscuration.com/media/oval-split-shank-diamond-ring-c25e3349-720.webp",
       "options": [
         {
+          "id": "centre-diamond",
           "name": "Centre diamond",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "4.00 ct",
+              "label": "4.00 ct",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.00 ct",
+              "label": "6.00 ct",
               "add": 2000,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -1021,6 +1205,7 @@
       ]
     },
     "petals-diamond-ring": {
+      "slug": "petals-diamond-ring",
       "name": "Petals Diamond Ring",
       "price": 1895,
       "currency": "CAD",
@@ -1029,109 +1214,130 @@
       "image": "https://torontojewelscuration.com/media/petals-diamond-ring-497c2e5b-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K Rose Gold",
+              "label": "14K Rose Gold",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -1140,6 +1346,7 @@
       ]
     },
     "pear-shaped-diamond-station-necklace": {
+      "slug": "pear-shaped-diamond-station-necklace",
       "name": "Pear-Shaped Diamond Station Necklace",
       "price": 1950,
       "currency": "CAD",
@@ -1149,6 +1356,7 @@
       "options": []
     },
     "pear-shaped-diamond-stud-earrings": {
+      "slug": "pear-shaped-diamond-stud-earrings",
       "name": "Pear-Shaped Lab-Grown Diamond Stud Earrings",
       "price": 1200,
       "currency": "CAD",
@@ -1157,44 +1365,52 @@
       "image": "https://torontojewelscuration.com/media/pear-shaped-diamond-stud-earrings-cc320e5d-720.webp",
       "options": [
         {
+          "id": "total-diamond-weight-per-pair",
           "name": "Total diamond weight per pair",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "1.00 CTW",
+              "label": "1.00 CTW",
               "add": 0,
               "inquire": false
             },
             {
               "value": "2.00 CTW",
+              "label": "2.00 CTW",
               "add": 700,
               "inquire": false
             },
             {
               "value": "3.00 CTW",
+              "label": "3.00 CTW",
               "add": 1900,
               "inquire": false
             },
             {
               "value": "4.00 CTW",
+              "label": "4.00 CTW",
               "add": 3000,
               "inquire": false
             }
           ]
         },
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             }
@@ -1203,6 +1419,7 @@
       ]
     },
     "pear-shaped-hidden-halo-diamond-ring": {
+      "slug": "pear-shaped-hidden-halo-diamond-ring",
       "name": "Pear-Shaped Hidden Halo Diamond Ring",
       "price": 2500,
       "currency": "CAD",
@@ -1211,121 +1428,144 @@
       "image": "https://torontojewelscuration.com/media/pear-shaped-hidden-halo-diamond-ring-858d3347-720.webp",
       "options": [
         {
+          "id": "centre-diamond",
           "name": "Centre diamond",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "1.00 ct",
+              "label": "1.00 ct",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Other carat weight",
+              "label": "Other carat weight",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "metal",
           "name": "Metal",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Other metal",
+              "label": "Other metal",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -1334,6 +1574,7 @@
       ]
     },
     "oval-diamond-emerald-three-stone-ring": {
+      "slug": "oval-diamond-emerald-three-stone-ring",
       "name": "Oval Lab Diamond & Emerald Three-Stone Engagement Ring",
       "price": 4200,
       "currency": "CAD",
@@ -1342,110 +1583,131 @@
       "image": "https://torontojewelscuration.com/media/oval-diamond-emerald-three-stone-ring-d7185df9-720.webp",
       "options": [
         {
+          "id": "centre-diamond",
           "name": "Centre diamond",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "1.00 ct oval lab diamond",
+              "label": "1.00 ct oval lab diamond",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Other carat weight",
+              "label": "Other carat weight",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "metal-preference",
           "name": "Metal preference",
           "type": "text",
           "required": false,
           "maxLength": 60
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -1454,6 +1716,7 @@
       ]
     },
     "sculptural-pear-diamond-engagement-ring": {
+      "slug": "sculptural-pear-diamond-engagement-ring",
       "name": "Pear-Shaped Sculptural Gold Engagement Ring",
       "price": null,
       "currency": "CAD",
@@ -1462,127 +1725,151 @@
       "image": "https://torontojewelscuration.com/media/sculptural-pear-diamond-engagement-ring-ba967603-720.webp",
       "options": [
         {
+          "id": "centre-stone",
           "name": "Centre stone",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Lab-grown diamond",
+              "label": "Lab-grown diamond",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Natural diamond",
+              "label": "Natural diamond",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "preferred-carat-weight",
           "name": "Preferred carat weight",
           "type": "text",
           "required": false,
           "maxLength": 30
         },
         {
+          "id": "metal",
           "name": "Metal",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Other metal",
+              "label": "Other metal",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -1591,6 +1878,7 @@
       ]
     },
     "the-solara-serpentine-ring": {
+      "slug": "the-solara-serpentine-ring",
       "name": "The Solara Serpentine Ring",
       "price": 9500,
       "currency": "CAD",
@@ -1599,164 +1887,195 @@
       "image": "https://torontojewelscuration.com/media/01-studio-a578d3af-720.webp",
       "options": [
         {
+          "id": "centre-stone",
           "name": "Centre stone",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Light yellow lab diamond",
+              "label": "Light yellow lab diamond",
               "add": 0,
               "inquire": false
             },
             {
               "value": "White lab diamond",
+              "label": "White lab diamond",
               "add": 0,
               "inquire": true
             },
             {
               "value": "Natural diamond",
+              "label": "Natural diamond",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "carat-weight",
           "name": "Carat weight",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "4.00 ct",
+              "label": "4.00 ct",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.00 ct",
+              "label": "3.00 ct",
               "add": 0,
               "inquire": true
             },
             {
               "value": "5.00 ct",
+              "label": "5.00 ct",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": true
             },
             {
               "value": "Platinum",
+              "label": "Platinum",
               "add": 0,
               "inquire": true
             },
             {
               "value": "14K Rose Gold",
+              "label": "14K Rose Gold",
               "add": 0,
               "inquire": true
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "engraving",
           "name": "Engraving",
           "type": "text",
           "required": false,
@@ -1765,6 +2084,7 @@
       ]
     },
     "the-rise-ring": {
+      "slug": "the-rise-ring",
       "name": "The Rise Ring",
       "price": 2200,
       "currency": "CAD",
@@ -1773,104 +2093,124 @@
       "image": "https://torontojewelscuration.com/media/rise-ring-polished-f726683b-720.webp",
       "options": [
         {
+          "id": "finish",
           "name": "Finish",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "High polish",
+              "label": "High polish",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Satin",
+              "label": "Satin",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -1879,6 +2219,7 @@
       ]
     },
     "signature-monogram-ring": {
+      "slug": "signature-monogram-ring",
       "name": "The Signature Monogram Ring",
       "price": 900,
       "currency": "CAD",
@@ -1887,93 +2228,111 @@
       "image": "https://torontojewelscuration.com/media/signature-monogram-ring-19d5312a-720.webp",
       "options": [
         {
+          "id": "initials",
           "name": "Initials",
           "type": "text",
           "required": true,
           "maxLength": 3
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -1982,6 +2341,7 @@
       ]
     },
     "diamond-tennis-necklace": {
+      "slug": "diamond-tennis-necklace",
       "name": "The She’s Unstoppable Tennis Necklace",
       "price": 11000,
       "currency": "CAD",
@@ -1990,34 +2350,40 @@
       "image": "https://torontojewelscuration.com/media/diamond-tennis-necklace-548a37eb-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "diamonds",
           "name": "Diamonds",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Lab-grown",
+              "label": "Lab-grown",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Natural",
+              "label": "Natural",
               "add": 0,
               "inquire": true
             }
@@ -2026,6 +2392,7 @@
       ]
     },
     "diamond-tennis-bracelet": {
+      "slug": "diamond-tennis-bracelet",
       "name": "The Quiet Power Tennis Bracelet",
       "price": 2500,
       "currency": "CAD",
@@ -2034,17 +2401,20 @@
       "image": "https://torontojewelscuration.com/media/quiet-power-tennis-bracelet-88fd9311-720.webp",
       "options": [
         {
+          "id": "diamonds",
           "name": "Diamonds",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Lab-grown",
+              "label": "Lab-grown",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Natural",
+              "label": "Natural",
               "add": 0,
               "inquire": true
             }
@@ -2053,6 +2423,7 @@
       ]
     },
     "half-eternity-band-for-your-pinky": {
+      "slug": "half-eternity-band-for-your-pinky",
       "name": "Half Eternity Pinky Band",
       "price": 900,
       "currency": "CAD",
@@ -2061,87 +2432,104 @@
       "image": "https://torontojewelscuration.com/media/half-eternity-pinky-band-9de5d2e4-720.webp",
       "options": [
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -2150,6 +2538,7 @@
       ]
     },
     "cushion-cut-diamond-ring": {
+      "slug": "cushion-cut-diamond-ring",
       "name": "1 Carat Cushion Cut Diamond Ring",
       "price": 2500,
       "currency": "CAD",
@@ -2158,104 +2547,124 @@
       "image": "https://torontojewelscuration.com/media/cushion-cut-diamond-ring-475ae5f8-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -2264,6 +2673,7 @@
       ]
     },
     "rare-blue-diamond-ring": {
+      "slug": "rare-blue-diamond-ring",
       "name": "Rare Blue Diamond Ring",
       "price": null,
       "currency": "CAD",
@@ -2272,104 +2682,124 @@
       "image": "https://torontojewelscuration.com/media/rare-blue-diamond-ring-c23ca71c-720.webp",
       "options": [
         {
+          "id": "blue-diamond",
           "name": "Blue diamond",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Lab-grown",
+              "label": "Lab-grown",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Natural",
+              "label": "Natural",
               "add": 0,
               "inquire": false
             }
           ]
         },
         {
+          "id": "ring-size",
           "name": "Ring size",
           "type": "size",
           "required": true,
           "values": [
             {
               "value": "3",
+              "label": "3",
               "add": 0,
               "inquire": false
             },
             {
               "value": "3.5",
+              "label": "3.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4",
+              "label": "4",
               "add": 0,
               "inquire": false
             },
             {
               "value": "4.5",
+              "label": "4.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5",
+              "label": "5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "5.5",
+              "label": "5.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6",
+              "label": "6",
               "add": 0,
               "inquire": false
             },
             {
               "value": "6.5",
+              "label": "6.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7",
+              "label": "7",
               "add": 0,
               "inquire": false
             },
             {
               "value": "7.5",
+              "label": "7.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8",
+              "label": "8",
               "add": 0,
               "inquire": false
             },
             {
               "value": "8.5",
+              "label": "8.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9",
+              "label": "9",
               "add": 0,
               "inquire": false
             },
             {
               "value": "9.5",
+              "label": "9.5",
               "add": 0,
               "inquire": false
             },
             {
               "value": "10",
+              "label": "10",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Not sure — help me size",
+              "label": "Not sure — help me size",
               "add": 0,
               "inquire": false
             }
@@ -2378,6 +2808,7 @@
       ]
     },
     "oval-bezel-diamond-bracelet": {
+      "slug": "oval-bezel-diamond-bracelet",
       "name": "The Oval Bezel Diamond Bracelet",
       "price": 8200,
       "currency": "CAD",
@@ -2386,17 +2817,20 @@
       "image": "https://torontojewelscuration.com/media/oval-bezel-diamond-bracelet-cb763257-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             }
@@ -2405,6 +2839,7 @@
       ]
     },
     "diamond-hand-chain-bracelet": {
+      "slug": "diamond-hand-chain-bracelet",
       "name": "Diamond Hand Chain Bracelet",
       "price": 750,
       "currency": "CAD",
@@ -2414,6 +2849,7 @@
       "options": []
     },
     "yellow-diamond-oval-stud-earrings": {
+      "slug": "yellow-diamond-oval-stud-earrings",
       "name": "Yellow Diamond Oval Studs",
       "price": null,
       "currency": "CAD",
@@ -2422,17 +2858,20 @@
       "image": "https://torontojewelscuration.com/media/yellow-diamond-oval-studs-f8fc24fe-720.webp",
       "options": [
         {
+          "id": "diamonds",
           "name": "Diamonds",
           "type": "button",
           "required": true,
           "values": [
             {
               "value": "Lab-grown",
+              "label": "Lab-grown",
               "add": 0,
               "inquire": false
             },
             {
               "value": "Natural",
+              "label": "Natural",
               "add": 0,
               "inquire": false
             }
@@ -2441,6 +2880,8 @@
       ]
     },
     "estate-cushion-halo-diamond-ring": {
+      "slug": "estate-cushion-halo-diamond-ring",
+      "inventoryId": "estate-cushion-halo-diamond-ring",
       "name": "Cushion Halo Estate Ring",
       "price": 60000,
       "currency": "CAD",
@@ -2450,6 +2891,8 @@
       "options": []
     },
     "15-carat-graduated-diamond-tennis-necklace": {
+      "slug": "15-carat-graduated-diamond-tennis-necklace",
+      "inventoryId": "15-carat-graduated-diamond-tennis-necklace",
       "name": "15 Carat Graduated Diamond Tennis Necklace",
       "price": 35000,
       "currency": "CAD",
@@ -2459,6 +2902,8 @@
       "options": []
     },
     "classic-tennis-necklace-estate-collection": {
+      "slug": "classic-tennis-necklace-estate-collection",
+      "inventoryId": "classic-tennis-necklace-estate-collection",
       "name": "The Classic Tennis Necklace",
       "price": 20000,
       "currency": "CAD",
@@ -2467,17 +2912,20 @@
       "image": "https://torontojewelscuration.com/media/classic-tennis-necklace-white-gold-6703b30a-720.webp",
       "options": [
         {
+          "id": "metal",
           "name": "Metal",
           "type": "swatch",
           "required": true,
           "values": [
             {
               "value": "14K White Gold",
+              "label": "14K White Gold",
               "add": 0,
               "inquire": false
             },
             {
               "value": "14K Yellow Gold",
+              "label": "14K Yellow Gold",
               "add": 0,
               "inquire": false
             }
@@ -2486,6 +2934,8 @@
       ]
     },
     "green-gemstone-diamond-floral-drop-earrings": {
+      "slug": "green-gemstone-diamond-floral-drop-earrings",
+      "inventoryId": "green-gemstone-diamond-floral-drop-earrings",
       "name": "Green Gemstone & Diamond Floral Drop Earrings",
       "price": null,
       "currency": "CAD",
@@ -2495,6 +2945,8 @@
       "options": []
     },
     "ladies-patek-philippe-diamond-watch": {
+      "slug": "ladies-patek-philippe-diamond-watch",
+      "inventoryId": "ladies-patek-philippe-diamond-watch",
       "name": "Ladies Patek Philippe Diamond Watch",
       "price": null,
       "currency": "CAD",
@@ -2504,6 +2956,8 @@
       "options": []
     },
     "ladies-piaget-diamond-watch": {
+      "slug": "ladies-piaget-diamond-watch",
+      "inventoryId": "ladies-piaget-diamond-watch",
       "name": "Ladies Piaget Diamond Watch",
       "price": null,
       "currency": "CAD",
@@ -2513,6 +2967,8 @@
       "options": []
     },
     "audemars-piguet-royal-oak-diamond-watch": {
+      "slug": "audemars-piguet-royal-oak-diamond-watch",
+      "inventoryId": "audemars-piguet-royal-oak-diamond-watch",
       "name": "Audemars Piguet Royal Oak Diamond Watch",
       "price": null,
       "currency": "CAD",
@@ -2522,6 +2978,7 @@
       "options": []
     },
     "rare-white-birkin": {
+      "slug": "rare-white-birkin",
       "name": "Rare White Birkin",
       "price": null,
       "currency": "CAD",

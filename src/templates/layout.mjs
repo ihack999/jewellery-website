@@ -129,9 +129,12 @@ function cartDrawer(ctx) {
           <a class="btn btn--ghost" href="${h(ctx.site.studio?.path || "/design-studio/")}">${ctx.site.studio?.editorEnabled === false ? "Start a custom request" : "Design your own"}</a>
         </div>
       </div>
+      <p class="cart-note" role="status" data-cart-notice></p>
       <ul class="cart-lines" data-cart-lines></ul>
-      ${request ? `<form class="cart-request" data-cart-request name="${h(co.requestFormName || "order-request")}" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
+      <form class="cart-request" data-cart-request name="${h(co.requestFormName || "order-request")}" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
         <input type="hidden" name="form-name" value="${h(co.requestFormName || "order-request")}">
+        <input type="hidden" name="order-items">
+        <input type="hidden" name="request-reference">
         <input type="hidden" name="order" data-cart-order-field>
         <input type="hidden" name="order-total" data-cart-total-field>
         <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
@@ -147,14 +150,16 @@ function cartDrawer(ctx) {
       <div class="form-done" data-cart-done tabindex="-1" hidden>
         ${icon("check", { size: 20 })}
         <h2 class="cart-empty__title">Request received</h2>
+        <p class="muted" data-cart-reference></p>
         <p class="muted">We'll confirm the details in writing before any payment.</p>
         <button class="btn btn--link" type="button" data-cart-back>Back to bag</button>
-      </div>` : ""}
+      </div>
     </div>
     <div class="drawer__foot" data-cart-foot hidden>
       <div class="cart-total"><span>Estimated total</span><strong data-cart-total>—</strong></div>
       <p class="cart-note">${h(co.requestNote || "")}</p>
       ${ctx.site.returnsPolicy?.short ? `<p class="cart-note cart-note--policy"><a href="/pages/shipping-returns/">${h(ctx.site.returnsPolicy.short)}</a></p>` : ""}
+      <button type="button" class="btn btn--ghost" data-cart-accept hidden>Accept updated estimate</button>
       <button type="button" class="btn btn--solid btn--block" data-cart-checkout>${request ? "Request to order" : "Checkout"}</button>
       <a class="btn btn--link" href="/shop/" data-drawer-close>Continue shopping</a>
     </div>
@@ -203,7 +208,8 @@ function footer(ctx) {
         <h2 class="footer-news__title">${h(n.title)}</h2>
         <p class="footer-news__text">${h(n.text)}</p>
       </div>
-      <form class="footer-news__form" name="${h(n.formName || "newsletter")}" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="Welcome to the list — your welcome offer is on its way.">
+      <form class="footer-news__form" name="${h(n.formName || "newsletter")}" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="${h(n.receipt || "Your signup was received.")}" data-offer-contact="${h(n.offerContact || "")}">
+        <input type="hidden" name="request-reference">
         <input type="hidden" name="form-name" value="${h(n.formName || "newsletter")}">
         <input type="hidden" name="offer" value="${h(n.title)}">
         <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
@@ -254,19 +260,21 @@ export function layout(ctx, page) {
   const og = page.ogImage || b.ogImage;
   const ogUrl = og ? (/^https?:/.test(og) ? og : absoluteUrl(b.url, og.startsWith("/media/") ? og : ctx.images.url(og, 1280))) : "";
   const preloads = (site.theme.fontFiles || []).filter((f) => f.preload).map((f) => `<link rel="preload" href="${f.src}" as="font" type="font/woff2" crossorigin>`).join("\n");
-  const imagePreload = page.preloadImage ? `<link rel="preload" as="image" href="${h(ctx.images.url(page.preloadImage, 960))}" fetchpriority="high">` : "";
+
   const jsonLd = [].concat(page.jsonLd || []).map((d) => `<script type="application/ld+json">${jsonForScript(d)}</script>`).join("\n");
   const storeConfig = {
     currency: b.currency,
     locale: b.locale,
     brand: b.name,
     email: site.contact?.email,
-    monogram: b.monogram || b.shortName || "",
+    monogram: b.monogram ?? "",
     checkout: { mode: site.checkout?.mode || "request", formName: site.checkout?.requestFormName || "order-request" },
-    catalog: `/products.json?v=${ctx.version}`,
+    catalog: "/products.json",
+    studioAssets: ctx.studioAssets,
+    studioStyle: ctx.studioAssets ? site.studio.styleProfile : undefined,
     studio: site.studio?.path || "/design-studio/"
   };
-  const gaId = b.googleAnalyticsId || "G-P3H39HP0Z6";
+  const gaId = page.path.startsWith("/order/") ? "" : b.googleAnalyticsId;
   const gaTag = gaId ? `<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=${h(gaId)}"></script>
 <script>
@@ -296,12 +304,12 @@ ${ogUrl ? `<meta property="og:image" content="${h(ogUrl)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
-${preloads}${imagePreload ? "\n" + imagePreload : ""}
+${preloads}
 <style>${themeCss(site)}</style>
 <link rel="stylesheet" href="/static/store.css?v=${ctx.assetVersion("store.css")}">
 ${page.head || ""}
 <script>window.STORE=${jsonForScript(storeConfig)};document.documentElement.classList.add("js");</script>
-<script src="/static/store.js?v=${ctx.assetVersion("store.js")}" defer></script>
+<script type="module" src="/static/store.js?v=${ctx.assetVersion("store.js")}"></script>
 ${page.scripts || ""}
 ${jsonLd}
 </head>
@@ -322,6 +330,31 @@ ${searchOverlay(ctx)}
   <div class="modal__panel" role="dialog" aria-modal="true" aria-label="Quick view" tabindex="-1">
     <button type="button" class="icon-btn modal__close" data-modal-close aria-label="Close">${icon("close")}</button>
     <div class="modal__body" data-quick-body></div>
+  </div>
+</div>
+<div class="modal modal--form" data-enquire-modal hidden>
+  <div class="modal__scrim" data-modal-close></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="enq-title" tabindex="-1">
+    <button type="button" class="icon-btn modal__close" data-modal-close aria-label="Close">${icon("close")}</button>
+    <div class="modal__body enquire">
+      <div class="enquire__product"><img data-enquire-image alt="" width="72" height="72"><div><p class="eyebrow">Enquiry</p><h2 id="enq-title">Product enquiry</h2><p data-enquire-summary hidden></p></div></div>
+      <form name="product-inquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-ajax-form data-success="Thank you — we'll be in touch personally, usually within one business day.">
+        <input type="hidden" name="request-reference">
+        <input type="hidden" name="product-slug">
+        <input type="hidden" name="form-name" value="product-inquiry">
+        <input type="hidden" name="product">
+        <input type="hidden" name="product-url">
+        <input type="hidden" name="selected-options" data-enquire-options>
+        <p class="visually-hidden"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
+        <div class="field"><label for="enq-name">Full name</label><input id="enq-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="enq-email">Email</label><input id="enq-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="enq-phone">Phone <span class="optional">(optional)</span></label><input id="enq-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="enq-msg">Message</label><textarea id="enq-msg" name="message" rows="4" placeholder="Sizing, timing, viewing an estate piece, natural vs lab-grown…"></textarea></div>
+        <label class="check"><input type="checkbox" name="wants-appointment" value="yes"><span>I'd like to book a private appointment</span></label>
+        <button class="btn btn--solid btn--block" type="submit">Send enquiry</button>
+        <p class="form-status" data-form-status role="status"></p>
+      </form>
+    </div>
   </div>
 </div>
 <div class="toasts" data-toasts aria-live="polite"></div>

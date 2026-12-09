@@ -1,3 +1,5 @@
+import { createSoftboxEnvironment, sampleSupportSurface, locateSupport } from "./jewellery-photography.js?v=20261209-photo";
+import { createBezelWallGeometry, offsetOutline } from "./bezel-geometry.js";
 import {
   WORLD_UNITS_PER_MM,
   buildJewellerySpec,
@@ -5,17 +7,17 @@ import {
   physicalMetadata
 } from "./jewellery-spec.js?v=20260911-construction-v32";
 import { createSeededRandom, normalizeSeed, createDesignVariation, createDesignDocument, readDesignDocument, createDesignHistory, designRevision } from "./design-session.js?v=20260912-side-settings";
-import { createGemstoneGeometry, gemstoneOutlinePoint } from "./gemstone-geometry.js?v=20260911-construction-v32";
-import { FINISH_PROFILES, gemOpticalParameters, metalReflectanceColor, metalFinishParameters } from "./jewellery-materials.js?v=20260912-metals";
-import { unwrapMetalBand, createCathedralShoulders } from "./metal-geometry.js?v=20260912-metals";
+import { createGemstoneGeometry, gemstoneOutline, gemstoneOutlinePoint } from "./gemstone-geometry.js?v=20260911-construction-v32";
+import { FINISH_PROFILES, gemOpticalParameters, metalReflectanceColor, metalFinishParameters } from "./jewellery-materials.js?v=20261209-photo";
+import { createProfileSweep, createCathedralShoulders } from "./metal-geometry.js?v=20261209-sweep";
 import { downloadBlob } from "./design-export.js?v=20260911-construction-v32";
-import { installGemRayMaterial, setGemRayBounces, disposeGemRayMaterial } from "./gem-ray-material.js?v=20260911-construction-v32";
+import { installGemRayMaterial, supportsSettingAlloy, setSettingAlloy, setGemRayBounces, enableSettingReflections, disposeGemRayMaterial } from "./gem-ray-material.js?v=20261209-local-metal";
 import { capSweepEnds } from "./sweep-geometry.js?v=20260911-construction-v32";
 import { resolvedGemProfile } from "./gem-appearance.js?v=20260911-construction-v32";
 import { createPatinaMaps } from "./patina-material.js?v=20260911-construction-v32";
 import { stepDampedSway } from "./jewellery-motion.js?v=20260911-construction-v32";
-import { fitProngsToGems } from "./setting-contact.js?v=20260911-construction-v32";
-import { createJewelleryAssemblies, resolveAccentSetting } from "./jewellery-assemblies.js?v=20260912-side-settings";
+import { createJewelleryGenerator } from "./jewellery-generator.js?v=20261209-local-metal";
+import { createJewelleryAssemblies, resolveAccentSetting } from "./jewellery-assemblies.js?v=20261209-bezel";
 
 const METAL_COLORS = {
   "White Gold": "#e8eef1",
@@ -467,7 +469,7 @@ const DESIGN_OPTIONS = {
   clasp: ["Lobster", "Spring Ring", "Toggle", "Box", "S-Hook", "Hidden"],
   prongCount: ["Auto", "3", "4", "5", "6", "8"],
   silhouette: Array.from(new Set(Object.values(SILHOUETTES).flat())),
-  backdrop: ["Studio White", "Velvet", "Marble", "Onyx", "Linen", "Sweep", "Concrete", "Driftwood", "Holographic", "Smoke", "Ivory"],
+  backdrop: ["Catalogue Grey", "Studio White", "Velvet", "Marble", "Onyx", "Linen", "Sweep", "Concrete", "Driftwood", "Holographic", "Smoke", "Ivory"],
   view: ["Three-Quarter", "Macro", "Top-Down", "Profile"],
   lighting: ["Daylight", "Candlelight", "Showroom", "Flash", "Sunset", "Moonlight", "Neon", "Softbox", "Gallery"]
 };
@@ -2100,7 +2102,7 @@ function composeDesignScreenshot(sourceCanvas, state) {
 
   context.fillStyle = "rgba(255, 255, 255, 0.9)";
   context.font = "600 34px Georgia, serif";
-  context.fillText(window.STORE?.brand || "Toronto Jewels Curation", 56, 84);
+  context.fillText(window.STORE?.brand || "Jewellery Design", 56, 84);
   context.font = "700 18px Arial, sans-serif";
   context.letterSpacing = "2px";
   context.fillText(`${state.piece} / ${state.stone} / ${state.metal}`.toUpperCase(), 58, 122);
@@ -2117,16 +2119,17 @@ async function attachDesignScreenshot(sourceCanvas, state) {
 
   const screenshot = composeDesignScreenshot(sourceCanvas, state);
   const blob = await canvasToBlob(screenshot);
-  const fileName = `${fileSafeName(window.STORE?.brand || "toronto-jewels")}-${fileSafeName(state.piece)}-${fileSafeName(state.stone)}-design.png`;
+  const fileName = `${fileSafeName(window.STORE?.brand || "jewellery")}-${fileSafeName(state.piece)}-${fileSafeName(state.stone)}-design.png`;
   const file = new File([blob], fileName, { type: "image/png" });
   const attachedToInput = attachFileToInput(input, file);
 
-  if (input.form) {
-    input.form.__tjGeneratedDesignFile = file;
-  }
+  // Archived forms still read the original property. Current forms receive the
+  // file explicitly, including on browsers that disallow assigning input.files.
+  if (input.form && !input.form.hasAttribute("data-custom-request")) input.form.__tjGeneratedDesignFile = file;
 
   input.dataset.generatedDesignFile = file.name;
   input.dispatchEvent(new Event("change", { bubbles: true }));
+  input.form?.dispatchEvent(new CustomEvent("studio:design-attached", { detail: { file } }));
   updateDesignUploadPreview(input, file);
 
   if (typeof URL !== "undefined") {
@@ -2314,15 +2317,9 @@ function computeRealityEnergy(state) {
   const nd = computeNoDropDefects(state);
   const e_nodrop = nd.total;
 
-  // §10 — brand memory (HDWA-FSE). e_brand = 0.10 · (1 − S_brand) keeps
-  // the house style as a soft prior — never dominates physical realism,
-  // but pulls the design toward the Toronto Jewels canon.
-  const brand = computeBrandAlignment(state);
-  const e_brand = 0.10 * (1 - brand.coherence);
-
-  const terms = { e_thickness, e_sparkle, e_prong, e_finish, e_scale, e_nodrop, e_brand };
-  const total = e_thickness + e_sparkle + e_prong + e_finish + e_scale + e_nodrop + e_brand;
-  return { total, terms, defects: nd.defects, brand };
+  const terms = { e_thickness, e_sparkle, e_prong, e_finish, e_scale, e_nodrop };
+  const total = Object.values(terms).reduce((sum, penalty) => sum + penalty, 0);
+  return { total, terms, defects: nd.defects };
 }
 
 // ---------------------------------------------------------------------------
@@ -2645,17 +2642,6 @@ function proposeGateCCorrection(state) {
     };
   }
 
-  // §10 brand drift dominates: snap the worst-misaligned axis back to
-  // the house pole using its precomputed {field, value}.
-  if (worstKey === "e_brand" && energy.brand && energy.brand.correction) {
-    const c = energy.brand.correction;
-    return {
-      field: c.field,
-      value: c.value,
-      message: `Gate-C §10 [brand/${c.axis}]: nudged to house style → ${c.value}.`
-    };
-  }
-
   switch (worstKey) {
     case "e_thickness": {
       const cur = Number(state.weight) || 1;
@@ -2738,7 +2724,6 @@ function updateRealityScore(root, state) {
     costEl.title = "Pre-CAD estimate from published alloy densities and the current mm dimensions; not a quote.";
   }
 
-  const brand = computeBrandAlignment(state);
   const issueText = issues.length
     ? issues.map((issue) => `[${issue.severity}] ${issue.code}: ${issue.message}`).join("\n  ")
     : "No failures detected by the implemented parameter rules; workshop review is still required.";
@@ -2753,7 +2738,7 @@ function updateRealityScore(root, state) {
     + `\n  gallery ${spec.setting.galleryHeightMm.toFixed(2)} mm`
     + `\n  culet clearance ${spec.setting.culetClearanceMm.toFixed(2)} mm`
     + `\n\nValidation:\n  ${issueText}`
-    + `\n\nHouse-style alignment (not physics): ${Math.round(brand.coherence * 100)}%`
+    + (window.STORE?.studioStyle === "classic" ? `\nHouse-style alignment: ${Math.round(computeBrandAlignment(state).coherence * 100)}%` : "")
     + `\nMetal mass is approximate until the production mesh is watertight.`;
 }
 
@@ -2870,6 +2855,7 @@ async function createThreeStudio(root, canvas, options = {}) {
 }
 
 async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, options) {
+  const makerMark = window.STORE?.monogram || "";
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 100);
   const model = new THREE.Group();
@@ -2905,6 +2891,8 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
   const cameraMinZ = 3.05;
   const cameraMaxZ = 7.4;
   let environmentTexture = null;
+  let tentEnvironment = null;
+  const usesPhotoStage = () => currentState.appearance === "Photographic" && currentState.lighting === "Softbox";
   let currentState = getState(root);
   let wearableBuildOptions = null;
   let currentPhysicalSpec = buildJewellerySpec(currentState);
@@ -2965,11 +2953,8 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
   const activePointers = new Map();
 
   renderer.setClearColor(0x000000, 0);
-  // AgX gives more natural highlight roll-off than ACES for jewelry; fall back
-  // gracefully on older builds of three.js.
-  renderer.toneMapping = (typeof THREE.AgXToneMapping !== "undefined")
-    ? THREE.AgXToneMapping
-    : THREE.ACESFilmicToneMapping;
+  const defaultToneMapping = THREE.AgXToneMapping ?? THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = defaultToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3043,6 +3028,12 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
   // text reads as engraved. Repeating the text 4× across the canvas width
   // gives a continuous engraving around the full circumference without
   // letter-stretching, since the cylinder UVs span [0,1] once around.
+  function hallmarkStamp({ metal, karat }) {
+    if (metal === "Platinum") return [[ "PT", karat ].filter(Boolean).join(" "), makerMark].filter(Boolean).join(" · ");
+    if (metal.includes("Gold")) return [karat, makerMark, "AU"].filter(Boolean).join(" · ");
+    return (metal === "Mirror Silver" ? [makerMark, "AG"] : [makerMark]).filter(Boolean).join(" · ");
+  }
+
   function createHallmarkTexture(text) {
     if (hallmarkTextures.has(text)) return hallmarkTextures.get(text);
     const texture = createCanvasTexture(2048, 128, (ctx, w, h) => {
@@ -3533,6 +3524,9 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       const hdrTexture = await new RGBELoader().loadAsync(TEXTURE_URLS.studioHdr);
       const pmrem = new THREE.PMREMGenerator(renderer);
       try {
+        const tent = createSoftboxEnvironment(THREE, renderer, hdrTexture);
+        tentEnvironment = tent.texture;
+        cleanup.push(() => tent.dispose());
         const target = pmrem.fromEquirectangular(hdrTexture);
         cleanup.push(() => target.dispose());
         return trackTexture(target.texture);
@@ -3542,6 +3536,11 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       }
     } catch (error) {
       root.dataset.designerTextureWarning = "studio-hdri-fallback";
+      try {
+        const tent = createSoftboxEnvironment(THREE, renderer);
+        tentEnvironment = tent.texture;
+        cleanup.push(() => tent.dispose());
+      } catch { /* Use the existing canvas fallback on limited renderers. */ }
       return createProceduralEnvironmentTexture();
     }
   }
@@ -4102,6 +4101,7 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
   }
 
   const BACKDROP_PRESETS = {
+    "Catalogue Grey": { color: 0xe9e9e9, floorColor: 0xe9e9e9, floorOpacity: 0.7, sheen: 0xffffff, plinth: 0xdbdbdb },
     Velvet:  { color: 0x141a1c, floorColor: 0x1c2326, floorOpacity: 0.42, sheen: 0xcbded5, plinth: 0x101615 },
     Marble:  { color: 0xe8e3dc, floorColor: 0xf2efe9, floorOpacity: 0.66, sheen: 0xffffff, plinth: 0xcfc6b7 },
     Onyx:    { color: 0x05080a, floorColor: 0x080a0c, floorOpacity: 0.74, sheen: 0xa6c2c9, plinth: 0x0a0d10 },
@@ -4117,6 +4117,29 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     // ring and gem read like a studio product shot.
     "Studio White": { color: 0xffffff, floorColor: 0xffffff, floorOpacity: 0.85, sheen: 0xffffff, plinth: 0xe5e7ea }
   };
+
+  const sweepCanvas = document.createElement("canvas");
+  sweepCanvas.width = 256;
+  sweepCanvas.height = 256;
+  const sweepTexture = trackTexture(new THREE.CanvasTexture(sweepCanvas));
+  sweepTexture.colorSpace = THREE.SRGBColorSpace;
+  let sweepPreset;
+  function sweepBackground(preset) {
+    if (sweepPreset !== preset) {
+      const context = sweepCanvas.getContext("2d");
+      const base = new THREE.Color(preset.floorColor);
+      const lift = base.clone().lerp(new THREE.Color(0xffffff), 0.035);
+      const gradient = context.createRadialGradient(104, 134, 8, 104, 134, 205);
+      gradient.addColorStop(0, lift.getStyle());
+      gradient.addColorStop(0.65, base.getStyle());
+      gradient.addColorStop(1, base.multiplyScalar(0.55).getStyle());
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 256, 256);
+      sweepTexture.needsUpdate = true;
+      sweepPreset = preset;
+    }
+    return sweepTexture;
+  }
 
   function applyBackdrop(name) {
     const preset = BACKDROP_PRESETS[name] || BACKDROP_PRESETS.Velvet;
@@ -4141,7 +4164,14 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     // and the cyclorama edges so the canvas reads as a clean seamless
     // sweep edge-to-edge. Cleared back to null for other backdrops so the
     // post chain's tonemap + canvas alpha keep working as before.
-    scene.background = isStudioWhite ? new THREE.Color(0xffffff) : null;
+    if (name === "Catalogue Grey" && usesPhotoStage()) {
+      // Invert the neutral tone curve on its achromatic shoulder so the
+      // background targets sRGB 233 before the bloom composite.
+      const target = new THREE.Color(0xe9e9e9).r;
+      const sceneGrey = (0.56 + 0.24 * 0.24 / (1 - target)) / renderer.toneMappingExposure;
+      scene.background = new THREE.Color().setScalar(sceneGrey);
+    } else scene.background = isStudioWhite ? new THREE.Color(0xffffff) : usesPhotoStage() ? sweepBackground(preset) : null;
+    backdrop.visible = !usesPhotoStage();
     // Expand the backdrop plane wide enough to fill the whole framing in
     // Studio White (acts as a true infinity cyc); keep the smaller size
     // for the lit display modes so the backdrop tones don't dominate.
@@ -4249,7 +4279,10 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     const mode = LIGHTING_MODES[modeName] || LIGHTING_MODES.Daylight;
     const photographic = currentState.appearance === "Photographic";
 
+    // Product photography keeps midtone alloy colour through the display transform.
+    renderer.toneMapping = usesPhotoStage() ? THREE.NeutralToneMapping : defaultToneMapping;
     renderer.toneMappingExposure = mode.exposure * (photographic ? 0.9 : 1);
+    scene.environment = usesPhotoStage() && tentEnvironment ? tentEnvironment : environmentTexture;
     scene.environmentIntensity = photographic ? 0.85 : 1;
     hemi.intensity = mode.hemi * (photographic ? 0.18 : 1);
     key.intensity = mode.key * (photographic ? 0.42 : 1);
@@ -4281,12 +4314,24 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
 
   const sparkleMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
 
+  let supportSamples = null;
+  const supportPoint = new THREE.Vector3();
+
   function applyStageVisibility() {
     const expressiveStage = !isInspecting && currentState.appearance === "Expressive";
     for (const object of [plinth, glassPlate, reflection, reflectionMirror, undersideHalo, caustics, ...softboxes]) object.visible = expressiveStage;
-    floor.visible = !isInspecting;
-    contactShadow.visible = !isInspecting;
-    contactShadowHot.visible = !isInspecting;
+    const photo = usesPhotoStage();
+    floor.visible = !isInspecting && !photo;
+    const grounded = !isInspecting && (!photo || Boolean(supportSamples?.length));
+    contactShadow.visible = grounded;
+    contactShadowHot.visible = grounded;
+    if (photo && grounded) {
+      model.updateWorldMatrix(true, false);
+      locateSupport(supportSamples, model.matrixWorld, supportPoint);
+      for (const shadow of [contactShadow, contactShadowHot]) shadow.position.copy(supportPoint);
+      contactShadow.position.y -= 0.008;
+      contactShadowHot.position.y -= 0.005;
+    }
   }
 
   // The original code scattered 34 octahedron "sparkle gems" behind the
@@ -4306,7 +4351,7 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
   //   - bloom (3 mips, falling weight)
   //   - radial vignette
   //   - per-frame film grain
-  // Tone-mapping (AgX) + sRGB conversion is applied by the renderer in the
+  // Tone-mapping + sRGB conversion is applied by the renderer in the
   // composite-to-canvas step because we use ShaderMaterial({toneMapped:true}).
   // This single pipeline costs ~1.4 ms on M-series at 1080p and lifts the
   // perceived realism dramatically — gem specular highlights now bloom into
@@ -4553,7 +4598,7 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
         "  b += texture2D(tBloom1, vUv).rgb * 0.9;",
         "  b += texture2D(tBloom2, vUv).rgb * 1.0;",
         "  col += b * bloomStrength;",
-        "  col += texture2D(tStar, vUv).rgb * starStrength;",
+        "  if (starStrength > 0.0) col += texture2D(tStar, vUv).rgb * starStrength;",
         "  float vig = 1.0 - clamp(r2 * vignette * 2.2, 0.0, 1.0);",
         "  col *= mix(1.0, vig, 0.9);",
         "  col += (rand(vUv * 2048.0 + vec2(time, -time)) - 0.5) * grain;",
@@ -4597,7 +4642,8 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       compositeMat.uniforms.chromatic.value = photographic ? 0 : 0.0009;
       compositeMat.uniforms.grain.value = photographic ? 0 : 0.012;
       compositeMat.uniforms.bloomStrength.value = photographic ? 0.005 : 0.14;
-      compositeMat.uniforms.vignette.value = photographic ? 0.12 : 0.5;
+      compositeMat.uniforms.vignette.value = photographic
+        ? (currentState.backdrop === "Catalogue Grey" ? 0 : 0.12) : 0.5;
       compositeMat.uniforms.bokehScale.value = photographic ? 0 : 0.016;
       renderer.setRenderTarget(sceneRT);
       renderer.clear();
@@ -4613,10 +4659,12 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       //     pyramid overwrites mip 0). Strength rides the design state:
       //     sparkleBurst pumps the spikes for hero shots; Gallery/Flash
       //     lighting naturally shows stronger lens diffraction.
-      fsQuad.material = starMat;
-      starMat.uniforms.tDiffuse.value = bloomMips[0][0].texture;
-      renderer.setRenderTarget(starRT);
-      renderer.render(fsScene, fsCam);
+      if (!photographic) {
+        fsQuad.material = starMat;
+        starMat.uniforms.tDiffuse.value = bloomMips[0][0].texture;
+        renderer.setRenderTarget(starRT);
+        renderer.render(fsScene, fsCam);
+      }
       const starLighting = currentState?.lighting;
       compositeMat.uniforms.starStrength.value =
         (photographic ? 0 : currentState?.sparkleBurst ? 0.55 : 0.3)
@@ -6042,27 +6090,22 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     const depth = stoneDepthMetrics(stoneSize, shape);
 
     if (setting === "Bezel") {
-      // For necklace/bracelet/earring focal stones the bezel IS the
-      // basket's upper rail — emitting both a bezel torus AND an addBasket
-      // upper rail (the old code) stacked two parallel rings ~0.05 apart
-      // ("floating collar" defect, same as the ring renderer had). Now we
-      // emit ONE bezel + 4 cardinal struts down to a single lower rail.
       const metal = materialForMetal();
       const railRadius = 0.014 * weightValue();
-      const bezelZ = stoneZ - Math.min(stoneSize * 0.03, 0.012);
-      const bezelTube = 0.024 * weightValue();
-      let bezelR = radius;
-      for (let sample = 0; sample < 12; sample += 1) {
-        const a = (Math.PI * 2 * sample) / 12;
-        bezelR = Math.max(
-          bezelR,
-          safeSettingRadiusAtZ(a, bezelZ, { stoneSize, stoneZ, shape, scaleY, tubeRadius: bezelTube })
-        );
-      }
-      const bezel = new THREE.Mesh(new THREE.TorusGeometry(bezelR, bezelTube, 24, 128), metal);
-      bezel.position.set(centerX, centerY, bezelZ);
-      bezel.scale.y = scaleY;
+      const width = stoneSize * 2 / WORLD_UNITS_PER_MM;
+      const stone = currentPhysicalSpec.centerStone;
+      const ratio = width / stone.widthMm;
+      const outline = gemstoneOutline(shape, width, stone.lengthMm * ratio);
+      const thickness = clamp(width * 0.075, 0.18, 0.58);
+      const girdle = stone.cutSolution.girdleThicknessMm * ratio;
+      const bezel = new THREE.Mesh(createBezelWallGeometry(THREE, outline, {
+        thickness, bottom: -girdle / 2 - thickness * 0.65, top: girdle / 2 + thickness * 0.25
+      }), metal);
+      bezel.name = "bezel-wall";
+      bezel.scale.setScalar(WORLD_UNITS_PER_MM);
+      bezel.position.set(centerX, centerY, stoneZ);
       parent.add(bezel);
+      const anchors = offsetOutline(outline, thickness / 2 + 0.025);
       const lowerZ = stoneZ - depth.pavilionH - railRadius * 0.45;
       const lowerR = radius * 0.68;
       const lowerRail = new THREE.Mesh(
@@ -6072,12 +6115,9 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       lowerRail.scale.y = scaleY;
       parent.add(lowerRail);
       for (let i = 0; i < 4; i += 1) {
-        const ang = (Math.PI * 2 * i) / 4 + Math.PI / 4;
-        const top = new THREE.Vector3(
-          centerX + Math.cos(ang) * bezelR * 0.92,
-          centerY + Math.sin(ang) * bezelR * 0.92 * scaleY,
-          bezelZ
-        );
+        const anchor = anchors[Math.floor((i + 0.5) * anchors.length / 4)];
+        const ang = Math.atan2(anchor[1], anchor[0]);
+        const top = new THREE.Vector3(centerX + mmToWorld(anchor[0]), centerY + mmToWorld(anchor[1]), stoneZ);
         const bot = new THREE.Vector3(
           centerX + Math.cos(ang) * lowerR,
           centerY + Math.sin(ang) * lowerR * scaleY,
@@ -6222,112 +6262,32 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
         const s = Math.sign(cR);
         cR = s * Math.pow(Math.abs(cR), 0.55);
       }
-      profile.push({
-        r: rCenter + cR * rHalf,
-        h: cH * hHalf
-      });
+      profile.push([rCenter + cR * rHalf, cH * hHalf]);
     }
 
-    // Build shared vertex grid: cols × profileSegments (both wrap).
-    const cols = segments;
-    const rows = profileSegments;
-    const positions = new Float32Array(cols * rows * 3);
-    // §2 macro relief — a real cast-and-polished band carries
-    // low-frequency variance from hand finishing: the cross-section is
-    // never identical at every angle around the finger. The existing
-    // per-vertex micro-jitter (added later in this function) lives at the
-    // *highest* spatial frequency and breaks specular noise; what reads as
-    // "physical object, not CAD" is the MIDDLE band — 2–3 cycles around
-    // the ring at ~0.35% amplitude. We modulate both radial offset (band
-    // gets fractionally heavier/lighter around the circumference) and a
-    // very gentle profile-height wobble (slight ovalization).
-    const geometryRelief = currentState.finish === "Hammered";
-    const macroAmpR = geometryRelief ? profileWidth * 0.0022 * Number(currentState.finishStrength) : 0;
-    const macroAmpH = geometryRelief ? profileHeight * 0.0016 * Number(currentState.finishStrength) : 0;
-    // Irrational frequencies so the two modes never line up and the
-    // pattern doesn't read as a designed symmetry.
-    const fR1 = 2.0, fR2 = 3.0;
-    const fH1 = 2.0, fH2 = 5.0;
-    const phR = 0.73, phH = 1.91;
-    for (let i = 0; i < cols; i += 1) {
-      const ang = (i / cols) * Math.PI * 2;
-      const twist = isTwist ? Math.sin(ang * 3) * 0.06 : 0;
-      const cx = Math.cos(ang);
-      const sy = Math.sin(ang);
-      const macroR = (Math.sin(ang * fR1 + phR) * 0.6 + Math.sin(ang * fR2 + phR * 1.7) * 0.4) * macroAmpR;
-      const macroH = (Math.sin(ang * fH1 + phH) * 0.55 + Math.sin(ang * fH2 + phH * 0.9) * 0.45) * macroAmpH;
-      for (let j = 0; j < rows; j += 1) {
-        const p = profile[j];
-        const radial = majorRadius + p.r + macroR;
-        const idx = (i * rows + j) * 3;
-        positions[idx + 0] = cx * radial;
-        positions[idx + 1] = sy * radial;
-        positions[idx + 2] = p.h + twist + macroH;
-      }
-    }
-
-    // Indices: two triangles per quad. Both i and j wrap so the band has
-    // no seams in either direction → smooth normals everywhere.
-    const indices = new Uint32Array(cols * rows * 6);
-    let k = 0;
-    for (let i = 0; i < cols; i += 1) {
-      const iNext = (i + 1) % cols;
-      for (let j = 0; j < rows; j += 1) {
-        const jNext = (j + 1) % rows;
-        const a =  i     * rows + j;
-        const b =  iNext * rows + j;
-        const c =  iNext * rows + jNext;
-        const d =  i     * rows + jNext;
-        // Winding chosen so face normals point OUTWARD from the swept tube.
-        indices[k++] = a; indices[k++] = b; indices[k++] = c;
-        indices[k++] = a; indices[k++] = c; indices[k++] = d;
-      }
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-
-    // UVs (Realism §3): U follows the band's circumference, V wraps the
-    // profile cross-section. With these UVs in place, three.js builds
-    // tangent space such that the anisotropic specular direction set by
-    // anisotropyRotation = 0 streaks ALONG the band length — exactly the
-    // direction a real polishing wheel leaves marks. Without UVs the
-    // tangent frame is per-face arbitrary and anisotropy looks like noise.
-    const uvs = new Float32Array(cols * rows * 2);
-    for (let i = 0; i < cols; i += 1) {
-      for (let j = 0; j < rows; j += 1) {
-        const uvIdx = (i * rows + j) * 2;
-        uvs[uvIdx + 0] = i / cols * Math.PI * 2 * majorRadius / mmToWorld(Number(currentState.finishScaleMm));
-        uvs[uvIdx + 1] = j / rows * Math.PI * (profileWidth + profileHeight) / mmToWorld(Number(currentState.finishScaleMm));
-      }
-    }
-    geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-    // Sub-percent organic micro-displacement: real cast → polished gold is
-    // never mathematically perfect. Adding a tiny pseudo-random perturbation
-    // breaks the dead symmetry that screams "computer" without producing
-    // visible bumps. The hash is deterministic per-vertex so the band
-    // re-renders identically. Amplitude tuned down to ~0.28% — the old
-    // 0.85% was enough to read as a faint "cast, not polished" graininess
-    // on close-ups (visible noise across the highlight).
-    const microAmp = geometryRelief ? Math.min(profileWidth, profileHeight) * 0.0018 * Number(currentState.finishStrength) : 0;
-    for (let v = 0; v < cols * rows; v += 1) {
-      const idx = v * 3;
-      // Cheap deterministic hash → [-1, 1]
-      const h1 = Math.sin(v * 12.9898) * 43758.5453;
-      const h2 = Math.sin(v * 78.233 + 4.1) * 43758.5453;
-      const h3 = Math.sin(v * 39.346 + 7.9) * 43758.5453;
-      const nx = (h1 - Math.floor(h1)) * 2 - 1;
-      const ny = (h2 - Math.floor(h2)) * 2 - 1;
-      const nz = (h3 - Math.floor(h3)) * 2 - 1;
-      positions[idx + 0] += nx * microAmp;
-      positions[idx + 1] += ny * microAmp;
-      positions[idx + 2] += nz * microAmp;
-    }
-    geometry.computeVertexNormals();
+    const hammered = currentState.finish === "Hammered" ? Number(currentState.finishStrength) : 0;
+    const microAmp = Math.min(profileWidth, profileHeight) * 0.0018 * hammered;
+    const grain = (v) => (v - Math.floor(v)) * 2 - 1;
     const finishScale = mmToWorld(Number(currentState.finishScaleMm));
-    return unwrapMetalBand(THREE, geometry, cols, rows,
-      Math.PI * 2 * majorRadius / finishScale, Math.PI * (profileWidth + profileHeight) / finishScale);
+    return createProfileSweep(THREE, {
+      columns: segments, profile, closed: true,
+      uRepeats: Math.PI * 2 * majorRadius / finishScale,
+      vRepeats: Math.PI * (profileWidth + profileHeight) / finishScale,
+      section(fraction) {
+        const a = fraction * Math.PI * 2;
+        const reliefR = (Math.sin(2*a + 0.73)*0.6 + Math.sin(3*a + 0.73*1.7)*0.4) * profileWidth * 0.0022 * hammered;
+        const reliefH = (Math.sin(2*a + 1.91)*0.55 + Math.sin(5*a + 1.91*0.9)*0.45) * profileHeight * 0.0016 * hammered;
+        const radial = new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
+        const center = radial.clone().multiplyScalar(majorRadius + reliefR);
+        center.z = reliefH + (isTwist ? Math.sin(3*a)*0.06 : 0);
+        return { center, radial, axial: new THREE.Vector3(0, 0, 1) };
+      },
+      relief: hammered ? (point, i) => {
+        point.x += grain(Math.sin(i * 12.9898) * 43758.5453) * microAmp;
+        point.y += grain(Math.sin(i * 78.233 + 4.1) * 43758.5453) * microAmp;
+        point.z += grain(Math.sin(i * 39.346 + 7.9) * 43758.5453) * microAmp;
+      } : null
+    });
   }
 
   function makeEllipticalTubeAlongCurve(curve, radialThickness, axialWidth, material, options = {}) {
@@ -7482,36 +7442,29 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
 
   function addAlgorithmicSetting(group, G, centerX, centerY, metal) {
     if (currentState.setting === "Bezel") {
-      // Bezel: a single chunky torus hugging the girdle. The bezel ring IS
-      // the head's upper rail — no separate gallery upper rail (the old
-      // code stacked a thin upper torus 0.05 below the bezel, creating a
-      // visible double-ring "floating collar" look). Vertical struts drop
-      // straight from the bezel rim to the band crown so the bezel is
-      // physically welded to the shank.
-      const bezelTube = Math.max(mmToWorld(0.52), G.galleryRadius * 0.82);
-      const bezelZ = G.gemPos.z - bezelTube * 0.18;
-      const setRot = (Number(currentState.setRotation) || 0) * Math.PI / 180;
-      const bezelPoints = samplePhysicalOutlineByArcLength(
-        G.shape,
-        G.gemHalfW + bezelTube * 0.48,
-        G.gemHalfH + bezelTube * 0.48,
-        Math.max(48, G.prongCount * 12),
-        setRot
-      ).map((p) => ({ ...p, x: p.x + centerX, y: p.y + centerY }));
-      const bezel = makePhysicalOutlineRail(bezelPoints, bezelZ, bezelTube, metal);
-      bezel.userData.manufacturing = {
-        role: "bezel-wall",
-        wallDiameterMm: (bezelTube / WORLD_UNITS_PER_MM) * 2,
-        followsStoneOutline: true
-      };
+      const stone = G.stoneSpec;
+      const thickness = clamp(stone.widthMm * 0.078, 0.26, 0.72);
+      const girdle = stone.cutSolution.girdleThicknessMm;
+      const outline = gemstoneOutline(G.shape, stone.widthMm, stone.lengthMm);
+      const bezel = new THREE.Mesh(createBezelWallGeometry(THREE, outline, {
+        thickness, bottom: -girdle / 2 - thickness * 0.8, top: girdle / 2 + thickness * 0.26
+      }), metal);
+      bezel.name = "bezel-wall";
+      bezel.scale.setScalar(WORLD_UNITS_PER_MM);
+      bezel.position.set(centerX, centerY, G.gemPos.z);
+      bezel.rotation.set((Number(currentState.stoneTilt) || 0) * Math.PI / 180, 0,
+        (Number(currentState.setRotation) || 0) * Math.PI / 180);
+      bezel.userData.manufacturing = { role: "bezel-wall", wallThicknessMm: thickness, followsStoneOutline: true };
       group.add(bezel);
+      bezel.updateMatrix();
+      const anchors = offsetOutline(outline, 0.025 + thickness / 2);
 
       // Four welded gallery struts sampled by arc length from the real outline.
       const strutR = G.galleryRadius * 0.95;
       for (let i = 0; i < 4; i += 1) {
-        const p = bezelPoints[Math.floor((i + 0.5) * bezelPoints.length / 4) % bezelPoints.length];
-        const ang = Math.atan2(p.y - centerY, p.x - centerX);
-        const top = new THREE.Vector3(p.x, p.y, bezelZ);
+        const p = anchors[Math.floor((i + 0.5) * anchors.length / 4)];
+        const top = new THREE.Vector3(p[0], p[1], -girdle / 2).applyMatrix4(bezel.matrix);
+        const ang = Math.atan2(top.y - centerY, top.x - centerX);
         const bot = new THREE.Vector3(
           centerX + Math.cos(ang) * G.basketLowerR,
           centerY + Math.sin(ang) * G.basketLowerR * G.prongScaleY,
@@ -7524,7 +7477,7 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
         G.basketLowerR,
         G.basketLowerR * G.prongScaleY,
         48,
-        setRot
+        bezel.rotation.z
       ).map((p) => ({ ...p, x: p.x + centerX, y: p.y + centerY }));
       group.add(makePhysicalOutlineRail(lowerPoints, G.basketLowerZ, G.galleryRadius, metal));
       return; // skip the generic basket (which would re-add an upper rail)
@@ -7739,6 +7692,7 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       else if (silhouette === "Tapered Shank") { bandW *= 0.7; bandH *= 0.82; }
       const bandGeometry = makeBandGeometry(G.bandMajorR, bandW, bandH, style);
       const band = new THREE.Mesh(bandGeometry, metal);
+      band.name = "shank";
       group.add(band);
     }
 
@@ -7754,14 +7708,7 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     // continuous inside surface (split shank / stacked) where it would
     // poke through the metal at z ≠ 0.
     if (style !== "Bypass" && silhouette !== "Split Shank" && silhouette !== "Stacked Double") {
-      const karat = currentState.karat || "";
-      const metalName = currentState.metal || "";
-      const mark = (typeof window !== "undefined" && window.STORE?.monogram) || "TJC";
-      const stamp = metalName === "Platinum"
-        ? `PT ${karat} \u00b7 ${mark}`
-        : metalName.includes("Gold") ? `${karat} \u00b7 ${mark} \u00b7 AU`
-        : metalName === "Mirror Silver" ? `${mark} \u00b7 AG` : mark;
-      const hallmarkTex = createHallmarkTexture(stamp);
+      const hallmarkTex = createHallmarkTexture(hallmarkStamp(currentState));
       const hallmarkMat = materialForMetal();
       hallmarkMat.bumpMap = hallmarkTex;
       hallmarkMat.bumpScale = -0.004;
@@ -8194,6 +8141,8 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       // hole receives the post). Default torus is in the XY plane (axis = Z),
       // which IS what we want for a back facing the post's Z-axis. Reset rot:
       backing.rotation.set(0, 0, 0);
+      post.name = "ear-post";
+      backing.name = "earring-back";
       group.add(post, backing);
       post.userData.wearableFixed = true;
       backing.userData.wearableFixed = true;
@@ -8310,6 +8259,25 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     return enableShadows(group);
   }
 
+  const compareMount = root.querySelector("[data-compare-setting]");
+  const opticsReadout = root.querySelector("[data-optics-report]");
+  let rayReport = "";
+  function reportSettingLight() {
+    const count = Number(root.dataset.settingReflectionStones);
+    const enabled = count > 0 && (compareMount?.checked ?? true);
+    root.dataset.settingReflectionsEnabled = String(enabled);
+    if (compareMount) compareMount.disabled = !count;
+    const settingReport = enabled ? ` ${count} ${count === 1 ? "stone samples" : "stones sample"} nearby metal at facet reflections and ray exits. Rays through openings reach the environment.`
+      : count ? " Local metal reflections are switched off." : "";
+    if (opticsReadout) opticsReadout.textContent = rayReport + settingReport;
+  }
+  function switchSettingLight() {
+    model.traverse(mesh => enableSettingReflections(mesh, compareMount.checked));
+    reportSettingLight();
+  }
+  compareMount?.addEventListener("change", switchSettingLight);
+  cleanup.push(() => compareMount?.removeEventListener("change", switchSettingLight));
+
   function configureGemOptics(piece) {
     const candidates = [];
     if (currentState.opticsMode !== "Fast" && environmentTexture) {
@@ -8323,17 +8291,23 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     }
     const originals = new Set();
     let count = 0;
+    let mounted = 0;
     let unsupported = 0;
     for (const { mesh, width, profile } of candidates.sort((first, second) => second.width - first.width).slice(0, 80)) {
       try {
         const smallGem = width < 4 || currentState.piece === "Bracelet";
         mesh.userData.gemBounceLimit = smallGem ? 6 : 20;
         const original = installGemRayMaterial(THREE, mesh, {
+          studioMean: usesPhotoStage() ? tentEnvironment?.userData.studioMeanRadiance : null,
           dispersion: profile.dispersion || 0,
           strength: smallGem ? 0 : Number(currentState.dispersionStrength),
           bounces: Math.min(Number(currentState.gemBounces), qualityTier === 2 ? 8 : 20, mesh.userData.gemBounceLimit)
         });
-        if (original) { originals.add(original); count += 1; }
+        if (original) {
+          originals.add(original); count += 1;
+          if (mesh.userData.optics.settingTriangles) mounted += 1;
+          enableSettingReflections(mesh, compareMount?.checked ?? true);
+        }
         else unsupported += 1;
       } catch {
         unsupported += 1;
@@ -8343,11 +8317,71 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) originals.delete(material);
     });
     originals.forEach((material) => material.dispose());
+    root.dataset.settingReflectionStones = String(mounted);
     root.dataset.designerOptics = count ? "gem-bvh-rgb" : "raster";
-    const readout = root.querySelector("[data-optics-report]");
-    if (readout) readout.textContent = count
-      ? `${count} gems use internal BVH rays, including side stones. Small gems use 6 bounces without dispersion; larger gems use the requested adaptive budget. ${Math.max(0, candidates.length - count)} crystals use raster fallback. Rays do not trace setting geometry; use Cycles for scene-wide transport.`
-      : "Physical raster materials are active. Opal and moonstone use translucent body color, onyx is opaque; supported clear crystals can use internal ray tracing.";
+    rayReport = count
+      ? `${count} ${count === 1 ? "crystal uses" : "crystals use"} internal ray tracing. Small gems use up to six bounces. ${candidates.length - count} use raster fallback.`
+      : "Physical raster materials are active.";
+    reportSettingLight();
+  }
+
+  function familyAdapter(build) {
+    return (context) => {
+      const previous = { state: currentState, spec: currentPhysicalSpec, random, wearable: wearableBuildOptions };
+      try {
+        currentState = context.state;
+        currentPhysicalSpec = context.spec;
+        random = context.random;
+        wearableBuildOptions = context.wearable;
+        return build();
+      } finally {
+        currentState = previous.state;
+        currentPhysicalSpec = previous.spec;
+        random = previous.random;
+        wearableBuildOptions = previous.wearable;
+      }
+    };
+  }
+
+  const generatePiece = createJewelleryGenerator(THREE, sanitizeDesignState, {
+    Ring: familyAdapter(buildRing), Necklace: familyAdapter(buildNecklace),
+    Bracelet: familyAdapter(buildBracelet), Earrings: familyAdapter(buildEarrings)
+  });
+
+  function updateSingleAlloy(next) {
+    if (currentState.twoTone || [currentState.metal, next.metal].some(m => m === "Two-Tone Mix" || m === "Bronze Patina")) return false;
+    const previous = metalReflectanceColor(THREE, currentState.metal, currentState.karat);
+    const colour = metalReflectanceColor(THREE, next.metal, next.karat);
+    const metals = new Set(), stones = [], hallmarks = [];
+    let supported = true;
+    model.traverse(part => {
+      if (!part.isMesh) return;
+      if (part.userData.isGem) {
+        stones.push(part);
+        if (!supportsSettingAlloy(part, previous)) supported = false;
+      }
+      if (part.userData.isHallmark) hallmarks.push(part);
+      for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
+        if (!material.userData.metalAppearance) continue;
+        if (material.userData.metalAppearance.metal !== currentState.metal || !material.color.equals(previous)) supported = false;
+        metals.add(material);
+      }
+    });
+    if (!supported || !metals.size) return false;
+    for (const material of metals) {
+      material.color.copy(colour);
+      Object.assign(material.userData.metalAppearance, { metal: next.metal, karat: next.karat });
+      material.name = `${next.metal} · ${next.karat} · ${next.finish}`;
+    }
+    for (const mesh of hallmarks) mesh.material.bumpMap = createHallmarkTexture(hallmarkStamp(next));
+    for (const mesh of stones) setSettingAlloy(mesh, colour);
+    currentPhysicalSpec = buildJewellerySpec(next);
+    model.traverse(part => {
+      if (!part.userData.jewellerySpec) return;
+      part.userData.jewellerySpec = currentPhysicalSpec;
+      part.userData.physical = physicalMetadata(currentPhysicalSpec);
+    });
+    return true;
   }
 
   function rebuild(state) {
@@ -8360,24 +8394,21 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       if (changed.includes("backdrop")) applyBackdrop(currentState.backdrop);
       return;
     }
-    currentState = sanitizeDesignState(state);
-    currentPhysicalSpec = buildJewellerySpec(currentState);
-    random = createSeededRandom(`${currentState.seed}:construction`);
+    if (model.children.length && changed.every(key => key === "metal" || key === "karat") && updateSingleAlloy(nextState)) {
+      currentState = nextState;
+      root.dataset.designerMaterialUpdate = "alloy-delta";
+      return;
+    }
+    root.dataset.designerMaterialUpdate = "rebuild";
+    currentState = nextState;
     clearModel();
     applyLightingMode(currentState.lighting);
     applyBackdrop(currentState.backdrop);
     applyView(currentState.view);
     applyPieceOptionVisibility(currentState.piece);
 
-    const builders = {
-      Ring: buildRing,
-      Necklace: buildNecklace,
-      Bracelet: buildBracelet,
-      Earrings: buildEarrings
-    };
-
-    const pieceGroup = (builders[currentState.piece] || buildRing)();
-    const contacts = fitProngsToGems(THREE, pieceGroup, WORLD_UNITS_PER_MM);
+    const { piece: pieceGroup, spec, contacts, focalStone: largestGem } = generatePiece(currentState);
+    currentPhysicalSpec = spec;
     root.dataset.designerProngIntersections = String(contacts.remainingIntersections);
     const contactReadout = root.querySelector("[data-setting-contact-report]");
     if (contactReadout) {
@@ -8389,10 +8420,9 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     const physicalSize = physicalBox.getSize(new THREE.Vector3());
     if (["Necklace", "Bracelet"].includes(currentState.piece)) pieceGroup.position.sub(physicalBox.getCenter(new THREE.Vector3()));
     pieceGroup.updateMatrixWorld(true);
-    let largestGem = null;
-    pieceGroup.traverse((mesh) => {
-      if (mesh.userData.isGem && (!largestGem || (mesh.geometry.userData.dimensionsMm?.width || 0) > (largestGem.geometry.userData.dimensionsMm?.width || 0))) largestGem = mesh;
-    });
+    const resting = currentState.piece === "Ring" || (currentState.piece === "Bracelet" && ["Cuff", "Bangle"].includes(currentState.silhouette));
+    supportSamples = usesPhotoStage() && resting ? sampleSupportSurface(THREE, pieceGroup) : null;
+    model.userData.overviewFocus = usesPhotoStage() ? new THREE.Box3().setFromObject(pieceGroup).getCenter(new THREE.Vector3()) : null;
     model.userData.detailFocus = largestGem ? new THREE.Box3().setFromObject(largestGem).getCenter(new THREE.Vector3()) : new THREE.Vector3();
     model.userData.detailScale = clamp(Math.max(physicalSize.x, physicalSize.y) / Math.max(mmToWorld(12), mmToWorld(largestGem?.geometry.userData.dimensionsMm?.width || 6) * 4), 1, 18);
     // Hanging pieces get a sway pivot at their top anchor so the dangle
@@ -8428,7 +8458,10 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       model.add(pieceGroup);
     }
     model.scale.setScalar(1);
-    if (currentState.piece === "Ring") {
+    if (usesPhotoStage()) {
+      const extent = Math.max(physicalSize.x, physicalSize.y, physicalSize.z, 0.001);
+      model.scale.setScalar(2.68 / extent);
+    } else if (currentState.piece === "Ring") {
       model.scale.setScalar(0.64);
     } else {
       // Non-ring pieces are now genuinely mm-true (units = mm × 0.12), so a
@@ -8506,6 +8539,14 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
       const visible = proximity > 0.06;
       contactShadow.visible = visible;
       contactShadowHot.visible = visible;
+    }
+
+    if (usesPhotoStage() && supportSamples) {
+      const width = Math.max(0.3, physicalSize.x * model.scale.x);
+      contactShadow.scale.set(width * 0.56, width * 0.29, 1);
+      contactShadowHot.scale.set(width * 0.17, width * 0.085, 1);
+      contactShadow.material.opacity = 0.38;
+      contactShadowHot.material.opacity = 0.46;
     }
 
     resize();
@@ -8674,8 +8715,9 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
     // inspect pan offsets ride on top of that baseline.
     const baseX = model.userData.defaultX ?? 0;
     const baseY = model.userData.defaultY ?? 0;
-    const focus = model.userData.detailActive
-      ? model.userData.detailFocus.clone().multiplyScalar(model.scale.x).applyQuaternion(model.quaternion)
+    const focalPoint = model.userData.detailActive ? model.userData.detailFocus : model.userData.overviewFocus;
+    const focus = focalPoint
+      ? focalPoint.clone().multiplyScalar(model.scale.x).applyQuaternion(model.quaternion)
       : new THREE.Vector3();
     const targetX = (isInspecting ? inspectPanX : baseX) - focus.x;
     const targetY = (isInspecting ? baseY + inspectPanY : baseY) - focus.y;
@@ -8964,30 +9006,7 @@ async function createThreeStudioScene(root, canvas, THREE, renderer, cleanup, op
      * longer needed; materials are fresh per build so dispose is safe.
      */
     buildPiece(state, options = null) {
-      const prev = currentState;
-      const prevSpec = currentPhysicalSpec;
-      const previousRandom = random;
-      const previousWearable = wearableBuildOptions;
-      try {
-        wearableBuildOptions = options?.wearable ? options : null;
-        currentState = sanitizeDesignState(state || prev);
-        currentPhysicalSpec = buildJewellerySpec(currentState);
-        random = createSeededRandom(`${currentState.seed}:construction`);
-        const builders = {
-          Ring: buildRing,
-          Necklace: buildNecklace,
-          Bracelet: buildBracelet,
-          Earrings: buildEarrings
-        };
-        const piece = (builders[currentState.piece] || buildRing)();
-        fitProngsToGems(THREE, piece, WORLD_UNITS_PER_MM);
-        return piece;
-      } finally {
-        currentState = prev;
-        currentPhysicalSpec = prevSpec;
-        random = previousRandom;
-        wearableBuildOptions = previousWearable;
-      }
+      return generatePiece(state || currentState, options).piece;
     }
   };
 }
@@ -9828,7 +9847,8 @@ function setupDesignerGate() {
     return;
   }
 
-  if (window.location.hash !== DESIGN_STUDIO_HASH) {
+  const openOnArrival = Boolean(root.closest("[data-studio-shell]")) || window.location.hash === DESIGN_STUDIO_HASH;
+  if (!openOnArrival) {
     root.hidden = true;
     if (closeButton) {
       closeButton.hidden = true;
@@ -9857,7 +9877,7 @@ function setupDesignerGate() {
     }
   });
 
-  if (window.location.hash === DESIGN_STUDIO_HASH) {
+  if (openOnArrival) {
     openDesignStudio(root, { scroll: false });
   }
 }
