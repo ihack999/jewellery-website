@@ -7,17 +7,71 @@ if (form) {
   const input = picker?.querySelector("input[type=file]");
   const fileLabel = picker?.querySelector("[data-file-name]");
   const defaultFileLabel = fileLabel?.textContent;
+  const attachment = form.querySelector("[data-brief-attachment]");
+  const fileFeedback = form.querySelector("[data-file-feedback]");
+  const thumb = attachment?.querySelector("img");
+  let previewUrl;
   let studioFile;
+  function clearPreview() {
+    if (!thumb) return;
+    thumb.hidden = true;
+    thumb.removeAttribute("src");
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = undefined;
+  }
+  thumb?.addEventListener("error", () => { thumb.hidden = true; });
   input?.addEventListener("change", () => {
     studioFile = undefined;
-    if (fileLabel) fileLabel.textContent = input.files?.[0]?.name || defaultFileLabel;
+    const file = input.files?.[0];
+    if (fileLabel) fileLabel.textContent = file?.name || defaultFileLabel;
+    if (fileFeedback) fileFeedback.textContent = "";
+    if (!attachment) return;
+    clearPreview();
+    attachment.hidden = !file;
+    if (file?.type.startsWith("image/")) {
+      previewUrl = URL.createObjectURL(file);
+      thumb.src = previewUrl;
+      thumb.hidden = false;
+    }
   });
   form.addEventListener("studio:design-attached", ({ detail }) => {
     studioFile = detail.file;
     if (fileLabel) fileLabel.textContent = studioFile.name;
   });
-  ["dragenter", "dragover"].forEach((t) => picker?.addEventListener(t, () => picker.classList.add("is-drag")));
-  ["dragleave", "drop"].forEach((t) => picker?.addEventListener(t, () => picker.classList.remove("is-drag")));
+  attachment?.querySelector("[data-remove-reference]").addEventListener("click", () => {
+    input.value = "";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.focus();
+  });
+  for (const type of ["dragenter", "dragover"]) {
+    picker?.addEventListener(type, event => {
+      if (!event.dataTransfer?.types.includes("Files")) return;
+      event.preventDefault();
+      picker.classList.add("is-drag");
+    });
+  }
+  picker?.addEventListener("dragleave", () => picker.classList.remove("is-drag"));
+  picker?.addEventListener("drop", event => {
+    event.preventDefault();
+    picker.classList.remove("is-drag");
+    const files = event.dataTransfer?.files;
+    const status = fileFeedback || form.querySelector("[data-form-status]");
+    if (files?.length !== 1 || (files[0].type && !files[0].type.startsWith("image/"))) {
+      status.textContent = "Choose one reference image.";
+      return;
+    }
+    try {
+      input.files = files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      status.textContent = "";
+    } catch {
+      status.textContent = "Use the photo picker to attach your image.";
+    }
+  });
+  form.addEventListener("invalid", event => {
+    const details = event.target.closest("details");
+    if (details) details.open = true;
+  }, true);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -26,6 +80,7 @@ if (form) {
   });
 
   function done() {
+    clearPreview();
     form.hidden = true;
     const box = document.createElement("div");
     box.className = "form-done";
@@ -40,4 +95,23 @@ if (form) {
     form.after(box);
     box.focus();
   }
+}
+
+// Each view is also a normal image link for opening or saving the reference.
+const study = document.querySelector("[data-bracelet-study]");
+if (study) {
+  const image = study.querySelector("#study-image");
+  const caption = study.querySelector("#study-caption");
+  study.addEventListener("click", event => {
+    const view = event.target.closest("[data-study-view]");
+    if (!view || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (view.hasAttribute("aria-current")) return;
+    study.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    view.setAttribute("aria-current", "true");
+    image.srcset = view.dataset.srcset;
+    image.src = view.dataset.src;
+    image.alt = view.dataset.alt;
+    caption.textContent = view.dataset.caption;
+  });
 }

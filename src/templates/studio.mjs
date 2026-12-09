@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { h, ROOT } from "../lib/util.mjs";
 import { icon, breadcrumbs } from "./components.mjs";
+import { bespokeHero, commissionOpening, braceletStudy, commissionQuestions } from "./bespoke.mjs";
 
 const MARKUP = path.join(ROOT, "src", "studio", "studio-markup.html");
 
@@ -13,14 +14,13 @@ function requestForm(ctx) {
   return `<section class="section request" id="request-form" aria-labelledby="request-title">
   <div class="wrap request__grid">
     <div class="request__intro">
-      <p class="eyebrow">Custom request</p>
-      <h2 class="section-title" id="request-title">Tell us what you're imagining.</h2>
-      <p>${editor ? "Send your studio design — or just an idea and a reference photo." : "Share an idea, a sketch or a reference photo."} We review every request personally and reply with next steps, a recommended direction and a quote.</p>
-      <ol class="request__steps">
-        <li><span>01</span><div><strong>Share the idea</strong><p>${editor ? "Your 3D design, references, budget and timing." : "Your references, budget and timing."}</p></div></li>
-        <li><span>02</span><div><strong>Refine together</strong><p>Stone, metal, proportions and wearability — in person in Toronto or virtually.</p></div></li>
-        <li><span>03</span><div><strong>Approve &amp; create</strong><p>Price and timing are confirmed in writing before any work begins.</p></div></li>
-      </ol>
+      <p class="${editor ? "eyebrow" : "commission-kicker"}">Your design brief</p>
+      <h2 class="section-title" id="request-title">Tell us about<br><em>your piece.</em></h2>
+      <p>${editor ? "Send your studio design, or start with a photo and a few words." : "A photo, a favourite detail, or a few words about the person who will wear it. Start wherever you are."}</p>
+      <div class="request__reply">
+        <strong>What happens next</strong>
+        <p>The atelier reviews your brief and usually replies within one business day. We’ll work through materials, price and timing with you before you commit.</p>
+      </div>
       ${editor ? `<a class="btn btn--ghost" href="#design-studio">${icon("cube", { size: 18 })} Back to the 3D studio</a>` : ""}
     </div>
 
@@ -44,11 +44,26 @@ function requestForm(ctx) {
         </div>
       </div>
 
-      <div class="form-grid">
-        <div class="field"><label for="full-name">Full name</label><input id="full-name" name="full-name" autocomplete="name" required></div>
-        <div class="field"><label for="email-address">Email</label><input id="email-address" name="email-address" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="phone-number">Phone <span class="optional">(optional)</span></label><input id="phone-number" name="phone-number" type="tel" autocomplete="tel"></div>
-        <div class="field"><label for="piece-type">Piece</label><input id="piece-type" name="piece-type" list="piece-types" placeholder="Ring, necklace, bracelet, earrings…" required><datalist id="piece-types"><option value="Ring"><option value="Engagement ring"><option value="Necklace"><option value="Bracelet"><option value="Earrings"></datalist></div>
+      <p class="brief-required" id="brief-required">Only your piece, name and email are required.</p>
+      <fieldset class="brief-group"><legend>Your idea</legend><div class="form-grid">
+        <div class="field field--wide"><label for="piece-type">Piece</label><input id="piece-type" name="piece-type" list="piece-types" placeholder="Choose or describe a piece" aria-describedby="brief-required" required><datalist id="piece-types"><option value="Ring"><option value="Engagement ring"><option value="Necklace"><option value="Bracelet"><option value="Earrings"></datalist></div>
+        <div class="field field--wide"><label for="description">Tell us about it</label><textarea id="description" name="description" rows="5" placeholder="What you love, what you'd change, who it's for…"></textarea></div>
+        <div class="field field--wide">
+          <span class="field__label" id="inspiration-label">Inspiration</span>
+          <div class="file-drop" data-file-picker>
+            <input id="inspiration-upload" name="inspiration-upload" type="file" accept="image/*" aria-labelledby="inspiration-label photo-action" data-file-input>
+            <label for="inspiration-upload">
+              ${icon("sparkle", { size: 22 })}
+              <strong id="photo-action">Add a reference photo</strong>
+              <span data-file-name>${editor ? "Your 3D design is attached here automatically when you send it from the studio." : "Choose a photo or drop it here."}</span>
+              <span class="file-drop__preview" data-design-preview hidden></span>
+            </label>
+          </div>
+          ${editor ? "" : `<p class="file-feedback" data-file-feedback role="status"></p><div class="brief-attachment" data-brief-attachment hidden><img alt="Selected reference" hidden><button type="button" data-remove-reference>Remove photo</button></div>`}
+        </div>
+      </div></fieldset>
+      <details class="brief-details"${editor ? " open" : ""}><summary>Materials, budget &amp; other details <span>Optional</span>${icon("chevronDown",{size:16})}</summary>
+        <div class="form-grid">
         <div class="field"><label for="metal-preference">Metal</label><input id="metal-preference" name="metal-preference" placeholder="e.g. 18K yellow gold"></div>
         <div class="field"><label for="stone-preference">Stone</label><input id="stone-preference" name="stone-preference" placeholder="e.g. 1.5 ct oval lab-grown diamond"></div>
         <div class="field"><label for="finish-preference">Setting &amp; details</label><input id="finish-preference" name="finish-preference" placeholder="e.g. hidden halo, pavé band"></div>
@@ -59,26 +74,19 @@ function requestForm(ctx) {
           <legend>Budget</legend>
           <div class="pills">${budgets.map(([v, l]) => `<label class="pill"><input type="radio" name="budget" value="${v}"><span>${l}</span></label>`).join("")}</div>
         </fieldset>
-        <div class="field field--wide">
-          <span class="field__label">Inspiration</span>
-          <div class="file-drop" data-file-picker>
-            <input id="inspiration-upload" name="inspiration-upload" type="file" accept="image/*" data-file-input>
-            <label for="inspiration-upload">
-              ${icon("sparkle", { size: 22 })}
-              <strong>Add a reference photo</strong>
-              <span data-file-name>${editor ? "Your 3D design is attached here automatically when you send it from the studio." : "Upload a photo, sketch or inspiration image for your piece."}</span>
-              <span class="file-drop__preview" data-design-preview hidden></span>
-            </label>
-          </div>
-        </div>
         <div class="field field--wide"><label for="inspiration-link">Inspiration link <span class="optional">(optional)</span></label><input id="inspiration-link" name="inspiration-link" type="url" placeholder="https://"></div>
-        <div class="field field--wide"><label for="description">Tell us about it</label><textarea id="description" name="description" rows="5" placeholder="What you love, what you'd change, who it's for…"></textarea></div>
+        </div>
+      </details>
+      <fieldset class="brief-group"><legend>Your contact details</legend><div class="form-grid">
+        <div class="field"><label for="full-name">Full name</label><input id="full-name" name="full-name" autocomplete="name" aria-describedby="brief-required" required></div>
+        <div class="field"><label for="email-address">Email</label><input id="email-address" name="email-address" type="email" autocomplete="email" aria-describedby="brief-required" required></div>
+        <div class="field"><label for="phone-number">Phone <span class="optional">(optional)</span></label><input id="phone-number" name="phone-number" type="tel" autocomplete="tel"></div>
         <fieldset class="field field--wide">
           <legend>Preferred contact</legend>
           <div class="pills">${["Email", "Phone", "WhatsApp"].map((v, i) => `<label class="pill"><input type="radio" name="preferred-contact" value="${v}"${i === 0 ? " checked" : ""}><span>${v}</span></label>`).join("")}</div>
         </fieldset>
-      </div>
-      <button class="btn btn--solid btn--block" type="submit">Send my custom request</button>
+      </div></fieldset>
+      <button class="btn btn--solid btn--block brief-submit" type="submit">Send my design brief ${icon("arrowRight",{size:18})}</button>
       <p class="form-fine">We confirm availability, specifications, price and timing in writing before any payment.</p>
       <p class="form-status" data-form-status role="status"></p>
     </form>
@@ -232,20 +240,18 @@ function renderOpticalComparison(ctx) {
 
 export function renderStudio(ctx) {
   const studio = ctx.site.studio;
-  // Temporarily show the request form alone. The editor and its assets stay intact.
   if (studio.editorEnabled === false) {
     return {
       path: studio.path,
       title: studio.seoTitle || studio.title,
       description: studio.seoDescription || studio.intro,
-      ogImage: "/assets/images/optimized/studio-ring-pink-gemstone-1600.jpg",
+      ogImage: bespokeHero,
+      preloadImage: bespokeHero,
+      preloadSizes: "100vw",
       bodyClass: "page--custom-request",
+      head: `<link rel="stylesheet" href="/static/bespoke.css?v=${ctx.assetVersion("bespoke.css")}">`,
       scripts: `<script type="module" src="/static/request-form.js?v=${ctx.assetVersion("request-form.js")}"></script>`,
-      body: `<section class="studio-head"><div class="wrap">
-        ${breadcrumbs([{ label: "Home", href: "/" }, { label: studio.title }])}
-        <h1 class="collection-title">${h(studio.title)}</h1>
-        <p class="collection-desc">${h(studio.intro)}</p>
-      </div></section>${requestForm(ctx)}`,
+      body: commissionOpening(ctx) + braceletStudy(ctx) + requestForm(ctx) + commissionQuestions(),
       jsonLd: {
         "@context": "https://schema.org", "@type": "Service",
         name: "Custom Jewellery Consultation",

@@ -71,15 +71,32 @@ try {
   await b.until("one('[data-enquire-modal]').hidden && !one('[data-drawer=cart]').hidden");
 
   await a.go("/design-studio/");
+  await a.click('[data-study-view]:last-child');
+  assert.equal(await a.evaluate("one('[data-study-view][aria-current]').textContent"), "On the wrist");
+  assert.match(await a.evaluate("one('#study-image').alt"), /layered/);
+  assert.match(await a.evaluate("one('#study-caption').textContent"), /pointed marquise/);
   await a.evaluate(`one('#full-name').value='Review Fixture';one('#email-address').value='review@example.invalid';one('#piece-type').value='Ring';
-    const dt=new DataTransfer();dt.items.add(new File(['testbytes'],'reference.png',{type:'image/png'}));
-    one('#inspiration-upload').files=dt.files;test.formStatus=503;one('[data-custom-request]').requestSubmit()`);
+    one('#inspiration-link').value='incomplete';one('[data-custom-request]').requestSubmit()`);
+  assert.ok(await a.evaluate("one('.brief-details').open && document.activeElement.id === 'inspiration-link'"));
+  await a.evaluate(`one('#inspiration-link').value='https://example.invalid/inspiration';
+    const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jAjcAAAAASUVORK5CYII='), c=>c.charCodeAt(0));
+    window.reference = new File([png],'reference.png',{type:'image/png'});
+    const dt = new DataTransfer();dt.items.add(reference);
+    one('#inspiration-upload').files=dt.files;one('#inspiration-upload').dispatchEvent(new Event('change'))`);
+  await a.until("one('[data-brief-attachment] img').naturalWidth === 1");
+  await a.click('[data-remove-reference]');
+  assert.ok(await a.evaluate("one('[data-brief-attachment]').hidden && one('#inspiration-upload').files.length === 0 && document.activeElement.id === 'inspiration-upload'"));
+  await a.evaluate(`const dropped=new DataTransfer();dropped.items.add(reference);
+    one('[data-file-picker]').dispatchEvent(new DragEvent('drop',{dataTransfer:dropped}));
+    test.formStatus=503;one('[data-custom-request]').requestSubmit()`);
   await a.until("!!one('[data-custom-request] .is-error')");
   await a.evaluate("test.formStatus=200;one('[data-custom-request]').requestSubmit()");
   await a.until("one('[data-custom-request]').hidden");
   const posts = await a.evaluate("test.posts");
   assert.equal(posts[0]["request-reference"], posts[1]["request-reference"]);
-  assert.deepEqual(posts[1]["inspiration-upload"], { name:"reference.png",size:9 });
+  assert.deepEqual(posts[1]["inspiration-upload"], { name: "reference.png", size: await a.evaluate("reference.size") });
+  assert.equal(posts[1]["inspiration-link"], "https://example.invalid/inspiration");
+  assert.ok(await a.evaluate("document.activeElement.matches('.form-done')"));
 
   await a.go("/");
   await a.evaluate("test.preview=true;one('#news-email').value='offer@example.invalid';one('.footer-news form').requestSubmit()");
