@@ -255,7 +255,7 @@ export function layout(ctx, page) {
   const og = page.ogImage || b.ogImage;
   const ogUrl = og ? (/^https?:/.test(og) ? og : absoluteUrl(b.url, og.startsWith("/media/") ? og : ctx.images.url(og, 1280))) : "";
   const preloads = (site.theme.fontFiles || []).filter((f) => f.preload).map((f) => `<link rel="preload" href="${f.src}" as="font" type="font/woff2" crossorigin>`).join("\n");
-  const imagePreload = page.preloadImage ? `<link rel="preload" as="image" href="${h(ctx.images.url(page.preloadImage, 960))}" fetchpriority="high">` : "";
+  const imagePreload = page.preloadImage ? ctx.images.preload(page.preloadImage, { sizes: page.preloadSizes, widths: page.preloadWidths }) : "";
   const jsonLd = [].concat(page.jsonLd || []).map((d) => `<script type="application/ld+json">${jsonForScript(d)}</script>`).join("\n");
   const storeConfig = {
     currency: b.currency,

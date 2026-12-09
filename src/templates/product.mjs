@@ -334,6 +334,8 @@ ${p.collections.length ? `<section class="section section--tight">
     title: p.seo?.title || `${p.name}${p.subtitle ? ` — ${p.subtitle}` : ""}`,
     description: p.seo?.description || p.summary,
     preloadImage: p.images[0]?.src,
+    preloadSizes: "(max-width: 900px) 100vw, 58vw",
+    preloadWidths: [540, 720, 960, 1280, 1600],
     ogImage: p.images[0].src,
     ogType: "product",
     bodyClass: "page--product",
