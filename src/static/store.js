@@ -1100,6 +1100,8 @@
     try {
       const data = new FormData(form);
       if (generatedDesign) data.set("inspiration-upload", generatedDesign);
+      // An empty file picker must not travel as "[object File]" in a text-only send.
+      for (const [k, v] of [...data]) if (v instanceof File && !v.size) data.delete(k);
       const hasFile = [...data.values()].some((v) => v instanceof File && v.size);
       const res = await fetch(form.getAttribute("action") || "/", hasFile
         ? { method: "POST", body: data }
