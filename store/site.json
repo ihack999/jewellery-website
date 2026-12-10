@@ -175,7 +175,7 @@
 
   "trust": [
     { "icon": "certificate", "title": "GIA / IGI certified", "text": "GIA or IGI certified diamonds · appraisal with every tennis piece." },
-    { "icon": "ring", "title": "Complimentary ring resizing", "text": "Resize your ring any time; your first ring resize is free." },
+    { "icon": "ring", "title": "Complimentary ring resizing", "text": "Resize your ring any time; your first ring resize is free. Some designs can't be resized, so ask us about the piece you have in mind." },
     { "icon": "document", "title": "Appraisal certificate", "text": "Documentation prepared for your completed piece." }
   ],
 
@@ -195,13 +195,13 @@
       { "icon": "certificate", "text": "Diamond certificate" },
       { "icon": "ring", "text": "Complimentary resizing*" }
     ],
-    "note": "* Resize your ring any time; your first ring resize is free."
+    "note": "* Resize your ring any time; your first ring resize is free. Some designs can't be resized, so ask us about the piece you have in mind."
   },
 
   "returnsPolicy": {
     "$comment": "Shown under the promise, in every product's 'Ordering, shipping & returns' section, in the bag, and on the Shipping & Returns page.",
     "title": "Refund policy",
-    "text": "All sales are final: we do not offer refunds or exchanges. Rings can be resized any time, and your first ring resize is free. Changing a bracelet's or necklace's length after it is made is a paid service.",
+    "text": "All sales are final: we do not offer refunds or exchanges. Rings can be resized any time, and your first ring resize is free. Some designs can't be resized, so ask us about the piece you have in mind. Changing a bracelet's or necklace's length after it is made is a paid service.",
     "short": "All sales are final: no refunds or exchanges."
   },
 
