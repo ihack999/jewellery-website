@@ -180,7 +180,7 @@
   ],
 
   "productPromises": [
-    { "icon": "document", "text": "Confirmed in writing before payment", "$comment": "Each promise can be limited with \"categories\" (only these) or \"excludeCategories\" (not these), using keys from vocabulary.categories." },
+    { "icon": "document", "text": "Secure card checkout on eligible pieces", "$comment": "Each promise can be limited with \"categories\" (only these) or \"excludeCategories\" (not these), using keys from vocabulary.categories." },
     { "icon": "certificate", "text": "GIA / IGI certification available", "excludeCategories": ["watches", "handbags", "bracelets", "necklaces"], "$comment": "Bracelets and necklaces come with an appraisal, not a GIA/IGI report (Farrah, 1 Dec)." }
   ],
 
@@ -188,7 +188,7 @@
     "$comment": "Shown on every product page in the listed categories (in place of the short promises list). Edit the wording and terms freely.",
     "categories": ["rings"],
     "title": "Our Promise To You",
-    "text": "Every ring is made to order by our Toronto atelier, and every detail — stone, metal, size and timing — is confirmed with you in writing before payment.",
+    "text": "Every ring is made to order by our Toronto atelier, and every detail — stone, metal, size and timing — is confirmed with you in writing.",
     "includedTitle": "Included with every purchase:",
     "items": [
       { "icon": "document", "text": "Professional appraisal" },
@@ -207,20 +207,19 @@
 
   "newsletter": {
     "enabled": true,
-    "title": "5% off your first piece",
-    "text": "Join the private list, then contact the atelier. We’ll check your signup and apply 5% to your first piece.",
-    "receipt": "You’re on the private list. Contact the atelier with your signup email to claim 5% on your first piece.",
-    "offerContact": "/pages/contact/?topic=first-piece",
+    "title": "10% off your first piece",
+    "text": "Join the private list for 10% off your first piece. Enter PRIVATE10 in the Private list code box in your bag. For an enquiry, include the code in your notes.",
+    "receipt": "You’re on the private list. Enter PRIVATE10 in your bag for 10% off your first piece, or include it in your enquiry notes.",
     "formName": "vip-welcome",
     "button": "Join the list"
   },
 
   "checkout": {
-    "$comment": "mode: 'request' = customers send the bag as an order request and you confirm in writing before payment (current policy). 'stripe' = instant card checkout through netlify/functions/create-checkout-session.js (needs STRIPE_SECRET_KEY).",
-    "mode": "request",
-    "confirmationBeforePayment": true,
+    "$comment": "mode: 'request' = customers send the bag as an order request and you confirm in writing before payment. 'stripe' = instant card checkout through netlify/functions/create-checkout-session.js (needs STRIPE_SECRET_KEY).",
+    "mode": "stripe",
+    "confirmationBeforePayment": false,
     "requestFormName": "order-request",
-    "requestNote": "Every order is confirmed with you in writing — availability, sizing, timing and final price — before any payment is taken.",
+    "requestNote": "Pay securely by card. Your discount and applicable tax appear at checkout. For custom and enquiry-only pieces, we confirm details and price in writing before payment.",
     "shippingCountries": ["CA", "US"],
     "$comment_requestOnly": "Priced pieces that take no card payment: they show their price with an Enquire button and are confirmed by email before payment (Farrah, Dec 4).",
     "requestOnly": ["15-carat-graduated-diamond-tennis-necklace", "estate-cushion-halo-diamond-ring"]
