@@ -1,0 +1,60 @@
+{
+  "name": "The 5 Carat Diamond Tennis Necklace",
+  "subtitle": "5 CTW Natural Diamond Tennis Necklace · 18K White Gold · 22 in",
+  "category": "necklaces",
+  "tags": [
+    "tennis",
+    "natural-diamond",
+    "new-arrival"
+  ],
+  "availability": "made-to-order",
+  "badge": "New",
+  "price": 10000,
+  "currency": "CAD",
+  "metals": [
+    "white-gold"
+  ],
+  "stones": [
+    "natural-diamond"
+  ],
+  "images": [
+    {
+      "src": "5ct-diamond-tennis-necklace-studio.jpg",
+      "alt": "5 carat total weight natural diamond tennis necklace in 18K white gold, studio view"
+    },
+    {
+      "src": "5ct-diamond-tennis-necklace-worn-layered.jpg",
+      "alt": "The 5 carat diamond tennis necklace worn layered with a second tennis necklace"
+    }
+  ],
+  "videos": [
+    {
+      "src": "/assets/videos/5ct-diamond-tennis-necklace-in-hand-2026-12.mp4",
+      "poster": "/store/products/5-carat-diamond-tennis-necklace/5ct-diamond-tennis-necklace-in-hand-poster.jpg",
+      "label": "The 5 carat diamond tennis necklace held in hand",
+      "fit": "contain"
+    }
+  ],
+  "seo": {
+    "title": "5 Carat Diamond Tennis Necklace, 18K White Gold | TJC",
+    "description": "A 22 inch, 18K white gold tennis necklace with 116 natural round brilliant diamonds, about 5 carats total weight, with an appraisal. $10,000 CAD, from Toronto Jewels Curation."
+  },
+  "summary": "Approximately 5 carats total weight of natural round brilliant diamonds in a classic tennis line, set in 18K white gold. Appraisal certificate included.",
+  "description": "A tennis necklace with real presence and an easy, everyday line.\n\nThe 5 Carat Diamond Tennis Necklace carries 116 natural round brilliant diamonds, about 5 carats total weight, set one after another in 18K white gold for an unbroken line of light. At about 22 inches it falls just below the collarbone, and it layers well with a longer or finer tennis necklace.\n\nAn appraisal certificate is included. Prefer a different length? Ask us and we will confirm the options with you in writing.",
+  "details": {
+    "Metal": "18K white gold, stamped 750",
+    "Length": "Approximately 22 inches",
+    "Clasp": "Interlocking box clasp with two safety catches",
+    "Diamonds": "116 natural round brilliant diamonds, approximately 2.2–2.3 mm each",
+    "Total diamond weight": "Approximately 5 carats",
+    "Clarity": "VS2–SI1",
+    "Colour": "G range",
+    "Cut": "Good to very good",
+    "Weight": "52.1 g",
+    "Documentation": "Appraisal certificate included"
+  },
+  "care": "Store flat and separate from other pieces, and clean gently to protect the diamonds and their settings.",
+  "shipping": "Timing and insured delivery are confirmed with you in writing after your order.",
+  "maxQuantity": 1,
+  "sort": 4
+}
