@@ -251,7 +251,7 @@ export function renderStudio(ctx) {
       bodyClass: "page--custom-request",
       head: `<link rel="stylesheet" href="/static/bespoke.css?v=${ctx.assetVersion("bespoke.css")}">`,
       scripts: `<script type="module" src="/static/request-form.js?v=${ctx.assetVersion("request-form.js")}"></script>`,
-      body: commissionOpening(ctx) + braceletStudy(ctx) + requestForm(ctx) + commissionQuestions(),
+      body: commissionOpening(ctx) + requestForm(ctx) + braceletStudy(ctx) + commissionQuestions(),
       jsonLd: {
         "@context": "https://schema.org", "@type": "Service",
         name: "Custom Jewellery Consultation",
