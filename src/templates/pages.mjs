@@ -37,6 +37,7 @@ function contactBlock(ctx) {
     c.whatsapp && ["whatsapp", "WhatsApp", `<a href="https://wa.me/${h(c.whatsapp)}" target="_blank" rel="noopener">${h(c.whatsappLabel || c.whatsapp)}</a>`],
     c.phone && ["chat", "Phone", `<a href="tel:${h(c.phone.replace(/[^+\d]/g, ""))}">${h(c.phone)}</a>`],
     c.instagram && ["instagram", "Instagram", `<a href="${h(c.instagram)}" target="_blank" rel="noopener">@${h(c.instagram.replace(/\/$/, "").split("/").pop())}</a>`],
+    c.tiktok && ["tiktok", "TikTok", `<a href="${h(c.tiktok)}" target="_blank" rel="noopener">@${h(c.tiktok.replace(/\/$/, "").split("/").pop().replace(/^@/, ""))}</a>`],
     c.city && ["location", "Studio", `${h(c.city)}${c.hours ? `<br><span class="muted">${h(c.hours)}</span>` : ""}`]
   ].filter(Boolean);
   return `<ul class="contact-list">${rows.map(([ic, label, value]) => `<li>${icon(ic, { size: 22 })}<div><span class="contact-list__label">${label}</span>${value}</div></li>`).join("")}</ul>`;
