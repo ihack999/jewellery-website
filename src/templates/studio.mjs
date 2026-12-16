@@ -44,9 +44,9 @@ function requestForm(ctx) {
         </div>
       </div>
 
-      <p class="brief-required" id="brief-required">Only your piece, name and email are required.</p>
+      <p class="brief-required" id="brief-required">Only your first name and email are required.</p>
       <fieldset class="brief-group"><legend>Your idea</legend><div class="form-grid">
-        <div class="field field--wide"><label for="piece-type">Piece</label><input id="piece-type" name="piece-type" list="piece-types" placeholder="Choose or describe a piece" aria-describedby="brief-required" required><datalist id="piece-types"><option value="Ring"><option value="Engagement ring"><option value="Necklace"><option value="Bracelet"><option value="Earrings"></datalist></div>
+        <div class="field field--wide"><label for="piece-type">Piece <span class="optional">(optional)</span></label><input id="piece-type" name="piece-type" list="piece-types" placeholder="Choose or describe a piece"><datalist id="piece-types"><option value="Ring"><option value="Engagement ring"><option value="Necklace"><option value="Bracelet"><option value="Earrings"></datalist></div>
         <div class="field field--wide"><label for="description">Tell us about it</label><textarea id="description" name="description" rows="5" placeholder="What you love, what you'd change, who it's for…"></textarea></div>
         <div class="field field--wide">
           <span class="field__label" id="inspiration-label">Inspiration</span>
@@ -78,7 +78,7 @@ function requestForm(ctx) {
         </div>
       </details>
       <fieldset class="brief-group"><legend>Your contact details</legend><div class="form-grid">
-        <div class="field"><label for="full-name">Full name</label><input id="full-name" name="full-name" autocomplete="name" aria-describedby="brief-required" required></div>
+        <div class="field"><label for="first-name">First name</label><input id="first-name" name="first-name" autocomplete="given-name" aria-describedby="brief-required" required></div>
         <div class="field"><label for="email-address">Email</label><input id="email-address" name="email-address" type="email" autocomplete="email" aria-describedby="brief-required" required></div>
         <div class="field"><label for="phone-number">Phone <span class="optional">(optional)</span></label><input id="phone-number" name="phone-number" type="tel" autocomplete="tel"></div>
         <fieldset class="field field--wide">
