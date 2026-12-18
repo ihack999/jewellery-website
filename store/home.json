@@ -184,7 +184,7 @@
         {
           "src": "/assets/videos/customer-review-styling-02.mp4",
           "poster": "/assets/images/store/posters/customer-review-styling-02.jpg",
-          "label": "Styled by a client",
+          "label": "Styled by TJC",
           "stylingNote": "A delicate ring and bracelet balance the bold gold-tone watch.",
           "href": "/shop/"
         }
@@ -192,13 +192,13 @@
       "images": [
         {
           "src": "/assets/images/customer-stories/october-2026/pink-diamond-styling.jpeg",
-          "label": "Pink diamond jewellery styling",
+          "label": "Natural pink diamonds", "stylingNote": "Natural pink diamond bracelet and natural pink diamond ring, available upon request.",
           "href": "/design-studio/",
           "fit": "cover"
         },
         {
           "src": "/assets/images/customer-stories/october-2026/diamond-hoops-worn.jpeg",
-          "label": "Diamond hoops, worn",
+          "label": "Diamond hoops by TJC", "stylingNote": "Pear-shaped diamonds turned into small hoop earrings, available upon request.",
           "href": "/design-studio/",
           "fit": "cover"
         },
