@@ -46,7 +46,7 @@
   },
 
   "announcements": [
-    { "text": "Women-led Toronto atelier · Custom, signature & estate fine jewellery", "href": "/pages/about/" },
+    { "text": "Toronto · Custom, signature & estate fine jewellery", "href": "/pages/about/" },
     { "text": "Share your idea with our atelier — start a custom request", "href": "/design-studio/" },
     { "text": "Private appointments in Toronto — book a consultation", "href": "/pages/contact/?topic=appointment" }
   ],
