@@ -118,7 +118,7 @@ const sections = {
       <a class="moment__media" href="${h(img.href || "/shop/")}" aria-label="${h(img.label)}">
         ${ctx.images.tag(img.src, { alt: img.label, sizes: "(max-width: 700px) 46vw, 20vw", widths: [360, 540, 720], attrs: img.fit === "contain" ? 'style="object-fit:contain"' : "" })}
       </a>
-      <figcaption>${h(img.label)}</figcaption>
+      <figcaption>${h(img.label)}${img.stylingNote ? `<p class="moment__note"><span class="moment__note-label">Atelier note</span> ${h(img.stylingNote)}</p>` : ""}</figcaption>
     </figure>`);
     const items = [...videos, ...photos];
     return `<section id="client-moments" class="section section--surface">
