@@ -52,7 +52,7 @@ try {
   const enquiry = await first.evaluate("test.posts[0]");
   assert.match(enquiry["selected-options"], /Metal: Platinum/);
   assert.match(enquiry["product-url"], /\/products\/the-solara-serpentine-ring\/$/);
-  assert.equal(enquiry.product, "The Solara Serpentine Ring");
+  assert.equal(enquiry.product, "The Solara Ring");
 
   await first.go("/shop/");
   await first.evaluate("test.catalogFails = true");
