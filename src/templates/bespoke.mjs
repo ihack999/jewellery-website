@@ -3,6 +3,29 @@ import { icon } from "./components.mjs";
 
 export const bespokeHero = "/assets/images/optimized/bespoke-cushion-ring-drawing.jpg";
 
+// Ring ad arrivals get their own first screen; everyone else (and no-JS) gets the page as written.
+// The ad link carries start=ring (any campaign name); utm_campaign=ugly_ring… also counts.
+// Runs in <head>: the old words are hidden before they can paint, and an old ad link's
+// #request-form is dropped so the visit opens at the top.
+export const ringAdHead = `<script>(function(){
+var q=new URLSearchParams(location.search);
+if(q.get("start")!=="ring"&&!/^ugly_ring/.test(q.get("utm_campaign")||""))return;
+document.documentElement.classList.add("is-ring-ad");
+if(location.hash==="#request-form")history.replaceState(history.state,"",location.pathname+location.search);
+})()</script>`;
+
+// Runs straight after the hero, before first paint.
+const ringAdSwap = `<script>(function(){
+var root=document.documentElement,hero=document.querySelector(".commission-hero");
+if(!root.classList.contains("is-ring-ad")||!hero)return;
+var find=function(s){return hero.querySelector(s)};
+find(".commission-kicker").textContent="Custom engagement rings";
+find("h1").innerHTML="Design the ring<br><em>she’ll actually love.</em>";
+find(".commission-hero__intro").textContent="A few words or a photo is enough.";
+find(".commission-button").firstChild.textContent="Start my ring design ";
+hero.classList.add("commission-hero--ring");
+})()</script>`;
+
 export function commissionOpening(ctx) {
   return `<section class="commission-hero" aria-labelledby="commission-title">
     ${ctx.images.tag(bespokeHero, {alt: "A cushion-cut stone in sculpted yellow gold resting on a pencil drawing of the setting.", className: "commission-hero__image", priority: true, sizes: "100vw"})}
@@ -12,7 +35,8 @@ export function commissionOpening(ctx) {
       <p class="commission-hero__intro">A stone you love. A shape you keep sketching. Bring it to our Toronto atelier and design a piece around it.</p>
       <a class="commission-button" href="#request-form">Start my design ${icon("arrowRight", { size: 19 })}</a>
     </div>
-  </section>`;
+  </section>
+  ${ringAdSwap}`;
 }
 
 export function braceletStudy(ctx) {
