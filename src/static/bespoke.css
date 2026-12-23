@@ -44,6 +44,9 @@
 .commission-button { background: #f7f0e5; color: #301719; }
 .commission-button:hover { background: #fff; }
 .commission-hero :focus-visible { outline: 2px solid white; outline-offset: 5px; }
+/* Ring ad arrivals only (class set by the page script). */
+.is-ring-ad .commission-hero:not(.commission-hero--ring) .commission-hero__inner { visibility: hidden; }
+.commission-hero.commission-hero--ring h1 { font-size: clamp(52px, 5.6vw, 88px); line-height: 1; }
 .design-study { background: var(--paper); color: var(--wine); }
 .design-study__layout, .page--custom-request .request__grid, .commission-questions__layout { display: grid; align-items: center; gap: clamp(32px, 6.2vw, 110px); }
 .design-study__layout { grid-template-columns: minmax(0,1.07fr) minmax(0,.93fr); padding-block: clamp(60px, 7vw, 110px); }
@@ -108,6 +111,7 @@
   .commission-hero h1 { font-size: clamp(62px, 14.5vw, 82px); }
   .commission-hero .commission-kicker { margin-bottom: 14px; }
   .commission-hero__intro { margin: 14px 0 20px; max-width: 36ch; }
+  .commission-hero.commission-hero--ring h1 { font-size: clamp(40px, 11.6vw, 60px); }
   .design-study__layout { padding-block: 46px; gap: 20px; }
   .design-study__mat { height: clamp(230px, 72vw, 340px); padding: 20px; }
   .page--custom-request .request__grid { gap: 24px; }
