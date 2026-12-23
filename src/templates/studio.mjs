@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { h, ROOT } from "../lib/util.mjs";
 import { icon, breadcrumbs } from "./components.mjs";
-import { bespokeHero, commissionOpening, braceletStudy, commissionQuestions } from "./bespoke.mjs";
+import { bespokeHero, ringAdHead, commissionOpening, braceletStudy, commissionQuestions } from "./bespoke.mjs";
 
 const MARKUP = path.join(ROOT, "src", "studio", "studio-markup.html");
 
@@ -249,7 +249,8 @@ export function renderStudio(ctx) {
       preloadImage: bespokeHero,
       preloadSizes: "100vw",
       bodyClass: "page--custom-request",
-      head: `<link rel="stylesheet" href="/static/bespoke.css?v=${ctx.assetVersion("bespoke.css")}">`,
+      head: `<link rel="stylesheet" href="/static/bespoke.css?v=${ctx.assetVersion("bespoke.css")}">
+${ringAdHead}`,
       scripts: `<script type="module" src="/static/request-form.js?v=${ctx.assetVersion("request-form.js")}"></script>`,
       body: commissionOpening(ctx) + requestForm(ctx) + braceletStudy(ctx) + commissionQuestions(),
       jsonLd: {
