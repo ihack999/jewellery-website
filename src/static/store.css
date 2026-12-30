@@ -870,6 +870,10 @@ button.swatch { cursor: pointer; }
 .prose blockquote { margin: 1.6em 0; font-family: var(--font-display); font-style: italic; font-size: 26px; line-height: 1.3; color: var(--color-ink); }
 .page-figure { margin: 2em 0; }
 .page-figure img { width: 100%; }
+.page--engagement-ring-cost-toronto .page-figure img { max-width: 380px; margin-inline: auto; }
+.page--engagement-ring-cost-toronto .prose table { width: 100%; border-collapse: collapse; }
+.page--engagement-ring-cost-toronto .prose th, .page--engagement-ring-cost-toronto .prose td { padding: 12px 10px; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+.page--engagement-ring-cost-toronto .prose th:first-child, .page--engagement-ring-cost-toronto .prose td:first-child { width: 26%; padding-left: 0; }
 .page-figure figcaption { font-size: 12px; color: var(--color-muted); margin-top: 8px; }
 .contact-list { display: grid; gap: 18px; list-style: none !important; padding: 0 !important; }
 .contact-list li { display: flex; gap: 14px; align-items: flex-start; margin: 0 !important; }
